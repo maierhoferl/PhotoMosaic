@@ -15,7 +15,7 @@ Baut aus einem Hauptbild und beliebig vielen Fotos ein druckfähiges Mosaik. All
 - Fotos einzeln oder als ZIP (z. B. Export aus Google Fotos oder iCloud), Anleitung in der App
 - HEIC-Fotos (iPhone) in jedem Browser: Kann der Browser sie nicht selbst öffnen, lädt die App den Decoder aus `libheif/` nach (libheif-js 1.23.7, `libheif-bundle.mjs` unverändert, LGPL-3.0, Lizenz liegt daneben)
 - Oberfläche in 11 Sprachen (Englisch, Chinesisch, Hindi, Spanisch, Französisch, Arabisch, Bengalisch, Portugiesisch, Russisch, Urdu, Deutsch), Texte in `lang/`. Neue Sprache: Datei dort anlegen, in `i18n.js` eintragen, `node pages.mjs`
-- Suchmaschinen: `node pages.mjs` schreibt Texte und Meta-Angaben in `index.html`, eine Seite je Sprache (`de/`, `fr/` …) und `sitemap.xml`. Nach jeder Änderung an `index.html` oder `lang/` ausführen. Adresse der Website steht oben in `pages.mjs`
+- Suchmaschinen: `node pages.mjs` schreibt Texte und Meta-Angaben in `index.html`, eine Seite je Sprache (`de/`, `fr/` …) und `sitemap.xml`. Nach jeder Änderung ausführen, auch an Skripten oder `style.css`: Das Skript hängt dabei eine neue Versionsnummer (`?v=…`) an alle Adressen, damit Browser keine alten Dateien aus dem Cache nehmen. `node test.mjs` schlägt fehl, wenn das vergessen wurde. Adresse der Website steht oben in `pages.mjs`
 - Auf Wunsch (Schalter in den Einstellungen, standardmäßig aus) bleiben Hauptbild, verkleinerte Fotos und Einstellungen lokal im Browser (IndexedDB). Beim nächsten Öffnen fragt die App: weiterverwenden oder löschen
 - Fotozahl ohne festes Limit, Grenze ist der Arbeitsspeicher
 - Lokal starten: `python3 -m http.server`, dann http://localhost:8000 öffnen (per Doppelklick auf `index.html` laden die Module nicht)

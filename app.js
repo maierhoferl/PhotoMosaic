@@ -1,12 +1,12 @@
-import { cellRect, paintPhoto, trace, traceSub, boostDetail, shrinkMeans, tiltScale, pinnedBlocks, overlaps, SUB, FEAT, coverCrop, gridFor, boxMeans, layoutBlocks, blockFeatures, meanRGB, fingerprint, isDuplicate, jpegDpiHeader, pngDpiChunk } from './core.js';
-import { listZipImages } from './zip.js';
-import { openImage } from './heic.js';
-import { FONTS, drawTexts, hitsText, measureText } from './text.js';
-import { a4Sheets, buildPdf, onePage } from './pdf.js';
-import { eyeColor } from './eye.js';
-import { openGuide } from './guide.js';
-import { readState, readStoredPhoto, writeSession, forgetSession } from './store.js';
-import { LANGS, FLAGS, setLang, startLang, pageOf, t, iso, rich, num, pct } from './i18n.js';
+import { cellRect, paintPhoto, trace, traceSub, boostDetail, shrinkMeans, tiltScale, pinnedBlocks, overlaps, SUB, FEAT, coverCrop, gridFor, boxMeans, layoutBlocks, blockFeatures, meanRGB, fingerprint, isDuplicate, jpegDpiHeader, pngDpiChunk } from './core.js?v=6de00b11';
+import { listZipImages } from './zip.js?v=6de00b11';
+import { openImage } from './heic.js?v=6de00b11';
+import { FONTS, drawTexts, hitsText, measureText } from './text.js?v=6de00b11';
+import { a4Sheets, buildPdf, onePage } from './pdf.js?v=6de00b11';
+import { eyeColor } from './eye.js?v=6de00b11';
+import { openGuide } from './guide.js?v=6de00b11';
+import { readState, readStoredPhoto, writeSession, forgetSession } from './store.js?v=6de00b11';
+import { LANGS, FLAGS, setLang, startLang, pageOf, t, iso, rich, num, pct } from './i18n.js?v=6de00b11';
 
 const $ = id => document.getElementById(id);
 const MINI = 96, CACHE = 512, MAIN = 1600, PREVIEW = 1800;
@@ -287,7 +287,7 @@ function match() {
   }
   const pending = { g, seed, photos: [...photos], want, cellFeat, photoFeat }, id = ++jobId;
   worker?.terminate(); // an outdated run would only delay this one
-  worker = new Worker(new URL('worker.js', import.meta.url), { type: 'module' });
+  worker = new Worker(new URL('worker.js?v=6de00b11', import.meta.url), { type: 'module' });
   worker.onerror = () => { $('busy').hidden = true; say('failed'); };
   worker.onmessage = ({ data: r }) => {
     if (r.id !== id || id !== jobId) return;
