@@ -124,6 +124,8 @@
   </fieldset>
 
   <footer>
+    <label id="kindRow"><span data-t="kind">फ़ाइल का प्रकार</span><select id="kind"><option value="jpeg" data-t="kindJpeg">JPEG – फ़ोटो सेवाओं के लिए</option><option value="png" data-t="kindPng">PNG – बिना गुणवत्ता खोए, बड़ी फ़ाइल</option><option value="webp" data-t="kindWebp">WebP – छोटी, वेब के लिए</option><option value="pdf" data-t="kindPdf">PDF – असली आकार में एक पेज</option><option value="sheets" data-t="kindSheets">PDF – A4 पन्नों पर पोस्टर</option></select></label>
+    <p id="sheetsHint" data-t="sheetsHint">100 % पर प्रिंट करें, “पेज में फ़िट करें” न चुनें। हर पन्ने को बाईं और ऊपर की निशानियों पर काटें और पास वाले पन्ने पर उसकी निशानियों से मिलाकर चिपकाएँ।</p>
     <button type="button" id="save" disabled data-t="save">मोज़ेक सेव करें</button>
     <button type="button" id="shuffle" disabled data-t="shuffle">फिर से मिलाएँ</button>
     <p id="status" role="status"></p>
@@ -174,7 +176,7 @@
   <section id="film">
     <h3 data-t="hHow">मोज़ेक कैसे बनाएँ</h3>
     <canvas width="720" height="540" aria-hidden="true"></canvas>
-    <ol><li><button type="button" data-t="how1"><b>मुख्य तस्वीर चुनें।</b> सेटिंग में सबसे ऊपर का खाना इस्तेमाल करें। साफ़ विषय और रोशनी-छाया का तेज़ अंतर सबसे अच्छा दिखता है, जैसे कोई चेहरा।</button></li><li><button type="button" data-t="how2"><b>फ़ोटो जोड़ें।</b> तस्वीरें या पूरी ZIP फ़ाइलें चुनें या खींचकर लाएँ। साफ़ दिखने वाले डुप्लिकेट अलग कर दिए जाते हैं। वे फ़ोटो के नीचे मिलते हैं और एक क्लिक से वापस आ जाते हैं।</button></li><li><button type="button" data-t="how3"><b>सेटिंग बदलें।</b> प्रीव्यू हर बदलाव दिखाता है। “बड़ा करें” से वह पास दिखता है।</button></li><li><button type="button" data-t="how4"><b>मोज़ेक सेव करें।</b> आपको पूरे रिज़ॉल्यूशन में JPEG मिलता है। फिर मुख्य तस्वीर या कुछ फ़ोटो बदलकर अगला मोज़ेक सेव कर सकते हैं।</button></li></ol>
+    <ol><li><button type="button" data-t="how1"><b>मुख्य तस्वीर चुनें।</b> सेटिंग में सबसे ऊपर का खाना इस्तेमाल करें। साफ़ विषय और रोशनी-छाया का तेज़ अंतर सबसे अच्छा दिखता है, जैसे कोई चेहरा।</button></li><li><button type="button" data-t="how2"><b>फ़ोटो जोड़ें।</b> तस्वीरें या पूरी ZIP फ़ाइलें चुनें या खींचकर लाएँ। साफ़ दिखने वाले डुप्लिकेट अलग कर दिए जाते हैं। वे फ़ोटो के नीचे मिलते हैं और एक क्लिक से वापस आ जाते हैं।</button></li><li><button type="button" data-t="how3"><b>सेटिंग बदलें।</b> प्रीव्यू हर बदलाव दिखाता है। “बड़ा करें” से वह पास दिखता है।</button></li><li><button type="button" data-t="how4"><b>मोज़ेक सेव करें।</b> आपको पूरे रिज़ॉल्यूशन में JPEG, PNG या PDF फ़ाइल मिलती है। फिर मुख्य तस्वीर या कुछ फ़ोटो बदलकर अगला मोज़ेक सेव कर सकते हैं।</button></li></ol>
   </section>
 
   <h3 data-t="hWhy">PhotoMosaic क्यों</h3>

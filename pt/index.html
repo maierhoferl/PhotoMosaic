@@ -124,6 +124,8 @@
   </fieldset>
 
   <footer>
+    <label id="kindRow"><span data-t="kind">Tipo de arquivo</span><select id="kind"><option value="jpeg" data-t="kindJpeg">JPEG – para serviços de fotos</option><option value="png" data-t="kindPng">PNG – sem perdas, arquivo grande</option><option value="webp" data-t="kindWebp">WebP – pequeno, para a web</option><option value="pdf" data-t="kindPdf">PDF – uma página em tamanho original</option><option value="sheets" data-t="kindSheets">PDF – pôster em folhas A4</option></select></label>
+    <p id="sheetsHint" data-t="sheetsHint">Imprima em 100 %, sem “ajustar à página”. Corte cada folha nas marcas da esquerda e de cima e cole-a sobre a folha vizinha nas marcas dela.</p>
     <button type="button" id="save" disabled data-t="save">Salvar mosaico</button>
     <button type="button" id="shuffle" disabled data-t="shuffle">Embaralhar</button>
     <p id="status" role="status"></p>
@@ -174,7 +176,7 @@
   <section id="film">
     <h3 data-t="hHow">Como criar um mosaico</h3>
     <canvas width="720" height="540" aria-hidden="true"></canvas>
-    <ol><li><button type="button" data-t="how1"><b>Escolher imagem principal.</b> Use o campo no topo dos ajustes. Motivos claros com forte contraste de luz e sombra funcionam melhor, como um rosto.</button></li><li><button type="button" data-t="how2"><b>Adicionar fotos.</b> Escolha imagens ou arquivos ZIP inteiros, ou arraste-os. Duplicatas óbvias são separadas. Elas ficam abaixo das fotos e voltam com um clique.</button></li><li><button type="button" data-t="how3"><b>Ajustar.</b> A prévia mostra cada mudança. “Ampliar” a aproxima.</button></li><li><button type="button" data-t="how4"><b>Salvar mosaico.</b> Você recebe um JPEG em resolução total. Depois pode trocar a imagem principal ou algumas fotos e salvar o próximo mosaico.</button></li></ol>
+    <ol><li><button type="button" data-t="how1"><b>Escolher imagem principal.</b> Use o campo no topo dos ajustes. Motivos claros com forte contraste de luz e sombra funcionam melhor, como um rosto.</button></li><li><button type="button" data-t="how2"><b>Adicionar fotos.</b> Escolha imagens ou arquivos ZIP inteiros, ou arraste-os. Duplicatas óbvias são separadas. Elas ficam abaixo das fotos e voltam com um clique.</button></li><li><button type="button" data-t="how3"><b>Ajustar.</b> A prévia mostra cada mudança. “Ampliar” a aproxima.</button></li><li><button type="button" data-t="how4"><b>Salvar mosaico.</b> Você recebe um arquivo em resolução total, em JPEG, PNG ou PDF. Depois pode trocar a imagem principal ou algumas fotos e salvar o próximo mosaico.</button></li></ol>
   </section>
 
   <h3 data-t="hWhy">Por que PhotoMosaic</h3>

@@ -124,6 +124,8 @@
   </fieldset>
 
   <footer>
+    <label id="kindRow"><span data-t="kind">Тип файла</span><select id="kind"><option value="jpeg" data-t="kindJpeg">JPEG – для фотосервисов</option><option value="png" data-t="kindPng">PNG – без потерь, большой файл</option><option value="webp" data-t="kindWebp">WebP – небольшой, для сайтов</option><option value="pdf" data-t="kindPdf">PDF – одна страница в натуральную величину</option><option value="sheets" data-t="kindSheets">PDF – плакат на листах A4</option></select></label>
+    <p id="sheetsHint" data-t="sheetsHint">Печатайте в масштабе 100 %, без подгонки под страницу. Обрежьте каждый лист по меткам слева и сверху и наклейте на соседний лист по его меткам.</p>
     <button type="button" id="save" disabled data-t="save">Сохранить мозаику</button>
     <button type="button" id="shuffle" disabled data-t="shuffle">Перемешать</button>
     <p id="status" role="status"></p>
@@ -174,7 +176,7 @@
   <section id="film">
     <h3 data-t="hHow">Как сделать мозаику</h3>
     <canvas width="720" height="540" aria-hidden="true"></canvas>
-    <ol><li><button type="button" data-t="how1"><b>Выберите главное изображение.</b> Поле находится вверху настроек. Лучше всего подходят чёткие сюжеты с сильным контрастом света и тени, например лицо.</button></li><li><button type="button" data-t="how2"><b>Добавьте фото.</b> Выберите изображения или целые ZIP-файлы либо перетащите их. Явные дубликаты отсеиваются. Они лежат под фотографиями, их можно вернуть щелчком.</button></li><li><button type="button" data-t="how3"><b>Настройте.</b> Превью показывает каждое изменение. «Увеличить» приближает его.</button></li><li><button type="button" data-t="how4"><b>Сохраните мозаику.</b> Вы получите JPEG в полном разрешении. Затем можно заменить главное изображение или отдельные фото и сохранить следующую мозаику.</button></li></ol>
+    <ol><li><button type="button" data-t="how1"><b>Выберите главное изображение.</b> Поле находится вверху настроек. Лучше всего подходят чёткие сюжеты с сильным контрастом света и тени, например лицо.</button></li><li><button type="button" data-t="how2"><b>Добавьте фото.</b> Выберите изображения или целые ZIP-файлы либо перетащите их. Явные дубликаты отсеиваются. Они лежат под фотографиями, их можно вернуть щелчком.</button></li><li><button type="button" data-t="how3"><b>Настройте.</b> Превью показывает каждое изменение. «Увеличить» приближает его.</button></li><li><button type="button" data-t="how4"><b>Сохраните мозаику.</b> Вы получите файл в полном разрешении: JPEG, PNG или PDF. Затем можно заменить главное изображение или отдельные фото и сохранить следующую мозаику.</button></li></ol>
   </section>
 
   <h3 data-t="hWhy">Почему PhotoMosaic</h3>

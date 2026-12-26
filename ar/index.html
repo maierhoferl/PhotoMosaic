@@ -124,6 +124,8 @@
   </fieldset>
 
   <footer>
+    <label id="kindRow"><span data-t="kind">نوع الملف</span><select id="kind"><option value="jpeg" data-t="kindJpeg">JPEG – لخدمات طباعة الصور</option><option value="png" data-t="kindPng">PNG – دون فقدان، ملف كبير</option><option value="webp" data-t="kindWebp">WebP – صغير، للويب</option><option value="pdf" data-t="kindPdf">PDF – صفحة واحدة بالحجم الأصلي</option><option value="sheets" data-t="kindSheets">PDF – ملصق على أوراق A4</option></select></label>
+    <p id="sheetsHint" data-t="sheetsHint">اطبع بنسبة 100 % دون خيار «ملاءمة الصفحة». قص كل ورقة عند العلامات في اليسار والأعلى ثم ألصقها فوق الورقة المجاورة عند علاماتها.</p>
     <button type="button" id="save" disabled data-t="save">حفظ الفسيفساء</button>
     <button type="button" id="shuffle" disabled data-t="shuffle">إعادة الخلط</button>
     <p id="status" role="status"></p>
@@ -174,7 +176,7 @@
   <section id="film">
     <h3 data-t="hHow">كيف تصنع فسيفساء</h3>
     <canvas width="720" height="540" aria-hidden="true"></canvas>
-    <ol><li><button type="button" data-t="how1"><b>اختر الصورة الرئيسية.</b> استخدم الحقل في أعلى الإعدادات. أفضل النتائج تأتي من موضوع واضح بتباين قوي بين الضوء والظل، مثل وجه.</button></li><li><button type="button" data-t="how2"><b>أضف الصور.</b> اختر صورًا أو ملفات ZIP كاملة أو اسحبها. تُستبعد الصور المكررة الواضحة، وتجدها أسفل الصور ويمكنك استعادتها بنقرة.</button></li><li><button type="button" data-t="how3"><b>اضبط الإعدادات.</b> تعرض المعاينة كل تغيير. زر «تكبير» يقربها.</button></li><li><button type="button" data-t="how4"><b>احفظ الفسيفساء.</b> تحصل على ملف JPEG بالدقة الكاملة. بعدها يمكنك استبدال الصورة الرئيسية أو بعض الصور وحفظ الفسيفساء التالية.</button></li></ol>
+    <ol><li><button type="button" data-t="how1"><b>اختر الصورة الرئيسية.</b> استخدم الحقل في أعلى الإعدادات. أفضل النتائج تأتي من موضوع واضح بتباين قوي بين الضوء والظل، مثل وجه.</button></li><li><button type="button" data-t="how2"><b>أضف الصور.</b> اختر صورًا أو ملفات ZIP كاملة أو اسحبها. تُستبعد الصور المكررة الواضحة، وتجدها أسفل الصور ويمكنك استعادتها بنقرة.</button></li><li><button type="button" data-t="how3"><b>اضبط الإعدادات.</b> تعرض المعاينة كل تغيير. زر «تكبير» يقربها.</button></li><li><button type="button" data-t="how4"><b>احفظ الفسيفساء.</b> تحصل على ملف بالدقة الكاملة بصيغة JPEG أو PNG أو PDF. بعدها يمكنك استبدال الصورة الرئيسية أو بعض الصور وحفظ الفسيفساء التالية.</button></li></ol>
   </section>
 
   <h3 data-t="hWhy">لماذا PhotoMosaic</h3>

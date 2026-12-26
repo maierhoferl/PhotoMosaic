@@ -124,6 +124,8 @@
   </fieldset>
 
   <footer>
+    <label id="kindRow"><span data-t="kind">Tipo de archivo</span><select id="kind"><option value="jpeg" data-t="kindJpeg">JPEG – para servicios de fotos</option><option value="png" data-t="kindPng">PNG – sin pérdida, archivo grande</option><option value="webp" data-t="kindWebp">WebP – pequeño, para la web</option><option value="pdf" data-t="kindPdf">PDF – una página a tamaño original</option><option value="sheets" data-t="kindSheets">PDF – póster en hojas A4</option></select></label>
+    <p id="sheetsHint" data-t="sheetsHint">Imprime al 100 %, sin “ajustar a la página”. Corta cada hoja por las marcas de la izquierda y de arriba y pégala sobre la hoja vecina en sus marcas.</p>
     <button type="button" id="save" disabled data-t="save">Guardar mosaico</button>
     <button type="button" id="shuffle" disabled data-t="shuffle">Mezclar</button>
     <p id="status" role="status"></p>
@@ -174,7 +176,7 @@
   <section id="film">
     <h3 data-t="hHow">Cómo crear un mosaico</h3>
     <canvas width="720" height="540" aria-hidden="true"></canvas>
-    <ol><li><button type="button" data-t="how1"><b>Elegir imagen principal.</b> Usa el campo superior de los ajustes. Funcionan mejor los motivos claros con mucho contraste entre luz y sombra, como una cara.</button></li><li><button type="button" data-t="how2"><b>Añadir fotos.</b> Elige imágenes o archivos ZIP completos, o arrástralos. Los duplicados evidentes se apartan. Los encuentras debajo de las fotos y puedes recuperarlos con un clic.</button></li><li><button type="button" data-t="how3"><b>Ajustar.</b> La vista previa muestra cada cambio. «Ampliar» la acerca.</button></li><li><button type="button" data-t="how4"><b>Guardar mosaico.</b> Obtienes un JPEG a resolución completa. Después puedes cambiar la imagen principal o algunas fotos y guardar el siguiente mosaico.</button></li></ol>
+    <ol><li><button type="button" data-t="how1"><b>Elegir imagen principal.</b> Usa el campo superior de los ajustes. Funcionan mejor los motivos claros con mucho contraste entre luz y sombra, como una cara.</button></li><li><button type="button" data-t="how2"><b>Añadir fotos.</b> Elige imágenes o archivos ZIP completos, o arrástralos. Los duplicados evidentes se apartan. Los encuentras debajo de las fotos y puedes recuperarlos con un clic.</button></li><li><button type="button" data-t="how3"><b>Ajustar.</b> La vista previa muestra cada cambio. «Ampliar» la acerca.</button></li><li><button type="button" data-t="how4"><b>Guardar mosaico.</b> Obtienes un archivo a resolución completa, en JPEG, PNG o PDF. Después puedes cambiar la imagen principal o algunas fotos y guardar el siguiente mosaico.</button></li></ol>
   </section>
 
   <h3 data-t="hWhy">Por qué PhotoMosaic</h3>

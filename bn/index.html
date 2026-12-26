@@ -124,6 +124,8 @@
   </fieldset>
 
   <footer>
+    <label id="kindRow"><span data-t="kind">ফাইলের ধরন</span><select id="kind"><option value="jpeg" data-t="kindJpeg">JPEG – ফটো সেবার জন্য</option><option value="png" data-t="kindPng">PNG – মান অক্ষুণ্ণ, বড় ফাইল</option><option value="webp" data-t="kindWebp">WebP – ছোট, ওয়েবের জন্য</option><option value="pdf" data-t="kindPdf">PDF – আসল মাপে এক পৃষ্ঠা</option><option value="sheets" data-t="kindSheets">PDF – A4 কাগজে পোস্টার</option></select></label>
+    <p id="sheetsHint" data-t="sheetsHint">100 % মাপে প্রিন্ট করুন, “পৃষ্ঠায় মানানসই” নয়। প্রতিটি কাগজ বাঁ ও ওপরের চিহ্ন বরাবর কেটে পাশের কাগজের চিহ্নে মিলিয়ে আঠা দিয়ে লাগান।</p>
     <button type="button" id="save" disabled data-t="save">মোজাইক সেভ করুন</button>
     <button type="button" id="shuffle" disabled data-t="shuffle">আবার মেশান</button>
     <p id="status" role="status"></p>
@@ -174,7 +176,7 @@
   <section id="film">
     <h3 data-t="hHow">যেভাবে মোজাইক তৈরি করবেন</h3>
     <canvas width="720" height="540" aria-hidden="true"></canvas>
-    <ol><li><button type="button" data-t="how1"><b>মূল ছবি বেছে নিন।</b> সেটিংসের সবার ওপরের ঘরটি ব্যবহার করুন। স্পষ্ট বিষয় ও আলো-ছায়ার তীব্র পার্থক্য থাকলে সবচেয়ে ভালো হয়, যেমন একটি মুখ।</button></li><li><button type="button" data-t="how2"><b>ফটো যোগ করুন।</b> ছবি বা পুরো ZIP ফাইল বেছে নিন বা টেনে আনুন। স্পষ্ট ডুপ্লিকেট আলাদা করা হয়। সেগুলো ফটোর নিচে থাকে এবং এক ক্লিকে ফিরিয়ে আনা যায়।</button></li><li><button type="button" data-t="how3"><b>সেটিংস বদলান।</b> প্রিভিউ প্রতিটি পরিবর্তন দেখায়। “বড় করুন” দিয়ে কাছ থেকে দেখুন।</button></li><li><button type="button" data-t="how4"><b>মোজাইক সেভ করুন।</b> আপনি পূর্ণ রেজোলিউশনে একটি JPEG পাবেন। এরপর মূল ছবি বা কিছু ফটো বদলে পরের মোজাইক সেভ করতে পারেন।</button></li></ol>
+    <ol><li><button type="button" data-t="how1"><b>মূল ছবি বেছে নিন।</b> সেটিংসের সবার ওপরের ঘরটি ব্যবহার করুন। স্পষ্ট বিষয় ও আলো-ছায়ার তীব্র পার্থক্য থাকলে সবচেয়ে ভালো হয়, যেমন একটি মুখ।</button></li><li><button type="button" data-t="how2"><b>ফটো যোগ করুন।</b> ছবি বা পুরো ZIP ফাইল বেছে নিন বা টেনে আনুন। স্পষ্ট ডুপ্লিকেট আলাদা করা হয়। সেগুলো ফটোর নিচে থাকে এবং এক ক্লিকে ফিরিয়ে আনা যায়।</button></li><li><button type="button" data-t="how3"><b>সেটিংস বদলান।</b> প্রিভিউ প্রতিটি পরিবর্তন দেখায়। “বড় করুন” দিয়ে কাছ থেকে দেখুন।</button></li><li><button type="button" data-t="how4"><b>মোজাইক সেভ করুন।</b> আপনি পূর্ণ রেজোলিউশনে একটি JPEG, PNG বা PDF ফাইল পাবেন। এরপর মূল ছবি বা কিছু ফটো বদলে পরের মোজাইক সেভ করতে পারেন।</button></li></ol>
   </section>
 
   <h3 data-t="hWhy">কেন PhotoMosaic</h3>

@@ -334,3 +334,13 @@ export function jpegDpiHeader(head, dpi) {
   }
   return { header: Uint8Array.from([0xFF, 0xD8, 0xFF, 0xE0, 0, 16, 0x4A, 0x46, 0x49, 0x46, 0, 1, 1, ...density, 0, 0]), skip: 2 };
 }
+
+/** PNG chunk with the print resolution. It belongs right behind the first 33 bytes of the file. */
+export function pngDpiChunk(dpi) {
+  const out = new Uint8Array(21), view = new DataView(out.buffer), perMetre = Math.round(dpi / 0.0254);
+  view.setUint32(0, 9); out.set([0x70, 0x48, 0x59, 0x73], 4); // pHYs
+  view.setUint32(8, perMetre); view.setUint32(12, perMetre); out[16] = 1;
+  let crc = ~0;
+  for (const byte of out.subarray(4, 17)) { crc ^= byte; for (let k = 0; k < 8; k++) crc = crc >>> 1 ^ (crc & 1 ? 0xEDB88320 : 0); }
+  view.setUint32(17, ~crc); return out;
+}

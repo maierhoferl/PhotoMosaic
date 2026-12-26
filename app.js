@@ -1,7 +1,8 @@
-import { cellRect, paintPhoto, trace, traceSub, boostDetail, shrinkMeans, tiltScale, pinnedBlocks, overlaps, SUB, FEAT, coverCrop, gridFor, boxMeans, layoutBlocks, blockFeatures, meanRGB, fingerprint, isDuplicate, jpegDpiHeader } from './core.js';
+import { cellRect, paintPhoto, trace, traceSub, boostDetail, shrinkMeans, tiltScale, pinnedBlocks, overlaps, SUB, FEAT, coverCrop, gridFor, boxMeans, layoutBlocks, blockFeatures, meanRGB, fingerprint, isDuplicate, jpegDpiHeader, pngDpiChunk } from './core.js';
 import { listZipImages } from './zip.js';
 import { openImage } from './heic.js';
 import { FONTS, drawTexts, hitsText, measureText } from './text.js';
+import { a4Sheets, buildPdf, onePage } from './pdf.js';
 import { eyeColor } from './eye.js';
 import { openGuide } from './guide.js';
 import { readState, readStoredPhoto, writeSession, forgetSession } from './store.js';
@@ -54,7 +55,8 @@ function scaled(src, w, h, scale) {
   return c;
 }
 const pixels = c => c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
-const toJpeg = (c, q) => new Promise((ok, fail) => c.toBlob(b => b ? ok(b) : fail(new Error('encode')), 'image/jpeg', q));
+const encode = (c, type, q) => new Promise((ok, fail) => c.toBlob(b => b?.type === type ? ok(b) : fail(new Error('encode')), type, q));
+const toJpeg = (c, q) => encode(c, 'image/jpeg', q);
 
 async function setMain(file) {
   if (!file) return;
@@ -435,8 +437,24 @@ $('preview').addEventListener('touchstart', e => { if (drag) e.preventDefault();
 
 // ---------- export ----------
 
+const KINDS = { // [name, file ending]
+  jpeg: ['JPEG', '.jpg'], png: ['PNG', '.png'], webp: ['WebP', '.webp'], pdf: ['PDF', '.pdf'], sheets: ['PDF', '-A4.pdf'],
+};
+
+/** The finished canvas as a file. All but WebP carry the print size. */
+async function writeFile(canvas, kind, { W, H, dpi }) {
+  if (kind === 'webp') return encode(canvas, 'image/webp', 0.9);
+  if (kind === 'png') {
+    const raw = await encode(canvas, 'image/png');
+    return new Blob([raw.slice(0, 33), pngDpiChunk(dpi), raw.slice(33)], { type: 'image/png' });
+  }
+  const raw = await toJpeg(canvas, 0.92), { header, skip } = jpegDpiHeader(new Uint8Array(await raw.slice(0, 20).arrayBuffer()), dpi);
+  const jpeg = new Blob([header, raw.slice(skip)], { type: 'image/jpeg' }), size = [W, H].map(v => v / dpi * 72);
+  return kind === 'jpeg' ? jpeg : buildPdf(jpeg, W, H, kind === 'pdf' ? onePage(...size) : a4Sheets(...size));
+}
+
 async function save() {
-  const j = job, { g } = j, now = look(), over = structuredClone(texts.filter(b => !b.inside));
+  const j = job, { g } = j, kind = $('kind').value, [name, ending] = KINDS[kind], now = look(), over = structuredClone(texts.filter(b => !b.inside));
   saving = true; buttons();
   let canvas;
   try {
@@ -455,12 +473,10 @@ async function save() {
       if (i % 10 === 0) { say('computing', { p: pct.format(i / j.photos.length) }); await new Promise(r => setTimeout(r)); }
     }
     trace(ctx, g, j.want, now.through); drawTexts(ctx, over, g.W, g.H);
-    say('writing');
-    const raw = await toJpeg(canvas, 0.92).catch(() => { throw { say: ['jpegBad'] }; });
-    const { header, skip } = jpegDpiHeader(new Uint8Array(await raw.slice(0, 20).arrayBuffer()), g.dpi);
-    const blob = new Blob([header, raw.slice(skip)], { type: 'image/jpeg' });
+    say('writing', { kind: name });
+    const blob = await writeFile(canvas, kind, g).catch(() => { throw { say: ['writeBad', { kind: name }] }; });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-    a.download = `mosaik-${+g.w.toFixed(1)}x${+g.h.toFixed(1)}${g.unit}-${new Date().toTimeString().slice(0, 8).replaceAll(':', '')}.jpg`;
+    a.download = `mosaik-${+g.w.toFixed(1)}x${+g.h.toFixed(1)}${g.unit}-${new Date().toTimeString().slice(0, 8).replaceAll(':', '')}${ending}`;
     a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
     say('saved', { size: `${g.W} × ${g.H}`, mb: num.format(blob.size / 1e6) });
   } catch (e) { say(...(e?.say ?? ['saveBad'])); }
@@ -557,6 +573,7 @@ $('panel').addEventListener('input', e => {
   if (e.target.type === 'file' || e.target.id === 'lang' || e.target.id === 'keep') return;
   if (e.target.closest('#textSet')) return editText(e.target);
   remember();
+  if (e.target.id === 'kind') return; // only matters when saving
   if (e.target.name === 'brush') { cursor = null; showPins(grid()); return paintTexts(); }
   if (['bright', 'colour', 'through', 'tilt'].includes(e.target.id)) repaint(); else update();
 });
@@ -610,6 +627,7 @@ function relabel() { // texts only, the mosaic stays as it is
   if (shown) describe(shown);
 }
 
+if (!makeCanvas(1, 1)[0].toDataURL('image/webp').startsWith('data:image/webp')) $('kind').querySelector('[value=webp]').remove(); // Safari can't write it
 $('textFont').append(...Object.keys(FONTS).map(f => { const o = new Option('', f); o.dataset.t = `font_${f}`; return o; }));
 $('lang').append(...Object.entries(LANGS).map(([code, name]) => { const o = new Option(name, code); o.lang = code; return o; }));
 $('lang').onchange = async () => {

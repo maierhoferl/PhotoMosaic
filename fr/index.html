@@ -124,6 +124,8 @@
   </fieldset>
 
   <footer>
+    <label id="kindRow"><span data-t="kind">Type de fichier</span><select id="kind"><option value="jpeg" data-t="kindJpeg">JPEG – pour les services photo</option><option value="png" data-t="kindPng">PNG – sans perte, fichier lourd</option><option value="webp" data-t="kindWebp">WebP – léger, pour le web</option><option value="pdf" data-t="kindPdf">PDF – une page en taille réelle</option><option value="sheets" data-t="kindSheets">PDF – poster sur feuilles A4</option></select></label>
+    <p id="sheetsHint" data-t="sheetsHint">Imprimez à 100 %, sans « ajuster à la page ». Coupez chaque feuille aux repères de gauche et du haut, puis collez-la sur la feuille voisine à ses repères.</p>
     <button type="button" id="save" disabled data-t="save">Enregistrer la mosaïque</button>
     <button type="button" id="shuffle" disabled data-t="shuffle">Mélanger</button>
     <p id="status" role="status"></p>
@@ -174,7 +176,7 @@
   <section id="film">
     <h3 data-t="hHow">Créer une mosaïque</h3>
     <canvas width="720" height="540" aria-hidden="true"></canvas>
-    <ol><li><button type="button" data-t="how1"><b>Choisir l’image principale.</b> Utilisez le champ en haut des réglages. Les sujets nets avec un fort contraste clair-obscur rendent le mieux, par exemple un visage.</button></li><li><button type="button" data-t="how2"><b>Ajouter des photos.</b> Choisissez des images ou des fichiers ZIP entiers, ou glissez-les. Les doublons évidents sont écartés. Vous les trouvez sous les photos et pouvez les reprendre d’un clic.</button></li><li><button type="button" data-t="how3"><b>Régler.</b> L’aperçu montre chaque changement. « Agrandir » le rapproche.</button></li><li><button type="button" data-t="how4"><b>Enregistrer la mosaïque.</b> Vous obtenez un JPEG en pleine résolution. Vous pouvez ensuite remplacer l’image principale ou certaines photos et enregistrer la mosaïque suivante.</button></li></ol>
+    <ol><li><button type="button" data-t="how1"><b>Choisir l’image principale.</b> Utilisez le champ en haut des réglages. Les sujets nets avec un fort contraste clair-obscur rendent le mieux, par exemple un visage.</button></li><li><button type="button" data-t="how2"><b>Ajouter des photos.</b> Choisissez des images ou des fichiers ZIP entiers, ou glissez-les. Les doublons évidents sont écartés. Vous les trouvez sous les photos et pouvez les reprendre d’un clic.</button></li><li><button type="button" data-t="how3"><b>Régler.</b> L’aperçu montre chaque changement. « Agrandir » le rapproche.</button></li><li><button type="button" data-t="how4"><b>Enregistrer la mosaïque.</b> Vous obtenez un fichier en pleine résolution, en JPEG, PNG ou PDF. Vous pouvez ensuite remplacer l’image principale ou certaines photos et enregistrer la mosaïque suivante.</button></li></ol>
   </section>
 
   <h3 data-t="hWhy">Pourquoi PhotoMosaic</h3>
