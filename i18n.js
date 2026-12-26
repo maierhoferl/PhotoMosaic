@@ -3,6 +3,8 @@ export const LANGS = {
   en: 'English', zh: '中文', hi: 'हिन्दी', es: 'Español', fr: 'Français', ar: 'العربية',
   bn: 'বাংলা', pt: 'Português', ru: 'Русский', ur: 'اردو', de: 'Deutsch',
 };
+// ponytail: emoji flags, Windows shows them as country letters (GB). Draw SVG flags if that matters.
+export const FLAGS = { en: '🇬🇧', zh: '🇨🇳', hi: '🇮🇳', es: '🇪🇸', fr: '🇫🇷', ar: '🇸🇦', bn: '🇧🇩', pt: '🇧🇷', ru: '🇷🇺', ur: '🇵🇰', de: '🇩🇪' };
 const RTL = ['ar', 'ur'];
 
 let texts = {}, wanted = '';

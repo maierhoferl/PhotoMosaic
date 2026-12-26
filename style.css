@@ -1,5 +1,5 @@
 /* Lapis and gold as in the mosaics of Ravenna. Everything around the picture stays neutral grey:
-   a tinted surround would skew colour judgement. Gold fills mark the next step, nothing else does. */
+   a tinted surround would skew colour judgement. Apart from the logo, gold fills mark the next step, nothing else does. */
 :root {
   --lapis: #16245c; --field: #26377c; --edge: #5b6db4; --pale: #c3cdf2; --gold: #e9b52f; --night: #0f1840;
   --wall: #cdcdcd; --shelf: #e3e3e3; --paper: #fff; --ink: #1b1b1b; --line: #a8a8a8;
@@ -27,11 +27,17 @@ output { font-variant-numeric: tabular-nums; }
 #panel :focus-visible, #panel label:has(input[type=file]:focus-visible), #panel .chip:has(:focus-visible) { outline-color: #fff; }
 #panel button { color: #fff; background: var(--field); border-color: var(--edge); }
 #panel button:disabled { color: #a3afdc; background: none; }
-h1, h2, h3, legend { font-family: var(--display); }
-h1 { font-size: 34px; line-height: 1.15; font-weight: 600; margin: 0 0 4px; }
-:lang(ur) :is(h1, h2) { line-height: 1.8; }
+h2, h3, legend { font-family: var(--display); }
+h1 { margin: 0; line-height: 0; }
+h1 img { height: 60px; width: auto; }
+:lang(ur) h2 { line-height: 1.8; }
 header p, #tileInfo, #brushHint { color: var(--pale); }
-header .row { margin-top: 16px; }
+header { display: grid; gap: 18px; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 14px; }
+.lang { position: relative; align-self: start; margin: -6px 0; margin-inline-end: -9px; display: grid; place-items: center; width: 40px; height: 36px; border: 1px solid transparent; border-radius: 4px; font-size: 24px; line-height: 1; }
+.lang:hover { border-color: var(--edge); } .lang:has(:focus-visible) { outline: 3px solid #fff; outline-offset: 2px; }
+.lang select { position: absolute; inset: 0; height: 100%; min-height: 0; opacity: 0; cursor: pointer; font-size: 15px; } /* invisible, on top of the flag */
+ .top button { flex-shrink: 0; }
 fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 14px; min-width: 0; }
 legend { font-weight: 600; font-size: 21px; padding: 0; margin-bottom: 10px; }
 fieldset label:not(.chip) { display: grid; gap: 4px; min-width: 0; align-content: end; }

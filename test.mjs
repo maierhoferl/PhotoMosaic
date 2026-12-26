@@ -84,10 +84,11 @@ assert(c.layoutBlocks(null, 3, 2, [4, 3], 1).every(b => b[2] === 1));
 
 // translations: same keys and placeholders everywhere, and every key used in the app exists
 {
-  const { readFileSync, readdirSync } = await import('node:fs'), { LANGS } = await import('./i18n.js');
+  const { readFileSync, readdirSync } = await import('node:fs'), { LANGS, FLAGS } = await import('./i18n.js');
   const read = f => readFileSync(new URL(f, import.meta.url), 'utf8'), load = async l => (await import(`./lang/${l}.js`)).default;
   const en = await load('en'), marks = s => (s.match(/\{\w+\}|\[.+?\]|\*\*/g) ?? []).sort().join();
   assert.deepEqual(readdirSync(new URL('lang', import.meta.url)).sort(), Object.keys(LANGS).map(l => `${l}.js`).sort());
+  assert.deepEqual(Object.keys(FLAGS), Object.keys(LANGS));
   for (const l of Object.keys(LANGS)) {
     const d = await load(l);
     assert.deepEqual(Object.keys(d).sort(), Object.keys(en).sort(), l);

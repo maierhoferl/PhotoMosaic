@@ -1,7 +1,7 @@
 import { tiltOf, tiltScale, pinnedBlocks, overlaps, SUB, FEAT, coverCrop, gridFor, boxMeans, layoutBlocks, blockFeatures, meanRGB, correction, fingerprint, isDuplicate, jpegDpiHeader } from './core.js';
 import { listZipImages } from './zip.js';
 import { eyeColor } from './eye.js';
-import { LANGS, setLang, startLang, t, iso, rich, num, pct } from './i18n.js';
+import { LANGS, FLAGS, setLang, startLang, t, iso, rich, num, pct } from './i18n.js';
 
 const $ = id => document.getElementById(id);
 const MINI = 96, CACHE = 512, MAIN = 1600, PREVIEW = 1800;
@@ -423,6 +423,7 @@ addEventListener('beforeunload', e => { if (photos.length) e.preventDefault(); }
 // ---------- language ----------
 
 function relabel() { // texts only, the mosaic stays as it is
+  $('flag').textContent = FLAGS[$('lang').value];
   for (const el of document.querySelectorAll('[data-t]')) rich(el, t(el.dataset.t));
   for (const el of document.querySelectorAll('[data-aria]')) el.ariaLabel = t(el.dataset.aria);
   for (const o of $('aspect').options) { const [key, ratio] = o.dataset.shape.split(' '); o.textContent = `${t(key)} ${iso(ratio)}`; }
