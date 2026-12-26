@@ -450,6 +450,7 @@ const buttons = () => {
   document.body.dataset.next = !main ? 'main' : !photos.length ? 'photos' : 'save'; // gold marks the next step
   $('busy').hidden = !!job || !main || !photos.length; // matching runs until there is a job
   $('save').disabled = !job || saving; $('shuffle').disabled = !main || !photos.length;
+  for (const id of ['bright', 'colour', 'through', 'tilt']) $(id).disabled = !job; // they only act on a finished mosaic
 };
 
 $('panel').addEventListener('submit', e => e.preventDefault());
