@@ -5,7 +5,7 @@ export const LANGS = {
 };
 // ponytail: emoji flags, Windows shows them as country letters (GB). Draw SVG flags if that matters.
 export const FLAGS = { en: '🇬🇧', zh: '🇨🇳', hi: '🇮🇳', es: '🇪🇸', fr: '🇫🇷', ar: '🇸🇦', bn: '🇧🇩', pt: '🇧🇷', ru: '🇷🇺', ur: '🇵🇰', de: '🇩🇪' };
-const RTL = ['ar', 'ur'];
+export const RTL = ['ar', 'ur'];
 
 let texts = {}, wanted = '';
 export let num, pct;
@@ -40,9 +40,12 @@ export async function setLang(code) {
   return true;
 }
 
-/** Last choice, else the first browser language there is a translation for, else English. */
+/** Address of the page in that language, see pages.mjs. */
+export const pageOf = code => new URL(code === 'en' ? './' : `./${code}/`, import.meta.url).href;
+
+/** Language of the address (/de/), else last choice, else the first browser language there is a translation for, else English. */
 export async function startLang() {
   let saved; try { saved = localStorage.getItem('lang'); } catch { /* storage blocked */ }
-  const code = [saved, ...navigator.languages.map(l => l.split('-')[0])].find(l => Object.hasOwn(LANGS, l)) ?? 'en';
+  const code = [location.pathname.match(/\/(\w\w)\/(index\.html)?$/)?.[1], saved, ...navigator.languages.map(l => l.split('-')[0])].find(l => Object.hasOwn(LANGS, l)) ?? 'en';
   await setLang(code); return code;
 }

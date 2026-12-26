@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- connect-src 'none': the browser itself blocks any upload -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<!-- seo: written by pages.mjs -->
+<title>فوٹو موزیک بنائیں: مفت اور اشتہارات کے بغیر | PhotoMosaic</title>
+<meta name="description" content="اپنی تصویروں سے ایک بڑی تصویر بنائیں، A0 تک پرنٹ کے لیے تیار۔ مفت، اشتہارات، اپ لوڈ یا اکاؤنٹ کے بغیر۔ سب کچھ آپ کے براؤزر میں چلتا ہے۔">
+<link rel="canonical" href="https://maierhoferl.github.io/PhotoMosaic/ur/">
+<link rel="alternate" hreflang="en" href="https://maierhoferl.github.io/PhotoMosaic/">
+<link rel="alternate" hreflang="zh" href="https://maierhoferl.github.io/PhotoMosaic/zh/">
+<link rel="alternate" hreflang="hi" href="https://maierhoferl.github.io/PhotoMosaic/hi/">
+<link rel="alternate" hreflang="es" href="https://maierhoferl.github.io/PhotoMosaic/es/">
+<link rel="alternate" hreflang="fr" href="https://maierhoferl.github.io/PhotoMosaic/fr/">
+<link rel="alternate" hreflang="ar" href="https://maierhoferl.github.io/PhotoMosaic/ar/">
+<link rel="alternate" hreflang="bn" href="https://maierhoferl.github.io/PhotoMosaic/bn/">
+<link rel="alternate" hreflang="pt" href="https://maierhoferl.github.io/PhotoMosaic/pt/">
+<link rel="alternate" hreflang="ru" href="https://maierhoferl.github.io/PhotoMosaic/ru/">
+<link rel="alternate" hreflang="ur" href="https://maierhoferl.github.io/PhotoMosaic/ur/">
+<link rel="alternate" hreflang="de" href="https://maierhoferl.github.io/PhotoMosaic/de/">
+<link rel="alternate" hreflang="x-default" href="https://maierhoferl.github.io/PhotoMosaic/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PhotoMosaic">
+<meta property="og:title" content="فوٹو موزیک بنائیں: مفت اور اشتہارات کے بغیر | PhotoMosaic">
+<meta property="og:description" content="اپنی تصویروں سے ایک بڑی تصویر بنائیں، A0 تک پرنٹ کے لیے تیار۔ مفت، اشتہارات، اپ لوڈ یا اکاؤنٹ کے بغیر۔ سب کچھ آپ کے براؤزر میں چلتا ہے۔">
+<meta property="og:url" content="https://maierhoferl.github.io/PhotoMosaic/ur/">
+<meta property="og:image" content="https://maierhoferl.github.io/PhotoMosaic/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/ur/","description":"اپنی تصویروں سے ایک بڑی تصویر بنائیں، A0 تک پرنٹ کے لیے تیار۔ مفت، اشتہارات، اپ لوڈ یا اکاؤنٹ کے بغیر۔ سب کچھ آپ کے براؤزر میں چلتا ہے۔","inLanguage":"ur","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["اشتہارات سے پاک۔ نہ بینر، نہ ٹریکر، نہ واٹر مارک۔ آپ کو صرف اپنی تصویریں نظر آتی ہیں۔","لوکل۔ سارا حساب آپ کی اپنی ڈیوائس براؤزر ہی میں کرتی ہے۔ کچھ انسٹال نہیں کرنا پڑتا۔","نجی۔ آپ کی تصویریں کبھی اپ لوڈ نہیں ہوتیں۔ صفحہ براؤزر کو ہر منتقلی روکنے کی ہدایت بھی دیتا ہے۔","طاقتور۔ سینکڑوں تصویریں، پوری ZIP فائلیں، مختلف سائز کے بلاک، ترچھی تصویریں۔ حد صرف آپ کی ڈیوائس کی میموری ہے۔","پرنٹ کے لیے تیار۔ 10 × 15 سینٹی میٹر کی تصویر سے A0 پوسٹر تک، 300 dpi تک۔","مفت۔ نہ اکاؤنٹ، نہ آزمائشی مدت، نہ ادائیگی والا ورژن۔"]}</script>
+<!-- /seo -->
+<link rel="icon" href="../icon.svg">
+<link rel="stylesheet" href="../style.css">
+<script type="module" src="../app.js"></script>
+</head>
+<body>
+<form id="panel" autocomplete="off">
+  <header>
+    <div class="top">
+      <h1><img src="../logo.svg" alt="PhotoMosaic"> <span data-t="h1">مفت فوٹو موزیک بنائیں</span></h1>
+      <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
+    </div>
+    <div class="top">
+      <p data-t="privacy">نہ اشتہارات، نہ اپ لوڈ، نہ اکاؤنٹ۔ آپ کی تصویریں اسی ڈیوائس پر رہتی ہیں۔</p>
+      <button type="button" id="guideOpen" data-t="guide">رہنمائی</button>
+    </div>
+  </header>
+
+  <label class="drop" id="mainDrop">
+    <input type="file" id="mainFile" accept="image/*">
+    <canvas id="mainThumb" width="1" height="1" hidden></canvas>
+    <span id="mainLabel"></span>
+  </label>
+
+  <fieldset>
+    <legend data-t="output">آؤٹ پٹ</legend>
+    <label><span data-t="format">سائز</span><select id="format"></select></label>
+    <div class="row" id="customRow" hidden>
+      <label><span data-t="width">چوڑائی</span><input type="number" id="cw" min="1" value="40" step="any"></label>
+      <label><span data-t="height">اونچائی</span><input type="number" id="ch" min="1" value="30" step="any"></label>
+      <label><span data-t="unit">اکائی</span><select id="unit"><option value="cm" data-t="cm">سم</option><option>px</option></select></label>
+    </div>
+    <label id="longRow"><span data-t="longSide">لمبا ضلع (سم)</span><input type="number" id="long" min="1" value="40" step="any"></label>
+    <div class="row">
+      <label id="orientRow"><span data-t="orient">رخ</span><select id="orient"><option value="auto" data-t="orientAuto">مرکزی تصویر جیسا</option><option value="l" data-t="landscape">افقی</option><option value="p" data-t="portrait">عمودی</option></select></label>
+      <label id="dpiRow"><span data-t="dpi">ریزولیوشن</span><select id="dpi"><option value="300">&#x2066;300 dpi&#x2069;</option><option value="200">&#x2066;200 dpi&#x2069;</option><option value="150">&#x2066;150 dpi&#x2069;</option></select></label>
+    </div>
+    <label id="posRow"><span data-t="pos">کراپ کھسکائیں</span><input type="range" id="pos" min="0" max="100" value="50" dir="ltr"></label>
+  </fieldset>
+
+  <fieldset>
+    <legend data-t="tiles">ٹائلیں</legend>
+    <label><span><span data-t="cols">فی قطار ٹائلیں</span> <output for="cols"></output></span><input type="range" id="cols" min="10" max="150" value="50"></label>
+    <label><span data-t="shape">شکل</span><select id="aspect"><option value="1" data-shape="square 1:1"></option><option value="1.5" data-shape="landscape 3:2"></option><option value="1.3333" data-shape="landscape 4:3"></option><option value="0.75" data-shape="portrait 3:4"></option><option value="0.6667" data-shape="portrait 2:3"></option></select></label>
+    <div class="chips" role="group" aria-labelledby="sizesLabel">
+      <span id="sizesLabel" data-t="mix">بڑے بلاک ملائیں</span>
+      <label class="chip"><input type="checkbox" name="size" value="2"><span>2 × 2</span></label><label class="chip"><input type="checkbox" name="size" value="3"><span>3 × 3</span></label><label class="chip"><input type="checkbox" name="size" value="4"><span>4 × 4</span></label>
+    </div>
+    <label id="shareRow" hidden><span><span data-t="share">بڑے بلاکس کا رقبہ</span> <output for="share"></output></span><input type="range" id="share" min="5" max="100" value="50"></label>
+    <label><span><span data-t="tilt">تصاویر گھمائیں</span> <output for="tilt"></output></span><input type="range" id="tilt" min="0" max="30" value="0"></label>
+    <div class="chips" role="radiogroup" aria-labelledby="brushLabel">
+      <span id="brushLabel" data-t="brush">کلک سے بلاک رکھیں</span>
+      <label class="chip"><input type="radio" name="brush" value="0" checked><span data-t="off">بند</span></label><label class="chip"><input type="radio" name="brush" value="1"><span>1 × 1</span></label><label class="chip"><input type="radio" name="brush" value="2"><span>2 × 2</span></label><label class="chip"><input type="radio" name="brush" value="3"><span>3 × 3</span></label><label class="chip"><input type="radio" name="brush" value="4"><span>4 × 4</span></label>
+    </div>
+    <p id="brushHint" hidden data-t="brushHint">بلاک رکھنے کے لیے پیش منظر پر کلک کریں۔ ہٹانے کے لیے اسی سائز کے رکھے ہوئے بلاک پر کلک کریں۔</p>
+    <button type="button" id="unpin" hidden></button>
+    <p id="tileInfo"></p>
+  </fieldset>
+
+  <fieldset>
+    <legend data-t="match">مرکزی تصویر سے مطابقت</legend>
+    <label><span><span data-t="bright">چمک</span> <output for="bright"></output></span><input type="range" id="bright" min="0" max="100" value="80"></label>
+    <label><span><span data-t="colour">رنگ</span> <output for="colour"></output></span><input type="range" id="colour" min="0" max="100" value="0"></label>
+    <label><span><span data-t="through">مرکزی تصویر جھلکائیں</span> <output for="through"></output></span><input type="range" id="through" min="0" max="100" value="50"></label>
+  </fieldset>
+
+  <footer>
+    <button type="button" id="save" disabled data-t="save">موزیک محفوظ کریں</button>
+    <button type="button" id="shuffle" disabled data-t="shuffle">دوبارہ ملائیں</button>
+    <p id="status" role="status"></p>
+  </footer>
+</form>
+
+<main>
+  <section id="stage" data-aria="preview">
+    <div id="sheet">
+      <span id="dimW"></span><span id="dimH"></span>
+      <canvas id="preview" role="img" data-aria="previewAlt"></canvas>
+      <div id="marks" aria-hidden="true"></div><div id="ghost" aria-hidden="true" hidden></div>
+    </div>
+  </section>
+  <button type="button" id="zoom" aria-pressed="false"></button>
+
+  <section id="library" data-aria="photos">
+    <div class="bar">
+      <label class="button" id="add"><input type="file" id="libFiles" accept="image/*,.zip,application/zip" multiple><span data-t="add">تصاویر شامل کریں</span></label>
+      <p id="libInfo" role="status"></p>
+      <button type="button" id="clear" hidden data-t="clear">سب ہٹائیں</button>
+    </div>
+    <progress id="progress" hidden data-aria="reading"></progress>
+    <div id="warn" role="alert" hidden>
+      <div class="bar"><b id="warnTitle"></b><button type="button" id="warnClose" data-t="close">بند کریں</button></div>
+      <p id="warnNames"></p>
+      <p data-t="warnWhy">یہ براؤزر یہ فائلیں نہیں کھول سکتا۔ iPhone کی تصاویر (HEIC)، TIFF اور RAW یہاں JPEG میں ہونی چاہئیں۔ آسان ترین طریقے پہلے:</p>
+      <ol><li id="warnSafari" data-t="warn1"><b>Safari استعمال کریں۔</b> Mac، iPhone یا iPad پر یہ صفحہ Safari میں کھولیں اور وہی تصاویر وہاں شامل کریں۔ Safari براہِ راست HEIC کھولتا ہے۔</li><li data-t="warn2"><b>Mac پر تبدیل کریں۔</b> Finder میں تصاویر منتخب کریں (ZIP پہلے کھول لیں)، رائٹ کلک کریں، Quick Actions، Convert Image اور پھر JPEG چنیں۔ نئی فائلیں یہاں شامل کریں۔</li><li data-t="warn3"><b>Windows پر تبدیل کریں۔</b> تصویر Photos ایپ میں کھولیں، تین نقطوں پر کلک کریں، “Save as” اور قسم JPEG چنیں۔ نئی فائل یہاں شامل کریں۔</li><li data-t="warn4"><b>iCloud سے JPEG میں ڈاؤن لوڈ کریں۔</b> <a href="https://icloud.com/photos" target="_blank" rel="noreferrer" dir="ltr">icloud.com/photos</a> کھولیں، تصاویر منتخب کریں اور ڈاؤن لوڈ کے اختیارات میں سب سے موافق فارمیٹ چنیں۔</li><li data-t="warn5"><b>اب بھی نہیں ہوا؟</b> فائل شاید خراب ہے، پاس ورڈ سے محفوظ ہے یا تصویر نہیں، مثلاً ویڈیو۔ اسے دوبارہ ڈاؤن لوڈ یا ایکسپورٹ کریں۔</li></ol>
+    </div>
+    <div id="thumbs"></div>
+    <details id="dupes" hidden><summary></summary><p data-t="dupesHint">پھر بھی شامل کرنے کے لیے تصویر پر کلک کریں۔</p><div id="dupeThumbs"></div></details>
+  </section>
+</main>
+
+<dialog id="guide" aria-labelledby="guideTitle">
+  <form method="dialog"><h2 id="guideTitle" data-t="guide">رہنمائی</h2><button data-t="close">بند کریں</button></form>
+
+  <section id="film">
+    <h3 data-t="hHow">موزیک کیسے بنائیں</h3>
+    <canvas width="720" height="540" aria-hidden="true"></canvas>
+    <ol><li><button type="button" data-t="how1"><b>مرکزی تصویر منتخب کریں۔</b> ترتیبات میں سب سے اوپر والا خانہ استعمال کریں۔ واضح موضوع اور روشنی و سائے کا گہرا فرق بہترین رہتا ہے، جیسے کوئی چہرہ۔</button></li><li><button type="button" data-t="how2"><b>تصاویر شامل کریں۔</b> تصاویر یا پوری ZIP فائلیں منتخب کریں یا کھینچ لائیں۔ واضح نقلیں الگ کر دی جاتی ہیں۔ وہ تصاویر کے نیچے ملتی ہیں اور ایک کلک سے واپس آ جاتی ہیں۔</button></li><li><button type="button" data-t="how3"><b>ترتیب دیں۔</b> پیش منظر ہر تبدیلی دکھاتا ہے۔ ”بڑا کریں“ اسے قریب لاتا ہے۔</button></li><li><button type="button" data-t="how4"><b>موزیک محفوظ کریں۔</b> آپ کو مکمل ریزولیوشن میں JPEG ملتی ہے۔ پھر مرکزی تصویر یا کچھ تصاویر بدل کر اگلا موزیک محفوظ کر سکتے ہیں۔</button></li></ol>
+  </section>
+
+  <h3 data-t="hWhy">PhotoMosaic کیوں</h3>
+  <ul><li data-t="why1"><b>اشتہارات سے پاک۔</b> نہ بینر، نہ ٹریکر، نہ واٹر مارک۔ آپ کو صرف اپنی تصویریں نظر آتی ہیں۔</li><li data-t="why2"><b>لوکل۔</b> سارا حساب آپ کی اپنی ڈیوائس براؤزر ہی میں کرتی ہے۔ کچھ انسٹال نہیں کرنا پڑتا۔</li><li data-t="why3"><b>نجی۔</b> آپ کی تصویریں کبھی اپ لوڈ نہیں ہوتیں۔ صفحہ براؤزر کو ہر منتقلی روکنے کی ہدایت بھی دیتا ہے۔</li><li data-t="why4"><b>طاقتور۔</b> سینکڑوں تصویریں، پوری ZIP فائلیں، مختلف سائز کے بلاک، ترچھی تصویریں۔ حد صرف آپ کی ڈیوائس کی میموری ہے۔</li><li data-t="why5"><b>پرنٹ کے لیے تیار۔</b> 10 × 15 سینٹی میٹر کی تصویر سے A0 پوسٹر تک، 300 dpi تک۔</li><li data-t="why6"><b>مفت۔</b> نہ اکاؤنٹ، نہ آزمائشی مدت، نہ ادائیگی والا ورژن۔</li></ul>
+
+  <h3 data-t="hSet">اہم ترتیبات</h3>
+  <dl>
+    <div><dt data-t="fmtRes">سائز اور ریزولیوشن</dt><dd data-demo="format"></dd><dd data-t="dFormat">پرنٹ کا سائز سینٹی میٹر میں یا اسکرین کا سائز پکسل میں۔ قریب سے دیکھی جانے والی ہر چیز کے لیے 300 dpi مناسب ہے۔ بڑے پوسٹر کے لیے 150 سے 200 dpi کافی ہے۔</dd></div>
+    <div><dt data-t="cols">فی قطار ٹائلیں</dt><dd data-demo="cols"></dd><dd data-t="dCols">زیادہ ٹائلیں مرکزی تصویر کو باریکی سے دکھاتی ہیں، کم ٹائلوں میں ہر تصویر آسانی سے پہچانی جاتی ہے۔</dd></div>
+    <div><dt data-t="mix">بڑے بلاک ملائیں</dt><dd data-demo="mix"></dd><dd data-t="dMix">دو، تین یا چار گنا لمبے ضلع کی تصاویر ملاتا ہے۔ رقبہ ان کی مقدار طے کرتا ہے۔ بڑے بلاک زیادہ تر مرکزی تصویر کے پرسکون حصوں میں آتے ہیں۔</dd></div>
+    <div><dt data-t="tilt">تصاویر گھمائیں</dt><dd data-demo="tilt"></dd><dd data-t="dTilt">ہر تصویر کو اس زاویے تک بے ترتیب گھماتا ہے، تو وہ بکھری ہوئی تصویروں کی طرح ایک دوسرے پر آ جاتی ہیں۔ 0° پر وہ سیدھی رہتی ہیں۔ زیادہ گھمانے سے مرکزی تصویر کم واضح ہوتی ہے۔</dd></div>
+    <div><dt data-t="brush">کلک سے بلاک رکھیں</dt><dd data-demo="brush"></dd><dd data-t="dBrush">سائز منتخب کریں اور پیش منظر پر کلک کر کے وہاں بلاک مقرر کریں۔ دوبارہ کلک اسے ہٹا دیتا ہے۔ 1 × 1 سے کوئی جگہ باریک رہتی ہے، جیسے آنکھیں۔ کی بورڈ پر تیر والے بٹن اور Enter استعمال کریں۔ رکھے ہوئے بلاک ”دوبارہ ملائیں“ کے بعد بھی رہتے ہیں۔</dd></div>
+    <div><dt data-t="bright">چمک</dt><dd data-demo="bright"></dd><dd data-t="dBright">ہر تصویر کو مرکزی تصویر کی چمک کے مطابق کرتا ہے۔ زیادہ پر موضوع واضح ہوتا ہے، کم پر تصاویر قدرتی رہتی ہیں۔</dd></div>
+    <div><dt data-t="colour">رنگ</dt><dd data-demo="colour"></dd><dd data-t="dColour">تصاویر کو مرکزی تصویر کے رنگوں میں رنگتا ہے۔ 0% پر ان کے اپنے رنگ رہتے ہیں۔</dd></div>
+    <div><dt data-t="through">مرکزی تصویر جھلکائیں</dt><dd data-demo="through"></dd><dd data-t="dThrough">مرکزی تصویر کو ہر ٹائل کے اندر بھی جھلکنے دیتا ہے، جس سے آنکھیں اور کنارے واضح ہوتے ہیں۔ اس سے تصاویر بھی رنگ جاتی ہیں۔ 0% پر یہ بند رہتا ہے۔</dd></div>
+    <div><dt data-t="shuffle">دوبارہ ملائیں</dt><dd data-demo="shuffle"></dd><dd data-t="dShuffle">تصاویر کو نئے سرے سے تقسیم کرتا ہے۔ تمام ترتیبات برقرار رہتی ہیں۔</dd></div>
+  </dl>
+
+  <h3 data-t="hArchive">اپنی تصاویر ZIP میں حاصل کریں</h3>
+  <div data-demo="archive"></div>
+  <p data-t="archive">کمپیوٹر پر اپنا مجموعہ ZIP میں ڈاؤن لوڈ کریں اور یہاں ”تصاویر شامل کریں“ سے فائل منتخب کریں۔ کھولنے کی ضرورت نہیں، کئی ZIP فائلیں ایک ساتھ چلتی ہیں۔ مینو کے نام بدل سکتے ہیں۔</p>
+  <details>
+    <summary data-t="google">Google Photos</summary>
+    <p><b data-t="album">ایک البم یا منتخب تصاویر</b></p><ol><li data-t="gAlbum1"><a href="https://photos.google.com" target="_blank" rel="noreferrer" dir="ltr">photos.google.com</a> کھولیں۔</li><li data-t="gAlbum2">البم کھولیں، اوپر تین نقطوں پر کلک کریں اور سب ڈاؤن لوڈ کرنے کا اختیار (Download all) منتخب کریں۔ یا کچھ تصاویر منتخب کر کے اسی مینو سے ڈاؤن لوڈ کریں۔</li></ol>
+    <p><b data-t="all">پورا مجموعہ</b></p><ol><li data-t="gAll1"><a href="https://takeout.google.com" target="_blank" rel="noreferrer" dir="ltr">takeout.google.com</a> کھولیں، تمام پروڈکٹس کا انتخاب ختم کریں اور صرف Google Photos منتخب کریں۔ چاہیں تو الگ البم چنیں۔</li><li data-t="gAll2">فائل کی قسم ZIP منتخب کریں اور ایکسپورٹ شروع کریں۔</li><li data-t="gAll3">Google ای میل سے لنک بھیجتا ہے۔ بڑے مجموعے کئی ZIP فائلوں میں آتے ہیں۔</li></ol>
+  </details>
+  <details>
+    <summary data-t="apple">Apple Photos اور iCloud</summary>
+    <p><b data-t="aMac">Mac پر، ہر براؤزر کے لیے JPEG دیتا ہے</b></p><ol><li data-t="aMac1">Photos ایپ میں البم کھولیں اور ⌘A سے سب منتخب کریں۔</li><li data-t="aMac2">File، پھر Export، پھر Export Photos منتخب کریں، تصویر کی قسم JPEG رکھیں اور خالی فولڈر میں محفوظ کریں۔</li><li data-t="aMac3">اس فولڈر کی تمام تصاویر یہاں منتخب کریں۔ یا Finder میں رائٹ کلک سے فولڈر کو کمپریس کر کے ZIP فائل لیں۔</li></ol>
+    <p><b data-t="aWeb">براؤزر میں، Windows پر بھی</b></p><ol><li data-t="aWeb1"><a href="https://icloud.com/photos" target="_blank" rel="noreferrer" dir="ltr">icloud.com/photos</a> کھولیں اور تصاویر منتخب کریں۔</li><li data-t="aWeb2">اوپر بادل کے نشان پر کلک کریں۔ اگر مینو مزید اختیارات دے تو JPEG کے لیے سب سے ہم آہنگ فارمیٹ لیں۔</li></ol>
+    <p><b data-t="all">پورا مجموعہ</b></p><ol><li data-t="aAll1"><a href="https://privacy.apple.com" target="_blank" rel="noreferrer" dir="ltr">privacy.apple.com</a> کھولیں، اپنے ڈیٹا کی نقل مانگیں اور صرف iCloud Photos منتخب کریں۔</li><li data-t="aAll2">Apple چند دن بعد فائلیں فراہم کرتا ہے۔ ان میں اصل تصاویر ہوتی ہیں، اس لیے iPhone کی تصاویر اکثر HEIC ہوتی ہیں۔</li></ol>
+    <p><b data-t="aPhone">براہِ راست iPhone یا iPad پر</b></p><p data-t="aPhone1">یہ صفحہ Safari میں کھولیں اور لائبریری سے تصاویر منتخب کریں۔ ZIP کی ضرورت نہیں۔</p>
+  </details>
+  <details>
+    <summary>OneDrive, Amazon Photos, Dropbox</summary>
+    <p data-t="other1">براؤزر میں سائن ان کریں، فولڈر، البم یا کئی تصاویر منتخب کر کے ڈاؤن لوڈ کریں۔ آپ کو ZIP فائل ملتی ہے۔ بہت بڑی مقدار یہ سروسز نہیں دیتیں، اسے حصوں میں ڈاؤن لوڈ کریں۔</p>
+  </details>
+  <p data-t="heic">HEIC تصاویر صرف Safari کھولتا ہے۔ ZIP میں موجود ویڈیوز اور دوسری فائلیں چھوڑ دی جاتی ہیں۔</p>
+
+  <h3 data-t="hPrint">پرنٹ کروائیں</h3>
+  <p data-t="print">وہ سائز منتخب کریں جو فوٹو سروس سے منگوانا ہے اور محفوظ کی ہوئی JPEG وہاں اپ لوڈ کریں۔ سروس کی خودکار بہتری بند کریں، ورنہ ملائے گئے رنگ بدل جائیں گے۔ کچھ سروسز کنارے سے چند ملی میٹر کاٹ دیتی ہیں۔</p>
+
+  <h3 data-t="hGood">جاننے کی باتیں</h3>
+  <p data-t="good">صفحہ بند یا دوبارہ لوڈ کرنے پر مرکزی تصویر اور تصاویر ختم ہو جاتی ہیں، اس لیے پہلے موزیک محفوظ کریں۔ کتنی تصاویر اور کتنا بڑا سائز ممکن ہے، یہ ڈیوائس کی میموری پر منحصر ہے۔ کمپیوٹر فون سے زیادہ سنبھال سکتا ہے۔</p>
+</dialog>
+</body>
+</html>

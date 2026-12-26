@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- connect-src 'none': the browser itself blocks any upload -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<!-- seo: written by pages.mjs -->
+<title>Fotomosaik erstellen: kostenlos &amp; werbefrei | PhotoMosaic</title>
+<meta name="description" content="Mach aus deinen Fotos ein großes Bild, druckfertig bis A0. Kostenlos, ohne Werbung, Upload oder Konto. Alles läuft lokal in deinem Browser.">
+<link rel="canonical" href="https://maierhoferl.github.io/PhotoMosaic/de/">
+<link rel="alternate" hreflang="en" href="https://maierhoferl.github.io/PhotoMosaic/">
+<link rel="alternate" hreflang="zh" href="https://maierhoferl.github.io/PhotoMosaic/zh/">
+<link rel="alternate" hreflang="hi" href="https://maierhoferl.github.io/PhotoMosaic/hi/">
+<link rel="alternate" hreflang="es" href="https://maierhoferl.github.io/PhotoMosaic/es/">
+<link rel="alternate" hreflang="fr" href="https://maierhoferl.github.io/PhotoMosaic/fr/">
+<link rel="alternate" hreflang="ar" href="https://maierhoferl.github.io/PhotoMosaic/ar/">
+<link rel="alternate" hreflang="bn" href="https://maierhoferl.github.io/PhotoMosaic/bn/">
+<link rel="alternate" hreflang="pt" href="https://maierhoferl.github.io/PhotoMosaic/pt/">
+<link rel="alternate" hreflang="ru" href="https://maierhoferl.github.io/PhotoMosaic/ru/">
+<link rel="alternate" hreflang="ur" href="https://maierhoferl.github.io/PhotoMosaic/ur/">
+<link rel="alternate" hreflang="de" href="https://maierhoferl.github.io/PhotoMosaic/de/">
+<link rel="alternate" hreflang="x-default" href="https://maierhoferl.github.io/PhotoMosaic/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PhotoMosaic">
+<meta property="og:title" content="Fotomosaik erstellen: kostenlos &amp; werbefrei | PhotoMosaic">
+<meta property="og:description" content="Mach aus deinen Fotos ein großes Bild, druckfertig bis A0. Kostenlos, ohne Werbung, Upload oder Konto. Alles läuft lokal in deinem Browser.">
+<meta property="og:url" content="https://maierhoferl.github.io/PhotoMosaic/de/">
+<meta property="og:image" content="https://maierhoferl.github.io/PhotoMosaic/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/de/","description":"Mach aus deinen Fotos ein großes Bild, druckfertig bis A0. Kostenlos, ohne Werbung, Upload oder Konto. Alles läuft lokal in deinem Browser.","inLanguage":"de","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["Werbefrei. Keine Banner, keine Tracker, kein Wasserzeichen. Du siehst deine Bilder und sonst nichts.","Lokal. Dein eigenes Gerät rechnet, direkt im Browser. Du musst nichts installieren.","Privat. Deine Bilder werden nie hochgeladen. Die Seite weist den Browser sogar an, jede Übertragung zu blockieren.","Leistungsstark. Hunderte Fotos, ganze ZIP-Archive, gemischte Blockgrößen, gekippte Abzüge. Die Grenze setzt nur der Speicher deines Geräts.","Druckfertig. Vom Abzug in 10 × 15 cm bis zum A0-Poster, mit bis zu 300 dpi.","Kostenlos. Kein Konto, keine Testphase, keine Bezahlversion."]}</script>
+<!-- /seo -->
+<link rel="icon" href="../icon.svg">
+<link rel="stylesheet" href="../style.css">
+<script type="module" src="../app.js"></script>
+</head>
+<body>
+<form id="panel" autocomplete="off">
+  <header>
+    <div class="top">
+      <h1><img src="../logo.svg" alt="PhotoMosaic"> <span data-t="h1">Fotomosaik kostenlos erstellen</span></h1>
+      <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
+    </div>
+    <div class="top">
+      <p data-t="privacy">Keine Werbung, kein Upload, kein Konto. Deine Bilder bleiben auf diesem Gerät.</p>
+      <button type="button" id="guideOpen" data-t="guide">Anleitung</button>
+    </div>
+  </header>
+
+  <label class="drop" id="mainDrop">
+    <input type="file" id="mainFile" accept="image/*">
+    <canvas id="mainThumb" width="1" height="1" hidden></canvas>
+    <span id="mainLabel"></span>
+  </label>
+
+  <fieldset>
+    <legend data-t="output">Ausgabe</legend>
+    <label><span data-t="format">Format</span><select id="format"></select></label>
+    <div class="row" id="customRow" hidden>
+      <label><span data-t="width">Breite</span><input type="number" id="cw" min="1" value="40" step="any"></label>
+      <label><span data-t="height">Höhe</span><input type="number" id="ch" min="1" value="30" step="any"></label>
+      <label><span data-t="unit">Einheit</span><select id="unit"><option value="cm" data-t="cm">cm</option><option>px</option></select></label>
+    </div>
+    <label id="longRow"><span data-t="longSide">Lange Seite in cm</span><input type="number" id="long" min="1" value="40" step="any"></label>
+    <div class="row">
+      <label id="orientRow"><span data-t="orient">Ausrichtung</span><select id="orient"><option value="auto" data-t="orientAuto">Wie Hauptbild</option><option value="l" data-t="landscape">Quer</option><option value="p" data-t="portrait">Hoch</option></select></label>
+      <label id="dpiRow"><span data-t="dpi">Auflösung</span><select id="dpi"><option value="300">&#x2066;300 dpi&#x2069;</option><option value="200">&#x2066;200 dpi&#x2069;</option><option value="150">&#x2066;150 dpi&#x2069;</option></select></label>
+    </div>
+    <label id="posRow"><span data-t="pos">Ausschnitt verschieben</span><input type="range" id="pos" min="0" max="100" value="50" dir="ltr"></label>
+  </fieldset>
+
+  <fieldset>
+    <legend data-t="tiles">Kacheln</legend>
+    <label><span><span data-t="cols">Kacheln pro Reihe</span> <output for="cols"></output></span><input type="range" id="cols" min="10" max="150" value="50"></label>
+    <label><span data-t="shape">Form</span><select id="aspect"><option value="1" data-shape="square 1:1"></option><option value="1.5" data-shape="landscape 3:2"></option><option value="1.3333" data-shape="landscape 4:3"></option><option value="0.75" data-shape="portrait 3:4"></option><option value="0.6667" data-shape="portrait 2:3"></option></select></label>
+    <div class="chips" role="group" aria-labelledby="sizesLabel">
+      <span id="sizesLabel" data-t="mix">Größere Blöcke einmischen</span>
+      <label class="chip"><input type="checkbox" name="size" value="2"><span>2 × 2</span></label><label class="chip"><input type="checkbox" name="size" value="3"><span>3 × 3</span></label><label class="chip"><input type="checkbox" name="size" value="4"><span>4 × 4</span></label>
+    </div>
+    <label id="shareRow" hidden><span><span data-t="share">Flächenanteil großer Blöcke</span> <output for="share"></output></span><input type="range" id="share" min="5" max="100" value="50"></label>
+    <label><span><span data-t="tilt">Fotos drehen</span> <output for="tilt"></output></span><input type="range" id="tilt" min="0" max="30" value="0"></label>
+    <div class="chips" role="radiogroup" aria-labelledby="brushLabel">
+      <span id="brushLabel" data-t="brush">Blöcke per Klick setzen</span>
+      <label class="chip"><input type="radio" name="brush" value="0" checked><span data-t="off">Aus</span></label><label class="chip"><input type="radio" name="brush" value="1"><span>1 × 1</span></label><label class="chip"><input type="radio" name="brush" value="2"><span>2 × 2</span></label><label class="chip"><input type="radio" name="brush" value="3"><span>3 × 3</span></label><label class="chip"><input type="radio" name="brush" value="4"><span>4 × 4</span></label>
+    </div>
+    <p id="brushHint" hidden data-t="brushHint">Klick in die Vorschau setzt einen Block. Klick auf einen gesetzten Block gleicher Größe entfernt ihn.</p>
+    <button type="button" id="unpin" hidden></button>
+    <p id="tileInfo"></p>
+  </fieldset>
+
+  <fieldset>
+    <legend data-t="match">Anpassung ans Hauptbild</legend>
+    <label><span><span data-t="bright">Helligkeit</span> <output for="bright"></output></span><input type="range" id="bright" min="0" max="100" value="80"></label>
+    <label><span><span data-t="colour">Farbe</span> <output for="colour"></output></span><input type="range" id="colour" min="0" max="100" value="0"></label>
+    <label><span><span data-t="through">Hauptbild durchscheinen</span> <output for="through"></output></span><input type="range" id="through" min="0" max="100" value="50"></label>
+  </fieldset>
+
+  <footer>
+    <button type="button" id="save" disabled data-t="save">Mosaik speichern</button>
+    <button type="button" id="shuffle" disabled data-t="shuffle">Neu mischen</button>
+    <p id="status" role="status"></p>
+  </footer>
+</form>
+
+<main>
+  <section id="stage" data-aria="preview">
+    <div id="sheet">
+      <span id="dimW"></span><span id="dimH"></span>
+      <canvas id="preview" role="img" data-aria="previewAlt"></canvas>
+      <div id="marks" aria-hidden="true"></div><div id="ghost" aria-hidden="true" hidden></div>
+    </div>
+  </section>
+  <button type="button" id="zoom" aria-pressed="false"></button>
+
+  <section id="library" data-aria="photos">
+    <div class="bar">
+      <label class="button" id="add"><input type="file" id="libFiles" accept="image/*,.zip,application/zip" multiple><span data-t="add">Fotos hinzufügen</span></label>
+      <p id="libInfo" role="status"></p>
+      <button type="button" id="clear" hidden data-t="clear">Alle entfernen</button>
+    </div>
+    <progress id="progress" hidden data-aria="reading"></progress>
+    <div id="warn" role="alert" hidden>
+      <div class="bar"><b id="warnTitle"></b><button type="button" id="warnClose" data-t="close">Schließen</button></div>
+      <p id="warnNames"></p>
+      <p data-t="warnWhy">Dieser Browser kann diese Dateien nicht öffnen. iPhone-Fotos (HEIC), TIFF und RAW müssen hier als JPEG vorliegen. Die einfachsten Wege zuerst:</p>
+      <ol><li id="warnSafari" data-t="warn1"><b>Safari nehmen.</b> Öffne diese Seite am Mac, iPhone oder iPad in Safari und füge dieselben Fotos dort hinzu. Safari öffnet HEIC direkt.</li><li data-t="warn2"><b>Am Mac umwandeln.</b> Fotos im Finder markieren (ZIP-Dateien vorher entpacken), Rechtsklick, „Schnellaktionen“, „Bild konvertieren“, dann JPEG wählen. Die neuen Dateien hier hinzufügen.</li><li data-t="warn3"><b>Unter Windows umwandeln.</b> Foto in der App Fotos öffnen, auf die drei Punkte klicken, „Speichern unter“ und als Typ JPEG wählen. Die neue Datei hier hinzufügen.</li><li data-t="warn4"><b>Aus iCloud als JPEG laden.</b> <a href="https://icloud.com/photos" target="_blank" rel="noreferrer" dir="ltr">icloud.com/photos</a> öffnen, Fotos markieren und in den Download-Optionen das kompatibelste Format wählen.</li><li data-t="warn5"><b>Klappt immer noch nicht?</b> Dann ist die Datei wahrscheinlich beschädigt, passwortgeschützt oder kein Foto, etwa ein Video. Lade oder exportiere sie noch einmal.</li></ol>
+    </div>
+    <div id="thumbs"></div>
+    <details id="dupes" hidden><summary></summary><p data-t="dupesHint">Klick auf ein Foto nimmt es trotzdem auf.</p><div id="dupeThumbs"></div></details>
+  </section>
+</main>
+
+<dialog id="guide" aria-labelledby="guideTitle">
+  <form method="dialog"><h2 id="guideTitle" data-t="guide">Anleitung</h2><button data-t="close">Schließen</button></form>
+
+  <section id="film">
+    <h3 data-t="hHow">So entsteht ein Mosaik</h3>
+    <canvas width="720" height="540" aria-hidden="true"></canvas>
+    <ol><li><button type="button" data-t="how1"><b>Hauptbild wählen.</b> Das Feld ganz oben in den Einstellungen. Klare Motive mit starkem Hell-Dunkel-Kontrast wirken am besten, etwa ein Gesicht.</button></li><li><button type="button" data-t="how2"><b>Fotos hinzufügen.</b> Bilder oder ganze ZIP-Dateien wählen oder hineinziehen. Offensichtliche Duplikate werden aussortiert. Du findest sie unter den Fotos und kannst sie per Klick zurückholen.</button></li><li><button type="button" data-t="how3"><b>Einstellen.</b> Die Vorschau zeigt jede Änderung. „Vergrößern“ holt sie näher heran.</button></li><li><button type="button" data-t="how4"><b>Mosaik speichern.</b> Du bekommst ein JPEG in voller Auflösung. Danach kannst du Hauptbild oder Fotos einzeln austauschen und das nächste Mosaik speichern.</button></li></ol>
+  </section>
+
+  <h3 data-t="hWhy">Warum PhotoMosaic</h3>
+  <ul><li data-t="why1"><b>Werbefrei.</b> Keine Banner, keine Tracker, kein Wasserzeichen. Du siehst deine Bilder und sonst nichts.</li><li data-t="why2"><b>Lokal.</b> Dein eigenes Gerät rechnet, direkt im Browser. Du musst nichts installieren.</li><li data-t="why3"><b>Privat.</b> Deine Bilder werden nie hochgeladen. Die Seite weist den Browser sogar an, jede Übertragung zu blockieren.</li><li data-t="why4"><b>Leistungsstark.</b> Hunderte Fotos, ganze ZIP-Archive, gemischte Blockgrößen, gekippte Abzüge. Die Grenze setzt nur der Speicher deines Geräts.</li><li data-t="why5"><b>Druckfertig.</b> Vom Abzug in 10 × 15 cm bis zum A0-Poster, mit bis zu 300 dpi.</li><li data-t="why6"><b>Kostenlos.</b> Kein Konto, keine Testphase, keine Bezahlversion.</li></ul>
+
+  <h3 data-t="hSet">Die wichtigsten Einstellungen</h3>
+  <dl>
+    <div><dt data-t="fmtRes">Format und Auflösung</dt><dd data-demo="format"></dd><dd data-t="dFormat">Druckgröße in cm oder Bildschirmgröße in Pixeln. 300 dpi passen für alles, was man aus der Nähe ansieht. Für große Poster reichen 150 bis 200 dpi.</dd></div>
+    <div><dt data-t="cols">Kacheln pro Reihe</dt><dd data-demo="cols"></dd><dd data-t="dCols">Mehr Kacheln zeigen das Hauptbild genauer, weniger Kacheln machen die einzelnen Fotos besser erkennbar.</dd></div>
+    <div><dt data-t="mix">Größere Blöcke einmischen</dt><dd data-demo="mix"></dd><dd data-t="dMix">Mischt Fotos in doppelter, dreifacher oder vierfacher Kantenlänge dazu. Der Flächenanteil bestimmt, wie viel davon. Große Blöcke landen bevorzugt in ruhigen Bereichen des Hauptbilds.</dd></div>
+    <div><dt data-t="tilt">Fotos drehen</dt><dd data-demo="tilt"></dd><dd data-t="dTilt">Dreht jedes Foto zufällig bis zu diesem Winkel, sodass sie sich wie lose Abzüge überlappen. Bei 0° liegen sie gerade. Starkes Drehen macht das Hauptbild unschärfer.</dd></div>
+    <div><dt data-t="brush">Blöcke per Klick setzen</dt><dd data-demo="brush"></dd><dd data-t="dBrush">Größe wählen und in die Vorschau klicken, um an dieser Stelle einen Block festzulegen. Ein weiterer Klick darauf entfernt ihn. Mit 1 × 1 hältst du eine Stelle fein, etwa Augen. Per Tastatur geht es mit den Pfeiltasten und Enter. Gesetzte Blöcke bleiben auch nach „Neu mischen“.</dd></div>
+    <div><dt data-t="bright">Helligkeit</dt><dd data-demo="bright"></dd><dd data-t="dBright">Passt jedes Foto an die Helligkeit des Hauptbilds an. Höher macht das Motiv deutlicher, niedriger lässt die Fotos natürlicher.</dd></div>
+    <div><dt data-t="colour">Farbe</dt><dd data-demo="colour"></dd><dd data-t="dColour">Tönt die Fotos in den Farben des Hauptbilds. Bei 0 % behalten sie ihre eigenen Farben.</dd></div>
+    <div><dt data-t="through">Hauptbild durchscheinen</dt><dd data-demo="through"></dd><dd data-t="dThrough">Lässt das Hauptbild durchscheinen, auch innerhalb einer Kachel. So werden Augen und Kanten deutlich. Die Fotos werden dabei mitgetönt. Bei 0 % ist es aus.</dd></div>
+    <div><dt data-t="shuffle">Neu mischen</dt><dd data-demo="shuffle"></dd><dd data-t="dShuffle">Verteilt die Fotos neu, alle Einstellungen bleiben.</dd></div>
+  </dl>
+
+  <h3 data-t="hArchive">Deine Fotos als Archiv holen</h3>
+  <div data-demo="archive"></div>
+  <p data-t="archive">Lade deine Sammlung am Computer als ZIP herunter und wähle die Datei hier unter „Fotos hinzufügen“. Entpacken ist nicht nötig, mehrere ZIP-Dateien gehen auf einmal. Menünamen können sich ändern.</p>
+  <details>
+    <summary data-t="google">Google Fotos</summary>
+    <p><b data-t="album">Ein Album oder eine Auswahl</b></p><ol><li data-t="gAlbum1"><a href="https://photos.google.com" target="_blank" rel="noreferrer" dir="ltr">photos.google.com</a> öffnen.</li><li data-t="gAlbum2">Album öffnen, oben auf die drei Punkte und „Alle herunterladen“ klicken. Oder einzelne Fotos markieren und über dasselbe Menü herunterladen.</li></ol>
+    <p><b data-t="all">Die ganze Sammlung</b></p><ol><li data-t="gAll1"><a href="https://takeout.google.com" target="_blank" rel="noreferrer" dir="ltr">takeout.google.com</a> öffnen, alle Produkte abwählen und nur Google Fotos anhaken. Bei Bedarf einzelne Alben auswählen.</li><li data-t="gAll2">Als Dateityp ZIP nehmen und den Export starten.</li><li data-t="gAll3">Google schickt einen Link per E-Mail. Große Sammlungen kommen in mehreren ZIP-Dateien.</li></ol>
+  </details>
+  <details>
+    <summary data-t="apple">Apple Fotos und iCloud</summary>
+    <p><b data-t="aMac">Am Mac, liefert JPEG für jeden Browser</b></p><ol><li data-t="aMac1">In der App Fotos ein Album öffnen und mit ⌘A alles markieren.</li><li data-t="aMac2">„Ablage“, „Exportieren“, „Fotos exportieren“ wählen, als Fotoart JPEG einstellen und in einen leeren Ordner sichern.</li><li data-t="aMac3">Alle Bilder im Ordner hier auswählen. Oder den Ordner im Finder per Rechtsklick komprimieren und die ZIP-Datei nehmen.</li></ol>
+    <p><b data-t="aWeb">Im Browser, auch unter Windows</b></p><ol><li data-t="aWeb1"><a href="https://icloud.com/photos" target="_blank" rel="noreferrer" dir="ltr">icloud.com/photos</a> öffnen und die Fotos markieren.</li><li data-t="aWeb2">Oben auf das Wolkensymbol klicken. Bietet das Menü weitere Download-Optionen an, nimm das kompatibelste Format, dann bekommst du JPEG.</li></ol>
+    <p><b data-t="all">Die ganze Sammlung</b></p><ol><li data-t="aAll1"><a href="https://privacy.apple.com" target="_blank" rel="noreferrer" dir="ltr">privacy.apple.com</a> öffnen, eine Kopie deiner Daten anfordern und nur iCloud-Fotos anhaken.</li><li data-t="aAll2">Apple stellt die Archive nach einigen Tagen bereit. Sie enthalten die Originale, bei iPhone-Fotos also oft HEIC.</li></ol>
+    <p><b data-t="aPhone">Direkt am iPhone oder iPad</b></p><p data-t="aPhone1">Öffne diese Seite in Safari und wähle die Fotos aus der Mediathek. Ein Archiv brauchst du dann nicht.</p>
+  </details>
+  <details>
+    <summary>OneDrive, Amazon Photos, Dropbox</summary>
+    <p data-t="other1">Im Browser anmelden, einen Ordner, ein Album oder mehrere Fotos markieren und „Herunterladen“ wählen. Du bekommst eine ZIP-Datei. Sehr große Mengen lehnen die Dienste ab, lade sie dann in Teilen.</p>
+  </details>
+  <p data-t="heic">HEIC-Fotos öffnet nur Safari. Videos und andere Dateien im Archiv werden übersprungen.</p>
+
+  <h3 data-t="hPrint">Drucken lassen</h3>
+  <p data-t="print">Wähle das Format, das du beim Fotodienst bestellst, und lade das gespeicherte JPEG dort hoch. Schalte automatische Bildverbesserung beim Dienst aus, sonst verschiebt sie die angepassten Farben. Manche Dienste schneiden am Rand wenige Millimeter ab.</p>
+
+  <h3 data-t="hGood">Gut zu wissen</h3>
+  <p data-t="good">Nach dem Schließen oder Neuladen der Seite sind Hauptbild und Fotos weg. Speichere dein Mosaik vorher. Wie viele Fotos und wie große Formate möglich sind, hängt vom Speicher deines Geräts ab. Am Computer geht mehr als am Handy.</p>
+</dialog>
+</body>
+</html>

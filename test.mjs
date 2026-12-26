@@ -2,7 +2,9 @@
 import assert from 'node:assert/strict';
 import { deflateRawSync } from 'node:zlib';
 import * as c from './core.js';
+import { readFileSync } from 'node:fs';
 import { listZipImages } from './zip.js';
+import { pages } from './pages.mjs';
 
 // crop
 assert.deepEqual(c.coverCrop(200, 100, 1, 0), { x: 0, y: 0, w: 100, h: 100 });
@@ -16,6 +18,19 @@ for (const [m, t] of [[[200, 100, 50], [30, 60, 90]], [[20, 40, 60], [220, 200, 
   near(apply(m, c.correction(m, t, 1, 1)), t);
   near([luma(apply(m, c.correction(m, t, 1, 0)))], [luma(t)]);
   near(apply(m, c.correction(m, t, 0, 0)), m);
+}
+
+// trace: every field reaches the main picture at full strength, stays as it is at 0, meets halfway at 0.5
+{
+  const now = [200, 100, 50, 20, 40, 60, 0, 0, 0, 255, 255, 255], want = [30, 60, 90, 220, 200, 180, 255, 128, 0, 0, 0, 0];
+  for (const a of [0, 0.5, 1]) {
+    const { mul, scr } = c.traceMaps(Float32Array.from(now), Float32Array.from(want), a);
+    for (let i = 0; i < 4; i++) {
+      const m = now.slice(i * 3, i * 3 + 3), at = d => [...d.slice(i * 4, i * 4 + 3)];
+      near(apply(m, { mul: at(mul), scr: at(scr) }), m.map((v, k) => v + a * (want[i * 3 + k] - v)));
+      assert(mul[i * 4 + 3] === 255 && scr[i * 4 + 3] === 255);
+    }
+  }
 }
 
 // matching: a photo identical to a tile wins, copies keep their distance, any library size works
@@ -95,7 +110,7 @@ assert(c.layoutBlocks(null, 3, 2, [4, 3], 1).every(b => b[2] === 1));
     for (const k in en) { assert(d[k].trim(), `${l}.${k}`); assert.equal(marks(d[k]), marks(en[k]), `${l}.${k}`); }
   }
   for (const [, k] of read('index.html').matchAll(/data-(?:t|aria|shape)="(\w+)/g)) assert(k in en, k);
-  for (const [, k] of read('app.js').matchAll(/\b(?:t|say)\('(\w+)'/g)) assert(k in en, k);
+  for (const [, k] of (read('app.js') + read('guide.js')).matchAll(/\b(?:t|say)\('(\w+)'/g)) assert(k in en, k);
 }
 
 // duplicates
@@ -124,14 +139,16 @@ for (const head of [[0xFF, 0xD8, 0xFF, 0xE0, 0, 16, 0x4A, 0x46, 0x49, 0x46, 0, 1
     local.push(l); pos += l.length;
   };
   add('Album/a.JPG', 'stored'); add('Album/ü.png', 'deflated '.repeat(50), { deflate: true }); add('b.webp', 'zip64', { big: true });
-  add('Album/a.JPG.json', '{}'); add('__MACOSX/._a.jpg', 'meta'); add('film.mp4', 'video');
+  add('Album/a.JPG.json', '{}'); add('__MACOSX/._a.jpg', 'meta'); add('film.mp4', 'video'); add('c.DNG', 'raw');
   const dir = Buffer.concat(central), end = (size, at) => Buffer.concat([u(4, 0x06054b50), u(8, 0), u(4, size), u(4, at), u(2, 5), Buffer.from('hello')]);
   const end64 = Buffer.concat([u(4, 0x06064b50), u(8, 44), Buffer.alloc(28), u(8, dir.length), u(8, pos), u(4, 0x07064b50), u(4, 0), u(8, pos + dir.length), u(4, 1)]);
   for (const parts of [[...local, dir, end(dir.length, pos)], [...local, dir, end64, end(0xFFFFFFFF, 0xFFFFFFFF)]]) {
     const list = await listZipImages(new Blob(parts));
-    assert.deepEqual(list.map(f => f.name), ['a.JPG', 'ü.png', 'b.webp']);
-    assert.deepEqual(await Promise.all(list.map(async f => (await f.open()).text())), ['stored', 'deflated '.repeat(50), 'zip64']);
+    assert.deepEqual(list.map(f => f.name), ['a.JPG', 'ü.png', 'b.webp', 'c.DNG']);
+    assert.deepEqual(await Promise.all(list.map(async f => (await f.open()).text())), ['stored', 'deflated '.repeat(50), 'zip64', 'raw']);
   }
   await assert.rejects(listZipImages(new Blob(['nope'])));
 }
+// generated pages are up to date
+for (const [path, content] of await pages()) assert(readFileSync(new URL(path, import.meta.url), 'utf8') === content, `${path} is outdated, run: node pages.mjs`);
 console.log('ok');

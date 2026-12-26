@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- connect-src 'none': the browser itself blocks any upload -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<!-- seo: written by pages.mjs -->
+<title>फ़ोटो मोज़ेक बनाएँ: मुफ़्त, बिना विज्ञापन | PhotoMosaic</title>
+<meta name="description" content="अपनी फ़ोटो से एक बड़ी तस्वीर बनाएँ, A0 तक प्रिंट के लिए तैयार। मुफ़्त, बिना विज्ञापन, अपलोड या खाते के। सब कुछ आपके ब्राउज़र में चलता है।">
+<link rel="canonical" href="https://maierhoferl.github.io/PhotoMosaic/hi/">
+<link rel="alternate" hreflang="en" href="https://maierhoferl.github.io/PhotoMosaic/">
+<link rel="alternate" hreflang="zh" href="https://maierhoferl.github.io/PhotoMosaic/zh/">
+<link rel="alternate" hreflang="hi" href="https://maierhoferl.github.io/PhotoMosaic/hi/">
+<link rel="alternate" hreflang="es" href="https://maierhoferl.github.io/PhotoMosaic/es/">
+<link rel="alternate" hreflang="fr" href="https://maierhoferl.github.io/PhotoMosaic/fr/">
+<link rel="alternate" hreflang="ar" href="https://maierhoferl.github.io/PhotoMosaic/ar/">
+<link rel="alternate" hreflang="bn" href="https://maierhoferl.github.io/PhotoMosaic/bn/">
+<link rel="alternate" hreflang="pt" href="https://maierhoferl.github.io/PhotoMosaic/pt/">
+<link rel="alternate" hreflang="ru" href="https://maierhoferl.github.io/PhotoMosaic/ru/">
+<link rel="alternate" hreflang="ur" href="https://maierhoferl.github.io/PhotoMosaic/ur/">
+<link rel="alternate" hreflang="de" href="https://maierhoferl.github.io/PhotoMosaic/de/">
+<link rel="alternate" hreflang="x-default" href="https://maierhoferl.github.io/PhotoMosaic/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PhotoMosaic">
+<meta property="og:title" content="फ़ोटो मोज़ेक बनाएँ: मुफ़्त, बिना विज्ञापन | PhotoMosaic">
+<meta property="og:description" content="अपनी फ़ोटो से एक बड़ी तस्वीर बनाएँ, A0 तक प्रिंट के लिए तैयार। मुफ़्त, बिना विज्ञापन, अपलोड या खाते के। सब कुछ आपके ब्राउज़र में चलता है।">
+<meta property="og:url" content="https://maierhoferl.github.io/PhotoMosaic/hi/">
+<meta property="og:image" content="https://maierhoferl.github.io/PhotoMosaic/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/hi/","description":"अपनी फ़ोटो से एक बड़ी तस्वीर बनाएँ, A0 तक प्रिंट के लिए तैयार। मुफ़्त, बिना विज्ञापन, अपलोड या खाते के। सब कुछ आपके ब्राउज़र में चलता है।","inLanguage":"hi","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["बिना विज्ञापन। न बैनर, न ट्रैकर, न वॉटरमार्क। आपको सिर्फ़ अपनी तस्वीरें दिखती हैं।","लोकल। सारी गणना आपका अपना डिवाइस ब्राउज़र में ही करता है। कुछ भी इंस्टॉल नहीं करना पड़ता।","निजी। आपकी तस्वीरें कभी अपलोड नहीं होतीं। पेज ब्राउज़र को हर ट्रांसफ़र रोकने का निर्देश भी देता है।","दमदार। सैकड़ों फ़ोटो, पूरी ZIP फ़ाइलें, अलग-अलग आकार के ब्लॉक, तिरछी फ़ोटो। सीमा सिर्फ़ आपके डिवाइस की मेमोरी है।","प्रिंट के लिए तैयार। 10 × 15 सेमी की फ़ोटो से A0 पोस्टर तक, 300 dpi तक।","मुफ़्त। न खाता, न ट्रायल अवधि, न सशुल्क संस्करण।"]}</script>
+<!-- /seo -->
+<link rel="icon" href="../icon.svg">
+<link rel="stylesheet" href="../style.css">
+<script type="module" src="../app.js"></script>
+</head>
+<body>
+<form id="panel" autocomplete="off">
+  <header>
+    <div class="top">
+      <h1><img src="../logo.svg" alt="PhotoMosaic"> <span data-t="h1">मुफ़्त फ़ोटो मोज़ेक बनाएँ</span></h1>
+      <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
+    </div>
+    <div class="top">
+      <p data-t="privacy">न विज्ञापन, न अपलोड, न खाता। आपकी तस्वीरें इसी डिवाइस पर रहती हैं।</p>
+      <button type="button" id="guideOpen" data-t="guide">गाइड</button>
+    </div>
+  </header>
+
+  <label class="drop" id="mainDrop">
+    <input type="file" id="mainFile" accept="image/*">
+    <canvas id="mainThumb" width="1" height="1" hidden></canvas>
+    <span id="mainLabel"></span>
+  </label>
+
+  <fieldset>
+    <legend data-t="output">आउटपुट</legend>
+    <label><span data-t="format">आकार</span><select id="format"></select></label>
+    <div class="row" id="customRow" hidden>
+      <label><span data-t="width">चौड़ाई</span><input type="number" id="cw" min="1" value="40" step="any"></label>
+      <label><span data-t="height">ऊँचाई</span><input type="number" id="ch" min="1" value="30" step="any"></label>
+      <label><span data-t="unit">इकाई</span><select id="unit"><option value="cm" data-t="cm">सेमी</option><option>px</option></select></label>
+    </div>
+    <label id="longRow"><span data-t="longSide">लंबी भुजा (सेमी)</span><input type="number" id="long" min="1" value="40" step="any"></label>
+    <div class="row">
+      <label id="orientRow"><span data-t="orient">दिशा</span><select id="orient"><option value="auto" data-t="orientAuto">मुख्य तस्वीर जैसी</option><option value="l" data-t="landscape">आड़ा</option><option value="p" data-t="portrait">खड़ा</option></select></label>
+      <label id="dpiRow"><span data-t="dpi">रिज़ॉल्यूशन</span><select id="dpi"><option value="300">&#x2066;300 dpi&#x2069;</option><option value="200">&#x2066;200 dpi&#x2069;</option><option value="150">&#x2066;150 dpi&#x2069;</option></select></label>
+    </div>
+    <label id="posRow"><span data-t="pos">क्रॉप खिसकाएँ</span><input type="range" id="pos" min="0" max="100" value="50" dir="ltr"></label>
+  </fieldset>
+
+  <fieldset>
+    <legend data-t="tiles">टाइलें</legend>
+    <label><span><span data-t="cols">हर पंक्ति में टाइलें</span> <output for="cols"></output></span><input type="range" id="cols" min="10" max="150" value="50"></label>
+    <label><span data-t="shape">आकृति</span><select id="aspect"><option value="1" data-shape="square 1:1"></option><option value="1.5" data-shape="landscape 3:2"></option><option value="1.3333" data-shape="landscape 4:3"></option><option value="0.75" data-shape="portrait 3:4"></option><option value="0.6667" data-shape="portrait 2:3"></option></select></label>
+    <div class="chips" role="group" aria-labelledby="sizesLabel">
+      <span id="sizesLabel" data-t="mix">बड़े ब्लॉक मिलाएँ</span>
+      <label class="chip"><input type="checkbox" name="size" value="2"><span>2 × 2</span></label><label class="chip"><input type="checkbox" name="size" value="3"><span>3 × 3</span></label><label class="chip"><input type="checkbox" name="size" value="4"><span>4 × 4</span></label>
+    </div>
+    <label id="shareRow" hidden><span><span data-t="share">बड़े ब्लॉक का क्षेत्र</span> <output for="share"></output></span><input type="range" id="share" min="5" max="100" value="50"></label>
+    <label><span><span data-t="tilt">फ़ोटो घुमाएँ</span> <output for="tilt"></output></span><input type="range" id="tilt" min="0" max="30" value="0"></label>
+    <div class="chips" role="radiogroup" aria-labelledby="brushLabel">
+      <span id="brushLabel" data-t="brush">क्लिक से ब्लॉक रखें</span>
+      <label class="chip"><input type="radio" name="brush" value="0" checked><span data-t="off">बंद</span></label><label class="chip"><input type="radio" name="brush" value="1"><span>1 × 1</span></label><label class="chip"><input type="radio" name="brush" value="2"><span>2 × 2</span></label><label class="chip"><input type="radio" name="brush" value="3"><span>3 × 3</span></label><label class="chip"><input type="radio" name="brush" value="4"><span>4 × 4</span></label>
+    </div>
+    <p id="brushHint" hidden data-t="brushHint">ब्लॉक रखने के लिए प्रीव्यू पर क्लिक करें। हटाने के लिए उसी आकार के रखे हुए ब्लॉक पर क्लिक करें।</p>
+    <button type="button" id="unpin" hidden></button>
+    <p id="tileInfo"></p>
+  </fieldset>
+
+  <fieldset>
+    <legend data-t="match">मुख्य तस्वीर से मिलान</legend>
+    <label><span><span data-t="bright">चमक</span> <output for="bright"></output></span><input type="range" id="bright" min="0" max="100" value="80"></label>
+    <label><span><span data-t="colour">रंग</span> <output for="colour"></output></span><input type="range" id="colour" min="0" max="100" value="0"></label>
+    <label><span><span data-t="through">मुख्य तस्वीर झलकाएँ</span> <output for="through"></output></span><input type="range" id="through" min="0" max="100" value="50"></label>
+  </fieldset>
+
+  <footer>
+    <button type="button" id="save" disabled data-t="save">मोज़ेक सेव करें</button>
+    <button type="button" id="shuffle" disabled data-t="shuffle">फिर से मिलाएँ</button>
+    <p id="status" role="status"></p>
+  </footer>
+</form>
+
+<main>
+  <section id="stage" data-aria="preview">
+    <div id="sheet">
+      <span id="dimW"></span><span id="dimH"></span>
+      <canvas id="preview" role="img" data-aria="previewAlt"></canvas>
+      <div id="marks" aria-hidden="true"></div><div id="ghost" aria-hidden="true" hidden></div>
+    </div>
+  </section>
+  <button type="button" id="zoom" aria-pressed="false"></button>
+
+  <section id="library" data-aria="photos">
+    <div class="bar">
+      <label class="button" id="add"><input type="file" id="libFiles" accept="image/*,.zip,application/zip" multiple><span data-t="add">फ़ोटो जोड़ें</span></label>
+      <p id="libInfo" role="status"></p>
+      <button type="button" id="clear" hidden data-t="clear">सभी हटाएँ</button>
+    </div>
+    <progress id="progress" hidden data-aria="reading"></progress>
+    <div id="warn" role="alert" hidden>
+      <div class="bar"><b id="warnTitle"></b><button type="button" id="warnClose" data-t="close">बंद करें</button></div>
+      <p id="warnNames"></p>
+      <p data-t="warnWhy">यह ब्राउज़र ये फ़ाइलें नहीं खोल सकता। iPhone की फ़ोटो (HEIC), TIFF और RAW यहाँ JPEG में होनी चाहिए। सबसे आसान तरीके पहले:</p>
+      <ol><li id="warnSafari" data-t="warn1"><b>Safari इस्तेमाल करें।</b> Mac, iPhone या iPad पर यह पेज Safari में खोलें और वही फ़ोटो वहाँ जोड़ें। Safari HEIC सीधे खोलता है।</li><li data-t="warn2"><b>Mac पर बदलें।</b> Finder में फ़ोटो चुनें (ZIP को पहले खोल लें), राइट-क्लिक करें, Quick Actions, Convert Image और फिर JPEG चुनें। नई फ़ाइलें यहाँ जोड़ें।</li><li data-t="warn3"><b>Windows पर बदलें।</b> फ़ोटो को Photos ऐप में खोलें, तीन बिंदुओं पर क्लिक करें, “Save as” और प्रकार JPEG चुनें। नई फ़ाइल यहाँ जोड़ें।</li><li data-t="warn4"><b>iCloud से JPEG में डाउनलोड करें।</b> <a href="https://icloud.com/photos" target="_blank" rel="noreferrer" dir="ltr">icloud.com/photos</a> खोलें, फ़ोटो चुनें और डाउनलोड विकल्पों में सबसे संगत फ़ॉर्मैट चुनें।</li><li data-t="warn5"><b>अब भी नहीं हुआ?</b> फ़ाइल शायद खराब है, पासवर्ड से सुरक्षित है या फ़ोटो नहीं है, जैसे वीडियो। उसे दोबारा डाउनलोड या एक्सपोर्ट करें।</li></ol>
+    </div>
+    <div id="thumbs"></div>
+    <details id="dupes" hidden><summary></summary><p data-t="dupesHint">फिर भी जोड़ने के लिए फ़ोटो पर क्लिक करें।</p><div id="dupeThumbs"></div></details>
+  </section>
+</main>
+
+<dialog id="guide" aria-labelledby="guideTitle">
+  <form method="dialog"><h2 id="guideTitle" data-t="guide">गाइड</h2><button data-t="close">बंद करें</button></form>
+
+  <section id="film">
+    <h3 data-t="hHow">मोज़ेक कैसे बनाएँ</h3>
+    <canvas width="720" height="540" aria-hidden="true"></canvas>
+    <ol><li><button type="button" data-t="how1"><b>मुख्य तस्वीर चुनें।</b> सेटिंग में सबसे ऊपर का खाना इस्तेमाल करें। साफ़ विषय और रोशनी-छाया का तेज़ अंतर सबसे अच्छा दिखता है, जैसे कोई चेहरा।</button></li><li><button type="button" data-t="how2"><b>फ़ोटो जोड़ें।</b> तस्वीरें या पूरी ZIP फ़ाइलें चुनें या खींचकर लाएँ। साफ़ दिखने वाले डुप्लिकेट अलग कर दिए जाते हैं। वे फ़ोटो के नीचे मिलते हैं और एक क्लिक से वापस आ जाते हैं।</button></li><li><button type="button" data-t="how3"><b>सेटिंग बदलें।</b> प्रीव्यू हर बदलाव दिखाता है। “बड़ा करें” से वह पास दिखता है।</button></li><li><button type="button" data-t="how4"><b>मोज़ेक सेव करें।</b> आपको पूरे रिज़ॉल्यूशन में JPEG मिलता है। फिर मुख्य तस्वीर या कुछ फ़ोटो बदलकर अगला मोज़ेक सेव कर सकते हैं।</button></li></ol>
+  </section>
+
+  <h3 data-t="hWhy">PhotoMosaic क्यों</h3>
+  <ul><li data-t="why1"><b>बिना विज्ञापन।</b> न बैनर, न ट्रैकर, न वॉटरमार्क। आपको सिर्फ़ अपनी तस्वीरें दिखती हैं।</li><li data-t="why2"><b>लोकल।</b> सारी गणना आपका अपना डिवाइस ब्राउज़र में ही करता है। कुछ भी इंस्टॉल नहीं करना पड़ता।</li><li data-t="why3"><b>निजी।</b> आपकी तस्वीरें कभी अपलोड नहीं होतीं। पेज ब्राउज़र को हर ट्रांसफ़र रोकने का निर्देश भी देता है।</li><li data-t="why4"><b>दमदार।</b> सैकड़ों फ़ोटो, पूरी ZIP फ़ाइलें, अलग-अलग आकार के ब्लॉक, तिरछी फ़ोटो। सीमा सिर्फ़ आपके डिवाइस की मेमोरी है।</li><li data-t="why5"><b>प्रिंट के लिए तैयार।</b> 10 × 15 सेमी की फ़ोटो से A0 पोस्टर तक, 300 dpi तक।</li><li data-t="why6"><b>मुफ़्त।</b> न खाता, न ट्रायल अवधि, न सशुल्क संस्करण।</li></ul>
+
+  <h3 data-t="hSet">मुख्य सेटिंग</h3>
+  <dl>
+    <div><dt data-t="fmtRes">आकार और रिज़ॉल्यूशन</dt><dd data-demo="format"></dd><dd data-t="dFormat">सेमी में प्रिंट का आकार या पिक्सेल में स्क्रीन का आकार। पास से देखी जाने वाली हर चीज़ के लिए 300 dpi ठीक है। बड़े पोस्टर के लिए 150 से 200 dpi काफ़ी है।</dd></div>
+    <div><dt data-t="cols">हर पंक्ति में टाइलें</dt><dd data-demo="cols"></dd><dd data-t="dCols">ज़्यादा टाइलें मुख्य तस्वीर को बारीकी से दिखाती हैं, कम टाइलों में हर फ़ोटो आसानी से पहचानी जाती है।</dd></div>
+    <div><dt data-t="mix">बड़े ब्लॉक मिलाएँ</dt><dd data-demo="mix"></dd><dd data-t="dMix">दो, तीन या चार गुना लंबी भुजा वाली फ़ोटो मिलाता है। क्षेत्र की सेटिंग से मात्रा तय होती है। बड़े ब्लॉक मुख्य तस्वीर के शांत हिस्सों में रखे जाते हैं।</dd></div>
+    <div><dt data-t="tilt">फ़ोटो घुमाएँ</dt><dd data-demo="tilt"></dd><dd data-t="dTilt">हर फ़ोटो को इस कोण तक बेतरतीब घुमाता है, जिससे वे बिखरी हुई तस्वीरों की तरह एक-दूसरे पर चढ़ती हैं। 0° पर वे सीधी रहती हैं। ज़्यादा घुमाने से मुख्य तस्वीर कम साफ़ दिखती है।</dd></div>
+    <div><dt data-t="brush">क्लिक से ब्लॉक रखें</dt><dd data-demo="brush"></dd><dd data-t="dBrush">आकार चुनें और प्रीव्यू पर क्लिक करके वहाँ ब्लॉक तय करें। दोबारा क्लिक से वह हट जाता है। 1 × 1 से कोई जगह बारीक रहती है, जैसे आँखें। कीबोर्ड पर तीर कुंजियाँ और Enter इस्तेमाल करें। “फिर से मिलाएँ” के बाद भी रखे हुए ब्लॉक बने रहते हैं।</dd></div>
+    <div><dt data-t="bright">चमक</dt><dd data-demo="bright"></dd><dd data-t="dBright">हर फ़ोटो को मुख्य तस्वीर की चमक से मिलाता है। ज़्यादा पर विषय साफ़ दिखता है, कम पर फ़ोटो स्वाभाविक रहती हैं।</dd></div>
+    <div><dt data-t="colour">रंग</dt><dd data-demo="colour"></dd><dd data-t="dColour">फ़ोटो को मुख्य तस्वीर के रंगों में रंगता है। 0% पर उनके अपने रंग रहते हैं।</dd></div>
+    <div><dt data-t="through">मुख्य तस्वीर झलकाएँ</dt><dd data-demo="through"></dd><dd data-t="dThrough">मुख्य तस्वीर को हर टाइल के अंदर भी झलकने देता है, जिससे आँखें और किनारे साफ़ दिखते हैं। इससे फ़ोटो भी रंग जाती हैं। 0% पर यह बंद रहता है।</dd></div>
+    <div><dt data-t="shuffle">फिर से मिलाएँ</dt><dd data-demo="shuffle"></dd><dd data-t="dShuffle">फ़ोटो फिर से बाँटता है। सभी सेटिंग वैसी ही रहती हैं।</dd></div>
+  </dl>
+
+  <h3 data-t="hArchive">अपनी फ़ोटो ZIP में पाएँ</h3>
+  <div data-demo="archive"></div>
+  <p data-t="archive">कंप्यूटर पर अपना संग्रह ZIP में डाउनलोड करें और यहाँ “फ़ोटो जोड़ें” से फ़ाइल चुनें। खोलने की ज़रूरत नहीं, और कई ZIP एक साथ चलती हैं। मेनू के नाम बदल सकते हैं।</p>
+  <details>
+    <summary data-t="google">Google Photos</summary>
+    <p><b data-t="album">एक एल्बम या चुनी हुई फ़ोटो</b></p><ol><li data-t="gAlbum1"><a href="https://photos.google.com" target="_blank" rel="noreferrer" dir="ltr">photos.google.com</a> खोलें।</li><li data-t="gAlbum2">एल्बम खोलें, ऊपर तीन बिंदुओं पर क्लिक करें और सभी डाउनलोड करने का विकल्प (Download all) चुनें। या कुछ फ़ोटो चुनकर उसी मेनू से डाउनलोड करें।</li></ol>
+    <p><b data-t="all">पूरा संग्रह</b></p><ol><li data-t="gAll1"><a href="https://takeout.google.com" target="_blank" rel="noreferrer" dir="ltr">takeout.google.com</a> खोलें, सभी प्रॉडक्ट का चयन हटाएँ और केवल Google Photos चुनें। चाहें तो अलग-अलग एल्बम चुनें।</li><li data-t="gAll2">फ़ाइल प्रकार ZIP चुनें और एक्सपोर्ट शुरू करें।</li><li data-t="gAll3">Google ईमेल से लिंक भेजता है। बड़े संग्रह कई ZIP फ़ाइलों में आते हैं।</li></ol>
+  </details>
+  <details>
+    <summary data-t="apple">Apple Photos और iCloud</summary>
+    <p><b data-t="aMac">Mac पर, हर ब्राउज़र के लिए JPEG मिलता है</b></p><ol><li data-t="aMac1">Photos ऐप में एल्बम खोलें और ⌘A से सब चुनें।</li><li data-t="aMac2">File, Export, Export Photos चुनें, फ़ोटो का प्रकार JPEG रखें और खाली फ़ोल्डर में सेव करें।</li><li data-t="aMac3">उस फ़ोल्डर की सभी तस्वीरें यहाँ चुनें। या Finder में राइट-क्लिक से फ़ोल्डर को कंप्रेस करें और ZIP फ़ाइल लें।</li></ol>
+    <p><b data-t="aWeb">ब्राउज़र में, Windows पर भी</b></p><ol><li data-t="aWeb1"><a href="https://icloud.com/photos" target="_blank" rel="noreferrer" dir="ltr">icloud.com/photos</a> खोलें और फ़ोटो चुनें।</li><li data-t="aWeb2">ऊपर बादल के आइकन पर क्लिक करें। अगर मेनू में और डाउनलोड विकल्प हों, तो JPEG पाने के लिए सबसे संगत फ़ॉर्मैट चुनें।</li></ol>
+    <p><b data-t="all">पूरा संग्रह</b></p><ol><li data-t="aAll1"><a href="https://privacy.apple.com" target="_blank" rel="noreferrer" dir="ltr">privacy.apple.com</a> खोलें, अपने डेटा की कॉपी माँगें और केवल iCloud Photos चुनें।</li><li data-t="aAll2">Apple कुछ दिनों बाद फ़ाइलें देता है। उनमें मूल फ़ोटो होती हैं, इसलिए iPhone की फ़ोटो अक्सर HEIC होती हैं।</li></ol>
+    <p><b data-t="aPhone">सीधे iPhone या iPad पर</b></p><p data-t="aPhone1">यह पेज Safari में खोलें और लाइब्रेरी से फ़ोटो चुनें। ZIP की ज़रूरत नहीं।</p>
+  </details>
+  <details>
+    <summary>OneDrive, Amazon Photos, Dropbox</summary>
+    <p data-t="other1">ब्राउज़र में साइन इन करें, फ़ोल्डर, एल्बम या कई फ़ोटो चुनें और डाउनलोड करें। आपको ZIP फ़ाइल मिलती है। बहुत बड़ी मात्रा ये सेवाएँ नहीं देतीं, उसे हिस्सों में डाउनलोड करें।</p>
+  </details>
+  <p data-t="heic">HEIC फ़ोटो केवल Safari खोलता है। ZIP में मौजूद वीडियो और दूसरी फ़ाइलें छोड़ दी जाती हैं।</p>
+
+  <h3 data-t="hPrint">प्रिंट करवाएँ</h3>
+  <p data-t="print">वही आकार चुनें जो फ़ोटो सेवा से मँगवाना है और सेव किया JPEG वहाँ अपलोड करें। सेवा का अपने-आप होने वाला फ़ोटो सुधार बंद करें, वरना मिलाए गए रंग बदल जाएँगे। कुछ सेवाएँ किनारे से कुछ मिलीमीटर काटती हैं।</p>
+
+  <h3 data-t="hGood">जानने योग्य</h3>
+  <p data-t="good">पेज बंद या फिर से लोड करने पर मुख्य तस्वीर और फ़ोटो हट जाती हैं, इसलिए पहले मोज़ेक सेव करें। कितनी फ़ोटो और कितना बड़ा आकार संभव है, यह डिवाइस की मेमोरी पर निर्भर है। कंप्यूटर फ़ोन से ज़्यादा सँभाल सकता है।</p>
+</dialog>
+</body>
+</html>

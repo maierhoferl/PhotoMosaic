@@ -1,7 +1,8 @@
-import { tiltOf, tiltScale, pinnedBlocks, overlaps, SUB, FEAT, coverCrop, gridFor, boxMeans, layoutBlocks, blockFeatures, meanRGB, correction, fingerprint, isDuplicate, jpegDpiHeader } from './core.js';
+import { cellRect, paintPhoto, trace, tiltScale, pinnedBlocks, overlaps, SUB, FEAT, coverCrop, gridFor, boxMeans, layoutBlocks, blockFeatures, meanRGB, fingerprint, isDuplicate, jpegDpiHeader } from './core.js';
 import { listZipImages } from './zip.js';
 import { eyeColor } from './eye.js';
-import { LANGS, FLAGS, setLang, startLang, t, iso, rich, num, pct } from './i18n.js';
+import { openGuide } from './guide.js';
+import { LANGS, FLAGS, setLang, startLang, pageOf, t, iso, rich, num, pct } from './i18n.js';
 
 const $ = id => document.getElementById(id);
 const MINI = 96, CACHE = 512, MAIN = 1600, PREVIEW = 1800;
@@ -57,7 +58,8 @@ async function setMain(file) {
     const canvas = scaled(bmp, bmp.width, bmp.height, Math.min(1, MAIN / Math.max(bmp.width, bmp.height)));
     bmp.close();
     main = { canvas, data: pixels(canvas), name: file.name };
-  } catch { return say('mainBad', { name: file.name }); }
+  } catch { badMain = [file.name]; showWarning(); return say('mainBad', { name: file.name }); }
+  badMain = []; showWarning();
   const t = $('mainThumb'), s = 180 / Math.max(main.canvas.width, main.canvas.height), small = scaled(main.canvas, main.canvas.width, main.canvas.height, s);
   t.width = small.width; t.height = small.height; t.getContext('2d').drawImage(small, 0, 0); t.hidden = false;
   showMainLabel(); say(); update();
@@ -90,7 +92,7 @@ async function addPhotos(files) {
     } catch { notes.push(['zipBad', { name: f.name }]); }
   }
   bar.max = files.length || 1; bar.value = 0;
-  let next = 0, bad = 0;
+  let next = 0; const bad = [];
   const work = async () => {
     while (next < files.length) {
       const file = files[next++];
@@ -100,14 +102,25 @@ async function addPhotos(files) {
           const better = p.w * p.h > photos[i].w * photos[i].h;
           dupes.push(better ? photos[i] : p); if (better) photos[i] = p;
         } else photos.push(p);
-      } catch { bad++; }
+      } catch { bad.push(file.name); }
       bar.value++;
     }
   };
   await Promise.all([work(), work(), work(), work()]);
   importing = false; $('libFiles').disabled = $('clear').disabled = false; bar.hidden = true;
-  if (bad) notes.push(['unreadable', { n: bad }]);
+  badPhotos = bad; showWarning();
   showLibrary(notes);
+}
+
+let badMain = [], badPhotos = []; // names of files the browser could not open
+
+function showWarning() {
+  const names = [...badMain, ...badPhotos];
+  $('warnTitle').textContent = t('unreadable', { n: num.format(names.length) });
+  $('warnNames').textContent = names.map(iso).join(', ');
+  $('warnSafari').hidden = navigator.vendor.startsWith('Apple'); // already there
+  $('warn').hidden = !names.length;
+  if (names.length) $('warn').scrollIntoView({ block: 'nearest' });
 }
 
 let libNotes = [];
@@ -209,9 +222,9 @@ function match() {
     prev.cells.forEach((list, p) => list.forEach(i => old.set(prev.g.blocks[i].join(), p)));
     keep = Int32Array.from(g.blocks, b => old.get(b.join()) ?? -1);
   }
-  const pending = { g, seed, photos: [...photos], cellFeat, photoFeat }, id = ++jobId;
+  const pending = { g, seed, photos: [...photos], want: means, cellFeat, photoFeat }, id = ++jobId;
   worker?.terminate(); // an outdated run would only delay this one
-  worker = new Worker('worker.js', { type: 'module' });
+  worker = new Worker(new URL('worker.js', import.meta.url), { type: 'module' });
   worker.onerror = () => say('failed');
   worker.onmessage = ({ data: r }) => {
     if (r.id !== id || id !== jobId) return;
@@ -223,33 +236,7 @@ function match() {
   worker.postMessage({ id, cellFeat, photoFeat, cols: g.cols, rows: g.rows, blocks: g.blocks, seed, keep });
 }
 
-function cellRect(g, i, W, H) {
-  const [x, y, s] = g.blocks[i], x0 = Math.round(x * W / g.cols), y0 = Math.round(y * H / g.rows);
-  return [x0, y0, Math.round((x + s) * W / g.cols) - x0, Math.round((y + s) * H / g.rows) - y0];
-}
-
-const look = () => ({ bright: $('bright').value / 100, colour: $('colour').value / 100, tilt: $('tilt').value * Math.PI / 180 });
-
-/** Draw every tile that uses photo p. Tilted photos are enlarged to cover their own tile, so no gaps appear. */
-function paintPhoto(ctx, j, p, img, iw, ih, W, H, { bright, colour, tilt }) {
-  const s = coverCrop(iw, ih, j.g.aspect);
-  for (const i of j.cells[p]) {
-    let r = cellRect(j.g, i, W, H);
-    const { mul, scr } = correction(j.means[p], meanRGB(j.cellFeat, i), bright, colour);
-    ctx.globalCompositeOperation = 'source-over';
-    if (tilt) {
-      const [x, y, w, h] = r, angle = tilt * tiltOf(j.g.blocks[i], j.seed), k = tiltScale(angle, w, h);
-      ctx.translate(x + w / 2, y + h / 2); ctx.rotate(angle);
-      r = [-w * k / 2, -h * k / 2, w * k, h * k];
-      ctx.shadowColor = '#0008'; ctx.shadowBlur = W / j.g.cols * 0.12;
-    }
-    ctx.drawImage(img, s.x, s.y, s.w, s.h, ...r);
-    ctx.shadowColor = 'transparent';
-    if (Math.min(...mul) < 255) { ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = `rgb(${mul})`; ctx.fillRect(...r); }
-    if (Math.max(...scr) > 0) { ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = `rgb(${scr})`; ctx.fillRect(...r); }
-    ctx.resetTransform();
-  }
-}
+const look = () => ({ bright: $('bright').value / 100, colour: $('colour').value / 100, through: $('through').value / 100, tilt: $('tilt').value * Math.PI / 180 });
 
 function previewContext(g) {
   const c = $('preview'), s = Math.min(1, PREVIEW / Math.max(g.W, g.H));
@@ -259,12 +246,13 @@ function previewContext(g) {
   return ctx;
 }
 
-function repaint() { // brightness/colour/tilt only: same photo in every tile
+function repaint() { // sliders that only change the look: same photo in every tile
   layout(); cancelAnimationFrame(frame);
   frame = requestAnimationFrame(() => {
     if (!job) return;
     const ctx = previewContext(job.g), { width: W, height: H } = ctx.canvas, now = look();
     job.photos.forEach((p, i) => paintPhoto(ctx, job, i, p.mini, p.mini.width, p.mini.height, W, H, now));
+    trace(ctx, job.g, job.want, now.through);
   });
 }
 
@@ -360,6 +348,7 @@ async function save() {
       paintPhoto(ctx, j, i, bmp, bmp.width, bmp.height, g.W, g.H, now); bmp.close();
       if (i % 10 === 0) { say('computing', { p: pct.format(i / j.photos.length) }); await new Promise(r => setTimeout(r)); }
     }
+    trace(ctx, g, j.want, now.through);
     say('writing');
     const raw = await toJpeg(canvas, 0.92).catch(() => { throw { say: ['jpegBad'] }; });
     const { header, skip } = jpegDpiHeader(new Uint8Array(await raw.slice(0, 20).arrayBuffer()), g.dpi);
@@ -386,14 +375,15 @@ $('panel').addEventListener('submit', e => e.preventDefault());
 $('panel').addEventListener('input', e => {
   if (e.target.type === 'file' || e.target.id === 'lang') return;
   if (e.target.name === 'brush') { cursor = null; return showPins(grid()); }
-  if (['bright', 'colour', 'tilt'].includes(e.target.id)) repaint(); else update();
+  if (['bright', 'colour', 'through', 'tilt'].includes(e.target.id)) repaint(); else update();
 });
 $('mainFile').onchange = e => { setMain(e.target.files[0]); e.target.value = ''; };
 $('libFiles').onchange = e => { addPhotos(e.target.files); e.target.value = ''; };
-$('clear').onclick = () => { if (confirm(t('clearAsk'))) { photos = []; dupes = []; showLibrary(); } };
+$('clear').onclick = () => { if (confirm(t('clearAsk'))) { photos = []; dupes = []; badPhotos = []; showWarning(); showLibrary(); } };
+$('warnClose').onclick = () => { badMain = []; badPhotos = []; showWarning(); };
 $('shuffle').onclick = () => { seed++; update(); };
 $('save').onclick = save;
-$('guideOpen').onclick = () => $('guide').showModal();
+$('guideOpen').onclick = openGuide;
 $('guide').onclick = e => { if (e.target === $('guide')) $('guide').close(); }; // click on the backdrop
 const toggleZoom = $('zoom').onclick = () => {
   const on = $('stage').classList.toggle('zoomed'); $('zoom').ariaPressed = on; $('zoom').textContent = t(on ? 'zoomOut' : 'zoomIn');
@@ -428,12 +418,16 @@ function relabel() { // texts only, the mosaic stays as it is
   for (const el of document.querySelectorAll('[data-aria]')) el.ariaLabel = t(el.dataset.aria);
   for (const o of $('aspect').options) { const [key, ratio] = o.dataset.shape.split(' '); o.textContent = `${t(key)} ${iso(ratio)}`; }
   $('zoom').textContent = t($('stage').classList.contains('zoomed') ? 'zoomOut' : 'zoomIn');
-  fillFormats(); showMainLabel(); renderLibrary(); layout(); say(...status);
+  fillFormats(); showMainLabel(); renderLibrary(); showWarning(); layout(); say(...status);
   if (shown) describe(shown);
 }
 
 $('lang').append(...Object.entries(LANGS).map(([code, name]) => { const o = new Option(name, code); o.lang = code; return o; }));
-$('lang').onchange = async () => { if (await setLang($('lang').value)) relabel(); };
+$('lang').onchange = async () => {
+  if (!await setLang($('lang').value)) return;
+  history.replaceState(null, '', pageOf($('lang').value)); // no page load, that would drop the photos
+  relabel();
+};
 $('lang').value = await startLang();
 relabel();
 showLibrary();

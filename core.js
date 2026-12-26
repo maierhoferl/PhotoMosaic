@@ -1,4 +1,4 @@
-// Pure logic, no DOM: used by app.js, worker.js and test.mjs.
+// Pure logic, no DOM: used by app.js, guide.js, worker.js and test.mjs.
 
 export const SUB = 4; // each tile is compared on a SUB x SUB grid
 export const FEAT = SUB * SUB * 3; // RGB means per tile
@@ -206,6 +206,62 @@ export function correction(mean, target, brightness, colour) {
     else if (m < 255) scr[c] = Math.round(255 * (t - m) / (255 - m));
   }
   return { mul, scr };
+}
+
+/** Pixel rect of block i on a W x H canvas. */
+export function cellRect(g, i, W, H) {
+  const [x, y, s] = g.blocks[i], x0 = Math.round(x * W / g.cols), y0 = Math.round(y * H / g.rows);
+  return [x0, y0, Math.round((x + s) * W / g.cols) - x0, Math.round((y + s) * H / g.rows) - y0];
+}
+
+/** Draw every tile that uses photo p. Tilted photos are enlarged to cover their own tile, so no gaps appear. */
+export function paintPhoto(ctx, j, p, img, iw, ih, W, H, { bright, colour, tilt }) {
+  const s = coverCrop(iw, ih, j.g.aspect);
+  for (const i of j.cells[p]) {
+    let r = cellRect(j.g, i, W, H);
+    const { mul, scr } = correction(j.means[p], meanRGB(j.cellFeat, i), bright, colour);
+    ctx.globalCompositeOperation = 'source-over';
+    if (tilt) {
+      const [x, y, w, h] = r, angle = tilt * tiltOf(j.g.blocks[i], j.seed), k = tiltScale(angle, w, h);
+      ctx.translate(x + w / 2, y + h / 2); ctx.rotate(angle);
+      r = [-w * k / 2, -h * k / 2, w * k, h * k];
+      ctx.shadowColor = '#0008'; ctx.shadowBlur = W / j.g.cols * 0.12;
+    }
+    ctx.drawImage(img, s.x, s.y, s.w, s.h, ...r);
+    ctx.shadowColor = 'transparent';
+    if (Math.min(...mul) < 255) { ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = `rgb(${mul})`; ctx.fillRect(...r); }
+    if (Math.max(...scr) > 0) { ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = `rgb(${scr})`; ctx.fillRect(...r); }
+    ctx.resetTransform();
+  }
+}
+
+/** correction() for every field of two RGB mean grids, as RGBA pixels: moves now toward want by strength (0..1). */
+export function traceMaps(now, want, strength) {
+  const n = now.length / 3, mul = new Uint8ClampedArray(n * 4).fill(255), scr = new Uint8ClampedArray(n * 4).fill(255);
+  for (let i = 0; i < n; i++) {
+    const m = [now[i * 3], now[i * 3 + 1], now[i * 3 + 2]], c = correction(m, m.map((v, k) => v + strength * (want[i * 3 + k] - v)), 1, 1);
+    mul.set(c.mul, i * 4); scr.set(c.scr, i * 4);
+  }
+  return { mul, scr };
+}
+
+/**
+ * Let the main picture show through a finished mosaic: a soft correction on SUB x SUB fields per tile, so shapes
+ * finer than a tile appear while the photos keep their detail. want holds the main picture's means on that grid.
+ */
+export function trace(ctx, { cols, rows }, want, strength) {
+  if (!strength) return;
+  const { width: W, height: H } = ctx.canvas, w = cols * SUB, h = rows * SUB;
+  const make = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c.getContext('2d', { willReadFrequently: true }); };
+  const k = Math.min(1, 1800 / Math.max(W, H)), small = make(Math.round(W * k), Math.round(H * k)); // print sizes are too large to read back
+  const { width: sw, height: sh } = small.canvas;
+  small.imageSmoothingQuality = 'high'; small.drawImage(ctx.canvas, 0, 0, sw, sh);
+  const maps = traceMaps(boxMeans(small.getImageData(0, 0, sw, sh).data, sw, sh, { x: 0, y: 0, w: sw, h: sh }, w, h), want, strength);
+  for (const [mode, data] of [['multiply', maps.mul], ['screen', maps.scr]]) {
+    const map = make(w, h); map.putImageData(new ImageData(data, w, h), 0, 0);
+    ctx.globalCompositeOperation = mode; ctx.drawImage(map.canvas, 0, 0, W, H);
+  }
+  ctx.globalCompositeOperation = 'source-over';
 }
 
 /** 16x16 colour thumbnail as fingerprint: survives resizing and recompression. */

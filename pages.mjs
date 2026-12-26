@@ -1,0 +1,63 @@
+// node pages.mjs: writes the texts and search engine tags into index.html, one page per language, and sitemap.xml.
+// index.html is the template and the English page at once. Run again after editing it or lang/.
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+import { LANGS, RTL } from './i18n.js';
+
+const SITE = 'https://maierhoferl.github.io/PhotoMosaic/'; // own domain: change it here
+const url = code => SITE + (code === 'en' ? '' : `${code}/`);
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+
+/** Same markup as rich() in i18n.js, as HTML. */
+const html = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+  .replace(/\[(.+?)\]/g, '<a href="https://$1" target="_blank" rel="noreferrer" dir="ltr">$1</a>');
+
+function head(code, t) {
+  const app = {
+    '@context': 'https://schema.org', '@type': 'WebApplication', name: 'PhotoMosaic', url: url(code), description: t('desc'), inLanguage: code,
+    image: `${SITE}og.png`, applicationCategory: 'MultimediaApplication', operatingSystem: 'Any', browserRequirements: 'Requires JavaScript',
+    isAccessibleForFree: true, offers: { '@type': 'Offer', price: 0, priceCurrency: 'EUR' },
+    featureList: [1, 2, 3, 4, 5, 6].map(i => t(`why${i}`).replaceAll('**', '')),
+  };
+  return `<title>${esc(t('title'))}</title>
+<meta name="description" content="${esc(t('desc'))}">
+<link rel="canonical" href="${url(code)}">
+${Object.keys(LANGS).map(l => `<link rel="alternate" hreflang="${l}" href="${url(l)}">`).join('\n')}
+<link rel="alternate" hreflang="x-default" href="${SITE}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PhotoMosaic">
+<meta property="og:title" content="${esc(t('title'))}">
+<meta property="og:description" content="${esc(t('desc'))}">
+<meta property="og:url" content="${url(code)}">
+<meta property="og:image" content="${SITE}og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">${JSON.stringify(app).replace(/</g, '\\u003c')}</script>`;
+}
+
+/** All generated files as [path, content]. */
+export async function pages() {
+  const template = readFileSync(new URL('index.html', import.meta.url), 'utf8'), out = [];
+  for (const code of Object.keys(LANGS)) {
+    const texts = (await import(`./lang/${code}.js`)).default;
+    const t = key => { if (!(key in texts)) throw new Error(`${code}: no text ${key}`); return texts[key].replace(/\{(\w+)\}/g, (_, k) => t(k)); };
+    let page = template
+      .replace(/<html[^>]*>/, `<html lang="${code}"${RTL.includes(code) ? ' dir="rtl"' : ''}>`)
+      .replace(/(<!-- seo[^>]*-->\n)[\s\S]*?(\n<!-- \/seo -->)/, (_, a, b) => a + head(code, t) + b)
+      .replace(/<(\w+)([^>]*\sdata-t="(\w+)"[^>]*)>[\s\S]*?<\/\1>/g, (_, tag, attrs, key) => `<${tag}${attrs}>${html(t(key))}</${tag}>`);
+    if (code !== 'en') page = page.replace(/(href|src)="(icon\.svg|style\.css|app\.js|logo\.svg)"/g, '$1="../$2"');
+    out.push([code === 'en' ? 'index.html' : `${code}/index.html`, page]);
+  }
+  out.push(['sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${Object.keys(LANGS).map(l => `  <url><loc>${url(l)}</loc></url>`).join('\n')}
+</urlset>
+`]);
+  return out;
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) for (const [path, content] of await pages()) {
+  const file = new URL(path, import.meta.url);
+  mkdirSync(new URL('.', file), { recursive: true }); writeFileSync(file, content);
+}

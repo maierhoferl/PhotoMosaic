@@ -1,7 +1,8 @@
 // Minimal ZIP reader: only lists the archive up front and unpacks single images on demand,
 // so archives larger than memory work. Handles ZIP64, which Google exports use.
 
-const IMAGE = /\.(jpe?g|png|webp|gif|avif|bmp|hei[cf])$/i;
+// TIFF, RAW and the like are listed although most browsers can't open them: the page then warns instead of dropping them silently.
+const IMAGE = /\.(jpe?g|png|webp|gif|avif|bmp|hei[cf]|tiff?|jxl|dng|cr[23]|nef|arw|raf|orf|rw2)$/i;
 const view = async (blob, from, to) => new DataView(await blob.slice(from, to).arrayBuffer());
 
 /** Returns [{ name, open() -> Promise<Blob> }] for every image in the archive. */
