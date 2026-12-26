@@ -1,24 +1,30 @@
 import { pinnedBlocks, overlaps, SUB, FEAT, coverCrop, gridFor, boxMeans, layoutBlocks, blockFeatures, meanRGB, correction, fingerprint, isDuplicate, jpegDpiHeader } from './core.js';
 import { listZipImages } from './zip.js';
+import { eyeColor } from './eye.js';
+import { LANGS, setLang, startLang, t, iso, rich, num, pct } from './i18n.js';
 
 const $ = id => document.getElementById(id);
-const num = new Intl.NumberFormat('de', { maximumFractionDigits: 1 });
 const MINI = 96, CACHE = 512, MAIN = 1600, PREVIEW = 1800;
 
 const FORMATS = {
-  'Fotoabzug und Poster': [[10, 15], [13, 18], [20, 20], [20, 30], [30, 30], [30, 40], [40, 60], [50, 70], [60, 90]].map(([w, h]) => [`${w} × ${h} cm`, w, h, 'cm']),
-  'DIN': [['A4', 21, 29.7], ['A3', 29.7, 42], ['A2', 42, 59.4], ['A1', 59.4, 84.1], ['A0', 84.1, 118.9]].map(f => [...f, 'cm']),
-  'Bildschirm': [['Full HD', 1080, 1920], ['QHD', 1440, 2560], ['4K', 2160, 3840], ['5K', 2880, 5120], ['Quadrat', 2160, 2160]].map(([n, w, h]) => [`${n}, ${h} × ${w} px`, w, h, 'px']),
+  fmtPrint: [[10, 15], [13, 18], [20, 20], [20, 30], [30, 30], [30, 40], [40, 60], [50, 70], [60, 90]].map(([w, h]) => ['', w, h, 'cm']),
+  DIN: [['A4', 21, 29.7], ['A3', 29.7, 42], ['A2', 42, 59.4], ['A1', 59.4, 84.1], ['A0', 84.1, 118.9]].map(f => [...f, 'cm']),
+  fmtScreen: [['Full HD', 1080, 1920], ['QHD', 1440, 2560], ['4K', 2160, 3840], ['5K', 2880, 5120], ['square', 2160, 2160]].map(f => [...f, 'px']),
 };
-$('format').append(new Option('Seitenverhältnis des Hauptbilds', 'main'), new Option('Eigenes Maß', 'custom'));
-for (const [label, list] of Object.entries(FORMATS)) {
-  const g = document.createElement('optgroup'); g.label = label;
-  for (const [name, w, h, unit] of list) g.append(new Option(name, JSON.stringify([w, h, unit])));
-  $('format').append(g);
-}
-$('format').value = JSON.stringify([30, 40, 'cm']);
+const measure = (w, h, unit) => iso(`${num.format(w)} × ${num.format(h)} ${unit === 'cm' ? t('cm') : unit}`);
 
-let main = null;      // { canvas, data }
+function fillFormats() {
+  const f = $('format'), value = f.value || JSON.stringify([30, 40, 'cm']);
+  f.replaceChildren(new Option(t('fmtMain'), 'main'), new Option(t('fmtCustom'), 'custom'));
+  for (const [key, list] of Object.entries(FORMATS)) {
+    const g = document.createElement('optgroup'); g.label = t(key);
+    for (const [name, w, h, unit] of list) g.append(new Option([name && t(name), unit === 'px' ? measure(h, w, unit) : name || measure(w, h, unit)].filter((v, i, all) => v && all.indexOf(v) === i).join(' '), JSON.stringify([w, h, unit])));
+    f.append(g);
+  }
+  f.value = value;
+}
+
+let main = null;      // { canvas, data, name }
 let photos = [];      // { file: { name, open() }, blob, mini, w, h, fp }
 let dupes = [];
 let job = null;       // last finished match, everything needed to paint it
@@ -50,12 +56,16 @@ async function setMain(file) {
     const bmp = await createImageBitmap(file);
     const canvas = scaled(bmp, bmp.width, bmp.height, Math.min(1, MAIN / Math.max(bmp.width, bmp.height)));
     bmp.close();
-    main = { canvas, data: pixels(canvas) };
-  } catch { return say(`„${file.name}“ lässt sich nicht öffnen. Nimm ein JPEG, PNG oder WebP.`); }
+    main = { canvas, data: pixels(canvas), name: file.name };
+  } catch { return say('mainBad', { name: file.name }); }
   const t = $('mainThumb'), s = 180 / Math.max(main.canvas.width, main.canvas.height), small = scaled(main.canvas, main.canvas.width, main.canvas.height, s);
   t.width = small.width; t.height = small.height; t.getContext('2d').drawImage(small, 0, 0); t.hidden = false;
-  $('mainLabel').textContent = `${file.name} – klicken zum Austauschen`;
-  say(''); update();
+  showMainLabel(); say(); update();
+}
+
+function showMainLabel() {
+  if (main) $('mainLabel').textContent = t('mainSwap', { name: main.name });
+  else { rich($('mainLabel'), t('mainPick')); $('mainLabel').append(document.createElement('br'), t('mainDrop')); }
 }
 
 async function readPhoto(file) {
@@ -76,8 +86,8 @@ async function addPhotos(files) {
     try {
       const found = await listZipImages(f);
       for (const image of found) files.push(image);
-      if (!found.length) notes.push(`keine Bilder in „${f.name}“`);
-    } catch { notes.push(`„${f.name}“ ist kein lesbares ZIP`); }
+      if (!found.length) notes.push(['zipEmpty', { name: f.name }]);
+    } catch { notes.push(['zipBad', { name: f.name }]); }
   }
   bar.max = files.length || 1; bar.value = 0;
   let next = 0, bad = 0;
@@ -96,26 +106,31 @@ async function addPhotos(files) {
   };
   await Promise.all([work(), work(), work(), work()]);
   importing = false; $('libFiles').disabled = $('clear').disabled = false; bar.hidden = true;
-  showLibrary([...notes, bad && `${bad} nicht lesbar (HEIC öffnet nur Safari)`]);
+  if (bad) notes.push(['unreadable', { n: bad }]);
+  showLibrary(notes);
 }
 
-function showLibrary(notes = []) {
-  $('dupes').firstElementChild.textContent = dupes.length === 1 ? '1 Duplikat entfernt' : `${dupes.length} Duplikate entfernt`;
-  $('libInfo').textContent = [photos.length ? `${photos.length} ${photos.length === 1 ? 'Foto' : 'Fotos'}` : 'Noch keine Fotos. Bilder oder ZIP-Dateien auswählen oder hierher ziehen.', dupes.length && $('dupes').firstElementChild.textContent, ...notes].filter(Boolean).join(', ');
+let libNotes = [];
+
+function showLibrary(notes = []) { libNotes = notes; renderLibrary(); update(); }
+
+function renderLibrary() {
+  const removed = t('dupes', { n: dupes.length });
+  $('dupes').firstElementChild.textContent = removed;
+  $('libInfo').textContent = [photos.length ? t('count', { n: photos.length }) : t('noPhotos'), dupes.length && removed, ...libNotes.map(n => t(...n))].filter(Boolean).join('  ');
   $('clear').hidden = !photos.length;
   $('thumbs').replaceChildren(...photos.map(p => {
     const d = document.createElement('div'), b = document.createElement('button');
-    b.type = 'button'; b.textContent = '×'; b.ariaLabel = b.title = `${p.file.name} entfernen`;
+    b.type = 'button'; b.textContent = '×'; b.ariaLabel = b.title = t('remove', { name: p.file.name });
     b.onclick = () => { photos = photos.filter(q => q !== p); showLibrary(); };
     d.append(p.mini, b); return d;
   }));
   $('dupes').hidden = !dupes.length;
   $('dupeThumbs').replaceChildren(...dupes.map(p => {
-    const b = document.createElement('button'); b.type = 'button'; b.ariaLabel = b.title = `${p.file.name} aufnehmen`; b.append(p.mini);
+    const b = document.createElement('button'); b.type = 'button'; b.ariaLabel = b.title = t('restore', { name: p.file.name }); b.append(p.mini);
     b.onclick = () => { dupes = dupes.filter(q => q !== p); photos.push(p); showLibrary(); };
     return b;
   }));
-  update();
 }
 
 // ---------- layout ----------
@@ -136,9 +151,12 @@ function output() {
 
 const blockSizes = () => [...document.querySelectorAll('[name=size]:checked')].map(c => +c.value);
 
+let shown = null; // grid described below the settings
+
 function describe(g) {
-  const size = s => `${num.format(g.w / g.cols * s)} × ${num.format(g.h / g.rows * s)} ${g.unit}`, top = g.blocks.reduce((m, b) => Math.max(m, b[2]), 1);
-  $('tileInfo').textContent = `${num.format(g.blocks.length)} Kacheln, ` + (top > 1 ? `von ${size(1)} bis ${size(top)}` : `je ${size(1)}`);
+  shown = g;
+  const size = s => measure(g.w / g.cols * s, g.h / g.rows * s, g.unit), top = g.blocks.reduce((m, b) => Math.max(m, b[2]), 1);
+  $('tileInfo').textContent = t(top > 1 ? 'infoRange' : 'infoEach', { n: num.format(g.blocks.length), a: size(1), b: size(top) });
 }
 
 function grid() {
@@ -152,9 +170,10 @@ function layout() {
   $('orientRow').hidden = f === 'main' || f === 'custom'; $('dpiRow').hidden = o.unit !== 'cm';
   $('posRow').hidden = !main || Math.abs(o.mainAspect / (o.W / o.H) - 1) < 0.01;
   $('shareRow').hidden = !blockSizes().length;
-  $('dimW').textContent = `${num.format(o.w)} ${o.unit}`; $('dimH').textContent = `${num.format(o.h)} ${o.unit}`;
+  const unit = o.unit === 'cm' ? t('cm') : o.unit;
+  $('dimW').textContent = `${num.format(o.w)} ${unit}`; $('dimH').textContent = `${num.format(o.h)} ${unit}`;
   showPins(g);
-  for (const out of document.querySelectorAll('output')) out.textContent = $(out.htmlFor.value).value + (out.htmlFor.value === 'cols' ? '' : ' %');
+  for (const out of document.querySelectorAll('output')) { const v = +$(out.htmlFor.value).value; out.textContent = out.htmlFor.value === 'cols' ? num.format(v) : pct.format(v / 100); }
   return g;
 }
 
@@ -164,7 +183,7 @@ let worker = null;
 
 function update(keepFrom = null) { // anything that changes which photo goes where
   prev = keepFrom;
-  layout(); job = null; jobId++; buttons(); if (!saving) say('');
+  layout(); job = null; jobId++; buttons(); if (!saving) say();
   clearTimeout(timer); timer = setTimeout(match, 120);
 }
 
@@ -193,7 +212,7 @@ function match() {
   const pending = { g, photos: [...photos], cellFeat, photoFeat }, id = ++jobId;
   worker?.terminate(); // an outdated run would only delay this one
   worker = new Worker('worker.js', { type: 'module' });
-  worker.onerror = () => say('Berechnung fehlgeschlagen. Lade die Seite neu.');
+  worker.onerror = () => say('failed');
   worker.onmessage = ({ data: r }) => {
     if (r.id !== id || id !== jobId) return;
     pending.cells = photos.map(() => []);
@@ -239,12 +258,33 @@ function repaint() { // brightness/colour only: same tiles, new correction
 
 function paintEmpty(g) { // the sheet with its grid, filled with whatever is there already
   cancelAnimationFrame(frame);
+  if (!main && !photos.length) return paintEye(g);
   const ctx = previewContext(g), { width: W, height: H } = ctx.canvas;
   if (main) { const c = main.canvas, s = coverCrop(c.width, c.height, g.W / g.H, $('pos').value / 100); ctx.drawImage(c, s.x, s.y, s.w, s.h, 0, 0, W, H); }
   photos.slice(0, g.blocks.length).forEach((p, i) => { const s = coverCrop(p.mini.width, p.mini.height, g.aspect); ctx.drawImage(p.mini, s.x, s.y, s.w, s.h, ...cellRect(g, i, W, H)); });
   ctx.fillStyle = main ? '#ffffff80' : '#c4c4c4';
   g.blocks.forEach((_, i) => { const [x, y, w, h] = cellRect(g, i, W, H); ctx.fillRect(x, y, w, 2); ctx.fillRect(x, y, 2, h); });
 }
+
+// Nothing chosen yet: the settings already work on an eye laid in tesserae that follows the pointer.
+let gaze = [0, 0];
+
+function paintEye(g) {
+  const ctx = previewContext(g), { width: W, height: H } = ctx.canvas, gap = Math.max(1, Math.round(W / g.cols * 0.07));
+  ctx.fillStyle = '#d6d6d6'; ctx.fillRect(0, 0, W, H);
+  g.blocks.forEach((_, i) => {
+    const [x, y, w, h] = cellRect(g, i, W, H);
+    ctx.fillStyle = `rgb(${eyeColor((x + w / 2 - W / 2) / W * 2, (y + h / 2 - H / 2) / W * 2, H / W, gaze, i)})`;
+    ctx.fillRect(x, y, w - gap, h - gap);
+  });
+}
+
+$('stage').onpointermove = e => {
+  if (main || photos.length || !shown || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const r = $('preview').getBoundingClientRect(), to = (v, from, size) => Math.max(-1, Math.min(1, (v - from) / size * 2 - 1));
+  gaze = [to(e.clientX, r.left, r.width), to(e.clientY, r.top, r.height)];
+  cancelAnimationFrame(frame); frame = requestAnimationFrame(() => { if (!main && !photos.length) paintEye(shown); });
+};
 
 // ---------- placing blocks by hand ----------
 
@@ -259,7 +299,7 @@ function showPins(g) {
   const on = brush() > 0;
   $('stage').classList.toggle('placing', on); $('preview').tabIndex = on ? 0 : -1;
   $('marks').replaceChildren(...(on ? pinnedBlocks(pins, g.cols, g.rows) : []).map(b => { const d = document.createElement('div'); place(d, b, g); return d; }));
-  $('unpin').hidden = !pins.length; $('unpin').textContent = `Gesetzte Blöcke entfernen (${pins.length})`;
+  $('unpin').hidden = !pins.length; $('unpin').textContent = t('unpin', { n: pins.length });
   $('brushHint').hidden = !on;
   if (!on || (cursor && (cursor[0] + cursor[2] > g.cols || cursor[1] + cursor[2] > g.rows))) cursor = null;
   showCursor(g);
@@ -299,50 +339,54 @@ async function save() {
       [canvas, ctx] = makeCanvas(g.W, g.H);
       // Oversized canvases fail silently: the far corner then stays empty.
       if (ctx.getImageData(g.W - 1, g.H - 1, 1, 1).data[0] !== 255) throw 0;
-    } catch { throw new Error(`${g.W} × ${g.H} Pixel sind zu groß für diesen Browser. Wähle ein kleineres Format oder weniger dpi, oder nimm Chrome am Computer.`); }
+    } catch { throw { say: ['tooBig', { size: `${g.W} × ${g.H}` }] }; }
     const base = Math.max(g.W / g.cols, g.H / g.rows);
     for (let i = 0; i < j.photos.length; i++) {
       if (!j.cells[i].length) continue;
       const p = j.photos[i], big = base * j.cells[i].reduce((m, b) => Math.max(m, g.blocks[b][2]), 1) > CACHE;
       const bmp = await (big ? p.file.open().then(b => createImageBitmap(b)).catch(() => createImageBitmap(p.blob)) : createImageBitmap(p.blob));
       paintPhoto(ctx, j, i, bmp, bmp.width, bmp.height, g.W, g.H, bright, colour); bmp.close();
-      if (i % 10 === 0) { say(`Mosaik wird berechnet, ${Math.round(100 * i / j.photos.length)} %`); await new Promise(r => setTimeout(r)); }
+      if (i % 10 === 0) { say('computing', { p: pct.format(i / j.photos.length) }); await new Promise(r => setTimeout(r)); }
     }
-    say('JPEG wird geschrieben');
-    const raw = await toJpeg(canvas, 0.92).catch(() => { throw new Error('Der Browser konnte das JPEG nicht schreiben. Wähle ein kleineres Format.'); });
+    say('writing');
+    const raw = await toJpeg(canvas, 0.92).catch(() => { throw { say: ['jpegBad'] }; });
     const { header, skip } = jpegDpiHeader(new Uint8Array(await raw.slice(0, 20).arrayBuffer()), g.dpi);
     const blob = new Blob([header, raw.slice(skip)], { type: 'image/jpeg' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
     a.download = `mosaik-${+g.w.toFixed(1)}x${+g.h.toFixed(1)}${g.unit}-${new Date().toTimeString().slice(0, 8).replaceAll(':', '')}.jpg`;
     a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-    say(`Gespeichert: ${g.W} × ${g.H} px, ${num.format(blob.size / 1e6)} MB`);
-  } catch (e) { say(e.message || 'Speichern fehlgeschlagen.'); }
+    say('saved', { size: `${g.W} × ${g.H}`, mb: num.format(blob.size / 1e6) });
+  } catch (e) { say(...(e?.say ?? ['saveBad'])); }
   if (canvas) canvas.width = canvas.height = 0; // free the memory now, not at GC
   saving = false; buttons();
 }
 
 // ---------- wiring ----------
 
-const say = t => { $('status').textContent = t; };
-const buttons = () => { $('save').disabled = !job || saving; $('shuffle').disabled = !main || !photos.length; };
+let status = [];
+const say = (...message) => { status = message; $('status').textContent = message.length ? t(...message) : ''; };
+const buttons = () => {
+  document.body.dataset.next = !main ? 'main' : !photos.length ? 'photos' : 'save'; // gold marks the next step
+  $('save').disabled = !job || saving; $('shuffle').disabled = !main || !photos.length;
+};
 
 $('panel').addEventListener('submit', e => e.preventDefault());
 $('panel').addEventListener('input', e => {
-  if (e.target.type === 'file') return;
+  if (e.target.type === 'file' || e.target.id === 'lang') return;
   if (e.target.name === 'brush') { cursor = null; return showPins(grid()); }
   if (e.target.id === 'bright' || e.target.id === 'colour') repaint(); else update();
 });
 $('mainFile').onchange = e => { setMain(e.target.files[0]); e.target.value = ''; };
 $('libFiles').onchange = e => { addPhotos(e.target.files); e.target.value = ''; };
-$('clear').onclick = () => { if (confirm('Alle Fotos aus der Liste entfernen? Die Dateien selbst bleiben erhalten.')) { photos = []; dupes = []; showLibrary(); } };
+$('clear').onclick = () => { if (confirm(t('clearAsk'))) { photos = []; dupes = []; showLibrary(); } };
 $('shuffle').onclick = () => { seed++; update(); };
 $('save').onclick = save;
 $('guideOpen').onclick = () => $('guide').showModal();
 $('guide').onclick = e => { if (e.target === $('guide')) $('guide').close(); }; // click on the backdrop
 const toggleZoom = $('zoom').onclick = () => {
-  const on = $('stage').classList.toggle('zoomed'); $('zoom').ariaPressed = on; $('zoom').textContent = on ? 'Verkleinern' : 'Vergrößern';
+  const on = $('stage').classList.toggle('zoomed'); $('zoom').ariaPressed = on; $('zoom').textContent = t(on ? 'zoomOut' : 'zoomIn');
 };
-$('preview').onclick = e => { if (!brush()) return toggleZoom(); aim(e); togglePin(); };
+$('preview').onclick = e => { if (!brush()) return main || photos.length ? toggleZoom() : $('mainFile').click(); aim(e); togglePin(); };
 $('preview').onpointermove = e => { if (brush() && e.pointerType !== 'touch') aim(e); };
 $('preview').onpointerleave = () => { cursor = null; showCursor(); };
 $('preview').onkeydown = e => {
@@ -355,7 +399,7 @@ $('preview').onkeydown = e => {
   if (had && !step[0] && !step[1]) togglePin();
 };
 $('unpin').onclick = () => { pins = []; update(job ?? prev); };
-for (const [id, take] of [['mainDrop', f => setMain(f[0])], ['library', addPhotos]]) {
+for (const [id, take] of [['mainDrop', f => setMain(f[0])], ['stage', f => setMain(f[0])], ['library', addPhotos]]) {
   const el = $(id);
   el.addEventListener('dragover', () => el.classList.add('over'));
   el.addEventListener('dragleave', () => el.classList.remove('over'));
@@ -364,4 +408,19 @@ for (const [id, take] of [['mainDrop', f => setMain(f[0])], ['library', addPhoto
 for (const t of ['dragover', 'drop']) addEventListener(t, e => e.preventDefault()); // a missed drop must not navigate away
 addEventListener('beforeunload', e => { if (photos.length) e.preventDefault(); });
 
+// ---------- language ----------
+
+function relabel() { // texts only, the mosaic stays as it is
+  for (const el of document.querySelectorAll('[data-t]')) rich(el, t(el.dataset.t));
+  for (const el of document.querySelectorAll('[data-aria]')) el.ariaLabel = t(el.dataset.aria);
+  for (const o of $('aspect').options) { const [key, ratio] = o.dataset.shape.split(' '); o.textContent = `${t(key)} ${iso(ratio)}`; }
+  $('zoom').textContent = t($('stage').classList.contains('zoomed') ? 'zoomOut' : 'zoomIn');
+  fillFormats(); showMainLabel(); renderLibrary(); layout(); say(...status);
+  if (shown) describe(shown);
+}
+
+$('lang').append(...Object.entries(LANGS).map(([code, name]) => { const o = new Option(name, code); o.lang = code; return o; }));
+$('lang').onchange = async () => { if (await setLang($('lang').value)) relabel(); };
+$('lang').value = await startLang();
+relabel();
 showLibrary();

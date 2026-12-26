@@ -4,6 +4,7 @@ Baut aus einem Hauptbild und beliebig vielen Fotos ein druckfähiges Mosaik. All
 
 - Kacheln einheitlich oder gemischt mit größeren Blöcken (2 × 2, 3 × 3, 4 × 4), Flächenanteil einstellbar, einzelne Blöcke per Klick in die Vorschau setzbar
 - Fotos einzeln oder als ZIP (z. B. Export aus Google Fotos oder iCloud), Anleitung in der App
+- Oberfläche in 11 Sprachen (Englisch, Chinesisch, Hindi, Spanisch, Französisch, Arabisch, Bengalisch, Portugiesisch, Russisch, Urdu, Deutsch), Texte in `lang/`. Neue Sprache: Datei dort anlegen und in `i18n.js` eintragen
 - Fotozahl ohne festes Limit, Grenze ist der Arbeitsspeicher
 - Lokal starten: `python3 -m http.server`, dann http://localhost:8000 öffnen (per Doppelklick auf `index.html` laden die Module nicht)
 - Test: `node test.mjs`

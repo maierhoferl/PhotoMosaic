@@ -69,6 +69,21 @@ assert(c.layoutBlocks(null, 3, 2, [4, 3], 1).every(b => b[2] === 1));
   }
 }
 
+// translations: same keys and placeholders everywhere, and every key used in the app exists
+{
+  const { readFileSync, readdirSync } = await import('node:fs'), { LANGS } = await import('./i18n.js');
+  const read = f => readFileSync(new URL(f, import.meta.url), 'utf8'), load = async l => (await import(`./lang/${l}.js`)).default;
+  const en = await load('en'), marks = s => (s.match(/\{\w+\}|\[.+?\]|\*\*/g) ?? []).sort().join();
+  assert.deepEqual(readdirSync(new URL('lang', import.meta.url)).sort(), Object.keys(LANGS).map(l => `${l}.js`).sort());
+  for (const l of Object.keys(LANGS)) {
+    const d = await load(l);
+    assert.deepEqual(Object.keys(d).sort(), Object.keys(en).sort(), l);
+    for (const k in en) { assert(d[k].trim(), `${l}.${k}`); assert.equal(marks(d[k]), marks(en[k]), `${l}.${k}`); }
+  }
+  for (const [, k] of read('index.html').matchAll(/data-(?:t|aria|shape)="(\w+)/g)) assert(k in en, k);
+  for (const [, k] of read('app.js').matchAll(/\b(?:t|say)\('(\w+)'/g)) assert(k in en, k);
+}
+
 // duplicates
 const img = (f, w = 96, h = 72) => { const d = new Uint8ClampedArray(w * h * 4); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) d.set([...f(x / w, y / h), 255], (y * w + x) * 4); return c.fingerprint(d, w, h); };
 const scene = (x, y) => [255 * x, 255 * y, 128 + 100 * Math.sin(9 * x)];

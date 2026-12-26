@@ -1,175 +1,136 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- connect-src 'none': the browser itself blocks any upload -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
-<title>Fotomosaik</title>
-<meta name="description" content="Fotomosaike in Druckauflösung, komplett im Browser berechnet.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4'%3E%3Cpath fill='%23203a8f' d='M0 0h4v4H0z'/%3E%3Cpath fill='%23f3c33c' d='M0 0h2v2H0zM2 2h2v2H2z'/%3E%3C/svg%3E">
+<title>Photo mosaic</title>
+<meta name="description" content="Photo mosaics in print resolution, made entirely in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4'%3E%3Cpath fill='%2316245c' d='M0 0h4v4H0z'/%3E%3Cpath fill='%23e9b52f' d='M0 0h2v2H0zM2 2h2v2H2z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
 </head>
 <body>
 <form id="panel" autocomplete="off">
   <header>
-    <h1>Fotomosaik</h1>
-    <p>Deine Bilder bleiben auf diesem Gerät.</p>
-    <button type="button" id="guideOpen">Anleitung</button>
+    <h1 data-t="title"></h1>
+    <p data-t="privacy"></p>
+    <div class="row">
+      <select id="lang" data-aria="language"></select>
+      <button type="button" id="guideOpen" data-t="guide"></button>
+    </div>
   </header>
 
   <label class="drop" id="mainDrop">
     <input type="file" id="mainFile" accept="image/*">
     <canvas id="mainThumb" width="1" height="1" hidden></canvas>
-    <span id="mainLabel"><b>Hauptbild wählen</b><br>oder hierher ziehen</span>
+    <span id="mainLabel"></span>
   </label>
 
   <fieldset>
-    <legend>Ausgabe</legend>
-    <label>Format <select id="format"></select></label>
+    <legend data-t="output"></legend>
+    <label><span data-t="format"></span><select id="format"></select></label>
     <div class="row" id="customRow" hidden>
-      <label>Breite <input type="number" id="cw" min="1" value="40" step="any"></label>
-      <label>Höhe <input type="number" id="ch" min="1" value="30" step="any"></label>
-      <label>Einheit <select id="unit"><option>cm</option><option>px</option></select></label>
+      <label><span data-t="width"></span><input type="number" id="cw" min="1" value="40" step="any"></label>
+      <label><span data-t="height"></span><input type="number" id="ch" min="1" value="30" step="any"></label>
+      <label><span data-t="unit"></span><select id="unit"><option value="cm" data-t="cm"></option><option>px</option></select></label>
     </div>
-    <label id="longRow">Lange Seite in cm <input type="number" id="long" min="1" value="40" step="any"></label>
+    <label id="longRow"><span data-t="longSide"></span><input type="number" id="long" min="1" value="40" step="any"></label>
     <div class="row">
-      <label id="orientRow">Ausrichtung <select id="orient"><option value="auto">Wie Hauptbild</option><option value="l">Quer</option><option value="p">Hoch</option></select></label>
-      <label id="dpiRow">Auflösung <select id="dpi"><option value="300">300 dpi</option><option value="200">200 dpi</option><option value="150">150 dpi</option></select></label>
+      <label id="orientRow"><span data-t="orient"></span><select id="orient"><option value="auto" data-t="orientAuto"></option><option value="l" data-t="landscape"></option><option value="p" data-t="portrait"></option></select></label>
+      <label id="dpiRow"><span data-t="dpi"></span><select id="dpi"><option value="300">&#x2066;300 dpi&#x2069;</option><option value="200">&#x2066;200 dpi&#x2069;</option><option value="150">&#x2066;150 dpi&#x2069;</option></select></label>
     </div>
-    <label id="posRow">Ausschnitt verschieben <input type="range" id="pos" min="0" max="100" value="50"></label>
+    <label id="posRow"><span data-t="pos"></span><input type="range" id="pos" min="0" max="100" value="50" dir="ltr"></label>
   </fieldset>
 
   <fieldset>
-    <legend>Kacheln</legend>
-    <label><span>Kacheln pro Reihe <output for="cols"></output></span><input type="range" id="cols" min="10" max="150" value="50"></label>
-    <label>Form <select id="aspect"><option value="1">Quadratisch 1:1</option><option value="1.5">Quer 3:2</option><option value="1.3333">Quer 4:3</option><option value="0.75">Hoch 3:4</option><option value="0.6667">Hoch 2:3</option></select></label>
-    <div class="sizes" role="group" aria-labelledby="sizesLabel">
-      <span id="sizesLabel">Größere Blöcke einmischen</span>
-      <label><input type="checkbox" name="size" value="2"> 2 × 2</label>
-      <label><input type="checkbox" name="size" value="3"> 3 × 3</label>
-      <label><input type="checkbox" name="size" value="4"> 4 × 4</label>
+    <legend data-t="tiles"></legend>
+    <label><span><span data-t="cols"></span> <output for="cols"></output></span><input type="range" id="cols" min="10" max="150" value="50"></label>
+    <label><span data-t="shape"></span><select id="aspect"><option value="1" data-shape="square 1:1"></option><option value="1.5" data-shape="landscape 3:2"></option><option value="1.3333" data-shape="landscape 4:3"></option><option value="0.75" data-shape="portrait 3:4"></option><option value="0.6667" data-shape="portrait 2:3"></option></select></label>
+    <div class="chips" role="group" aria-labelledby="sizesLabel">
+      <span id="sizesLabel" data-t="mix"></span>
+      <label class="chip"><input type="checkbox" name="size" value="2"><span>2 × 2</span></label><label class="chip"><input type="checkbox" name="size" value="3"><span>3 × 3</span></label><label class="chip"><input type="checkbox" name="size" value="4"><span>4 × 4</span></label>
     </div>
-    <label id="shareRow" hidden><span>Flächenanteil großer Blöcke <output for="share"></output></span><input type="range" id="share" min="5" max="100" value="50"></label>
-    <div class="sizes" role="radiogroup" aria-labelledby="brushLabel">
-      <span id="brushLabel">Blöcke per Klick setzen</span>
-      <label><input type="radio" name="brush" value="0" checked> Aus</label>
-      <label><input type="radio" name="brush" value="1"> 1 × 1</label>
-      <label><input type="radio" name="brush" value="2"> 2 × 2</label>
-      <label><input type="radio" name="brush" value="3"> 3 × 3</label>
-      <label><input type="radio" name="brush" value="4"> 4 × 4</label>
+    <label id="shareRow" hidden><span><span data-t="share"></span> <output for="share"></output></span><input type="range" id="share" min="5" max="100" value="50"></label>
+    <div class="chips" role="radiogroup" aria-labelledby="brushLabel">
+      <span id="brushLabel" data-t="brush"></span>
+      <label class="chip"><input type="radio" name="brush" value="0" checked><span data-t="off"></span></label><label class="chip"><input type="radio" name="brush" value="1"><span>1 × 1</span></label><label class="chip"><input type="radio" name="brush" value="2"><span>2 × 2</span></label><label class="chip"><input type="radio" name="brush" value="3"><span>3 × 3</span></label><label class="chip"><input type="radio" name="brush" value="4"><span>4 × 4</span></label>
     </div>
-    <p id="brushHint" hidden>Klick in die Vorschau setzt einen Block. Klick auf einen gesetzten Block gleicher Größe entfernt ihn.</p>
+    <p id="brushHint" hidden data-t="brushHint"></p>
     <button type="button" id="unpin" hidden></button>
     <p id="tileInfo"></p>
   </fieldset>
 
   <fieldset>
-    <legend>Anpassung ans Hauptbild</legend>
-    <label><span>Helligkeit <output for="bright"></output></span><input type="range" id="bright" min="0" max="100" value="80"></label>
-    <label><span>Farbe <output for="colour"></output></span><input type="range" id="colour" min="0" max="100" value="0"></label>
+    <legend data-t="match"></legend>
+    <label><span><span data-t="bright"></span> <output for="bright"></output></span><input type="range" id="bright" min="0" max="100" value="80"></label>
+    <label><span><span data-t="colour"></span> <output for="colour"></output></span><input type="range" id="colour" min="0" max="100" value="0"></label>
   </fieldset>
 
   <footer>
-    <button type="button" id="save" class="primary" disabled>Mosaik speichern</button>
-    <button type="button" id="shuffle" disabled>Neu mischen</button>
+    <button type="button" id="save" disabled data-t="save"></button>
+    <button type="button" id="shuffle" disabled data-t="shuffle"></button>
     <p id="status" role="status"></p>
   </footer>
 </form>
 
 <main>
-  <section id="stage" aria-label="Vorschau">
+  <section id="stage" data-aria="preview">
     <div id="sheet">
       <span id="dimW"></span><span id="dimH"></span>
-      <canvas id="preview" role="img" aria-label="Vorschau des Mosaiks"></canvas>
+      <canvas id="preview" role="img" data-aria="previewAlt"></canvas>
       <div id="marks" aria-hidden="true"></div><div id="ghost" aria-hidden="true" hidden></div>
     </div>
-    <button type="button" id="zoom" aria-pressed="false">Vergrößern</button>
   </section>
+  <button type="button" id="zoom" aria-pressed="false"></button>
 
-  <section id="library" aria-label="Fotos">
+  <section id="library" data-aria="photos">
     <div class="bar">
-      <label class="button"><input type="file" id="libFiles" accept="image/*,.zip,application/zip" multiple>Fotos hinzufügen</label>
+      <label class="button" id="add"><input type="file" id="libFiles" accept="image/*,.zip,application/zip" multiple><span data-t="add"></span></label>
       <p id="libInfo" role="status"></p>
-      <button type="button" id="clear" hidden>Alle entfernen</button>
+      <button type="button" id="clear" hidden data-t="clear"></button>
     </div>
-    <progress id="progress" hidden aria-label="Fotos einlesen"></progress>
+    <progress id="progress" hidden data-aria="reading"></progress>
     <div id="thumbs"></div>
-    <details id="dupes" hidden><summary></summary><p>Klick auf ein Foto nimmt es trotzdem auf.</p><div id="dupeThumbs"></div></details>
+    <details id="dupes" hidden><summary></summary><p data-t="dupesHint"></p><div id="dupeThumbs"></div></details>
   </section>
 </main>
 
 <dialog id="guide" aria-labelledby="guideTitle">
-  <form method="dialog"><h2 id="guideTitle">Anleitung</h2><button>Schließen</button></form>
+  <form method="dialog"><h2 id="guideTitle" data-t="guide"></h2><button data-t="close"></button></form>
 
-  <h3>So entsteht ein Mosaik</h3>
-  <ol>
-    <li><b>Hauptbild wählen.</b> Das gelbe Feld links. Klare Motive mit starkem Hell-Dunkel-Kontrast wirken am besten, etwa ein Gesicht.</li>
-    <li><b>Fotos hinzufügen.</b> Unten Bilder oder ganze ZIP-Dateien wählen oder hineinziehen. Offensichtliche Duplikate werden aussortiert. Du findest sie unter den Fotos und kannst sie per Klick zurückholen.</li>
-    <li><b>Einstellen.</b> Die Vorschau zeigt jede Änderung. „Vergrößern“ holt sie näher heran.</li>
-    <li><b>Mosaik speichern.</b> Du bekommst ein JPEG in voller Auflösung. Danach kannst du Hauptbild oder Fotos einzeln austauschen und das nächste Mosaik speichern.</li>
-  </ol>
+  <h3 data-t="hHow"></h3>
+  <ol><li data-t="how1"></li><li data-t="how2"></li><li data-t="how3"></li><li data-t="how4"></li></ol>
 
-  <h3>Die wichtigsten Einstellungen</h3>
-  <dl>
-    <dt>Format und Auflösung</dt><dd>Druckgröße in cm oder Bildschirmgröße in Pixeln. 300 dpi passen für alles, was man aus der Nähe ansieht. Für große Poster reichen 150 bis 200 dpi.</dd>
-    <dt>Kacheln pro Reihe</dt><dd>Mehr Kacheln zeigen das Hauptbild genauer, weniger Kacheln machen die einzelnen Fotos besser erkennbar.</dd>
-    <dt>Größere Blöcke einmischen</dt><dd>Mischt Fotos in doppelter, dreifacher oder vierfacher Kantenlänge dazu. Der Flächenanteil bestimmt, wie viel davon. Große Blöcke landen bevorzugt in ruhigen Bereichen des Hauptbilds.</dd>
-    <dt>Blöcke per Klick setzen</dt><dd>Größe wählen und in die Vorschau klicken, um an dieser Stelle einen Block festzulegen. Ein weiterer Klick darauf entfernt ihn. Mit 1 × 1 hältst du eine Stelle fein, etwa Augen. Per Tastatur geht es mit den Pfeiltasten und Enter. Gesetzte Blöcke bleiben auch nach „Neu mischen“.</dd>
-    <dt>Helligkeit</dt><dd>Passt jedes Foto an die Helligkeit des Hauptbilds an. Höher macht das Motiv deutlicher, niedriger lässt die Fotos natürlicher.</dd>
-    <dt>Farbe</dt><dd>Tönt die Fotos in den Farben des Hauptbilds. Bei 0 % behalten sie ihre eigenen Farben.</dd>
-    <dt>Neu mischen</dt><dd>Verteilt die Fotos neu, alle Einstellungen bleiben.</dd>
-  </dl>
+  <h3 data-t="hSet"></h3>
+  <dl><dt data-t="fmtRes"></dt><dd data-t="dFormat"></dd><dt data-t="cols"></dt><dd data-t="dCols"></dd><dt data-t="mix"></dt><dd data-t="dMix"></dd><dt data-t="brush"></dt><dd data-t="dBrush"></dd><dt data-t="bright"></dt><dd data-t="dBright"></dd><dt data-t="colour"></dt><dd data-t="dColour"></dd><dt data-t="shuffle"></dt><dd data-t="dShuffle"></dd></dl>
 
-  <h3>Deine Fotos als Archiv holen</h3>
-  <p>Lade deine Sammlung am Computer als ZIP herunter und wähle die Datei hier unter „Fotos hinzufügen“. Entpacken ist nicht nötig, mehrere ZIP-Dateien gehen auf einmal. Menünamen können sich ändern.</p>
+  <h3 data-t="hArchive"></h3>
+  <p data-t="archive"></p>
   <details>
-    <summary>Google Fotos</summary>
-    <p><b>Ein Album oder eine Auswahl</b></p>
-    <ol>
-      <li><a href="https://photos.google.com" target="_blank" rel="noreferrer">photos.google.com</a> öffnen.</li>
-      <li>Album öffnen, oben rechts auf die drei Punkte und „Alle herunterladen“ klicken. Oder einzelne Fotos markieren und oben rechts herunterladen.</li>
-    </ol>
-    <p><b>Die ganze Sammlung</b></p>
-    <ol>
-      <li><a href="https://takeout.google.com" target="_blank" rel="noreferrer">takeout.google.com</a> öffnen, alle Produkte abwählen und nur Google Fotos anhaken. Bei Bedarf einzelne Alben auswählen.</li>
-      <li>Als Dateityp ZIP nehmen und den Export starten.</li>
-      <li>Google schickt einen Link per E-Mail. Große Sammlungen kommen in mehreren ZIP-Dateien.</li>
-    </ol>
+    <summary data-t="google"></summary>
+    <p><b data-t="album"></b></p><ol><li data-t="gAlbum1"></li><li data-t="gAlbum2"></li></ol>
+    <p><b data-t="all"></b></p><ol><li data-t="gAll1"></li><li data-t="gAll2"></li><li data-t="gAll3"></li></ol>
   </details>
   <details>
-    <summary>Apple Fotos und iCloud</summary>
-    <p><b>Am Mac, liefert JPEG für jeden Browser</b></p>
-    <ol>
-      <li>In der App Fotos ein Album öffnen und mit ⌘A alles markieren.</li>
-      <li>„Ablage“, „Exportieren“, „Fotos exportieren“ wählen, als Fotoart JPEG einstellen und in einen leeren Ordner sichern.</li>
-      <li>Alle Bilder im Ordner hier auswählen. Oder den Ordner im Finder per Rechtsklick komprimieren und die ZIP-Datei nehmen.</li>
-    </ol>
-    <p><b>Im Browser, auch unter Windows</b></p>
-    <ol>
-      <li><a href="https://icloud.com/photos" target="_blank" rel="noreferrer">icloud.com/photos</a> öffnen und die Fotos markieren.</li>
-      <li>Oben auf das Wolkensymbol klicken. Bietet das Menü weitere Download-Optionen an, nimm das kompatibelste Format, dann bekommst du JPEG.</li>
-    </ol>
-    <p><b>Die ganze Sammlung</b></p>
-    <ol>
-      <li><a href="https://privacy.apple.com" target="_blank" rel="noreferrer">privacy.apple.com</a> öffnen, eine Kopie deiner Daten anfordern und nur iCloud-Fotos anhaken.</li>
-      <li>Apple stellt die Archive nach einigen Tagen bereit. Sie enthalten die Originale, bei iPhone-Fotos also oft HEIC.</li>
-    </ol>
-    <p><b>Direkt am iPhone oder iPad</b></p>
-    <p>Öffne diese Seite in Safari und wähle die Fotos aus der Mediathek. Ein Archiv brauchst du dann nicht.</p>
+    <summary data-t="apple"></summary>
+    <p><b data-t="aMac"></b></p><ol><li data-t="aMac1"></li><li data-t="aMac2"></li><li data-t="aMac3"></li></ol>
+    <p><b data-t="aWeb"></b></p><ol><li data-t="aWeb1"></li><li data-t="aWeb2"></li></ol>
+    <p><b data-t="all"></b></p><ol><li data-t="aAll1"></li><li data-t="aAll2"></li></ol>
+    <p><b data-t="aPhone"></b></p><p data-t="aPhone1"></p>
   </details>
   <details>
-    <summary>OneDrive, Amazon Photos und Dropbox</summary>
-    <p>Im Browser anmelden, einen Ordner, ein Album oder mehrere Fotos markieren und „Herunterladen“ wählen. Du bekommst eine ZIP-Datei. Sehr große Mengen lehnen die Dienste ab, lade sie dann in Teilen.</p>
+    <summary>OneDrive, Amazon Photos, Dropbox</summary>
+    <p data-t="other1"></p>
   </details>
-  <p>HEIC-Fotos öffnet nur Safari. Videos und andere Dateien im Archiv werden übersprungen.</p>
+  <p data-t="heic"></p>
 
-  <h3>Drucken lassen</h3>
-  <p>Wähle das Format, das du beim Fotodienst bestellst, und lade das gespeicherte JPEG dort hoch. Schalte automatische Bildverbesserung beim Dienst aus, sonst verschiebt sie die angepassten Farben. Manche Dienste schneiden am Rand wenige Millimeter ab.</p>
+  <h3 data-t="hPrint"></h3>
+  <p data-t="print"></p>
 
-  <h3>Gut zu wissen</h3>
-  <p>Nach dem Schließen oder Neuladen der Seite sind Hauptbild und Fotos weg. Speichere dein Mosaik vorher. Wie viele Fotos und wie große Formate möglich sind, hängt vom Speicher deines Geräts ab. Am Computer geht mehr als am Handy.</p>
+  <h3 data-t="hGood"></h3>
+  <p data-t="good"></p>
 </dialog>
 </body>
 </html>
