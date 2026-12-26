@@ -32,15 +32,15 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/bn/","description":"আপনার ছবিগুলো দিয়ে একটি বড় ছবি বানান, A0 পর্যন্ত প্রিন্টের জন্য প্রস্তুত। বিনামূল্যে, বিজ্ঞাপন, আপলোড বা অ্যাকাউন্ট ছাড়া। সবকিছু আপনার ব্রাউজারেই চলে।","inLanguage":"bn","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["বিজ্ঞাপনহীন। ব্যানার নেই, ট্র্যাকার নেই, জলছাপ নেই। আপনি শুধু নিজের ছবিই দেখেন।","লোকাল। সব হিসাব আপনার নিজের ডিভাইসেই, ব্রাউজারের ভেতরে হয়। কিছু ইনস্টল করতে হয় না।","ব্যক্তিগত। আপনার ছবি কখনও আপলোড হয় না। পেজটি ব্রাউজারকে সব ধরনের স্থানান্তর আটকানোর নির্দেশও দেয়।","শক্তিশালী। শত শত ছবি, পুরো ZIP ফাইল, নানা আকারের ব্লক, কাত করা ছবি। সীমা শুধু আপনার ডিভাইসের মেমোরি।","প্রিন্টের জন্য প্রস্তুত। 10 × 15 সেমি ছবি থেকে A0 পোস্টার পর্যন্ত, সর্বোচ্চ 300 dpi।","বিনামূল্যে। অ্যাকাউন্ট নেই, ট্রায়াল নেই, পেইড সংস্করণ নেই।"]}</script>
 <!-- /seo -->
-<link rel="icon" href="../icon.svg?v=6de00b11">
-<link rel="stylesheet" href="../style.css?v=6de00b11">
-<script type="module" src="../app.js?v=6de00b11"></script>
+<link rel="icon" href="../icon.svg?v=a519a446">
+<link rel="stylesheet" href="../style.css?v=a519a446">
+<script type="module" src="../app.js?v=a519a446"></script>
 </head>
 <body>
 <form id="panel" autocomplete="off">
   <header>
     <div class="top">
-      <h1><img src="../logo.svg?v=6de00b11" alt="PhotoMosaic"> <span data-t="h1">বিনামূল্যে ফটো মোজাইক তৈরি করুন</span></h1>
+      <h1><img src="../logo.svg?v=a519a446" alt="PhotoMosaic"> <span data-t="h1">বিনামূল্যে ফটো মোজাইক তৈরি করুন</span></h1>
       <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
     </div>
     <div class="top">
@@ -102,6 +102,14 @@
   </fieldset>
 
   <fieldset>
+    <legend data-t="repeats">পুনরাবৃত্তি</legend>
+    <label><span><span data-t="gap">একই ফটোর মাঝে ফাঁকা টাইল</span> <output for="gap"></output></span><input type="range" id="gap" min="-1" max="15" value="-1"></label>
+    <label><span><span data-t="max">প্রতি ফটো সর্বোচ্চ কতবার</span> <output for="max"></output></span><input type="range" id="max" min="0" max="20" value="0"></label>
+    <p id="repeatInfo" role="status" hidden></p>
+    <button type="button" id="unlock" hidden></button>
+  </fieldset>
+
+  <fieldset>
     <legend data-t="match">মূল ছবির সঙ্গে মিল</legend>
     <label><span><span data-t="bright">উজ্জ্বলতা</span> <output for="bright"></output></span><input type="range" id="bright" min="0" max="100" value="80"></label>
     <label><span><span data-t="colour">রং</span> <output for="colour"></output></span><input type="range" id="colour" min="0" max="100" value="0"></label>
@@ -135,8 +143,9 @@
   </fieldset>
 
   <footer>
-    <label id="kindRow"><span data-t="kind">ফাইলের ধরন</span><select id="kind"><option value="jpeg" data-t="kindJpeg">JPEG – ফটো সেবার জন্য</option><option value="png" data-t="kindPng">PNG – মান অক্ষুণ্ণ, বড় ফাইল</option><option value="webp" data-t="kindWebp">WebP – ছোট, ওয়েবের জন্য</option><option value="pdf" data-t="kindPdf">PDF – আসল মাপে এক পৃষ্ঠা</option><option value="sheets" data-t="kindSheets">PDF – A4 কাগজে পোস্টার</option></select></label>
+    <label id="kindRow"><span data-t="kind">ফাইলের ধরন</span><select id="kind"><option value="jpeg" data-t="kindJpeg">JPEG – ফটো সেবার জন্য</option><option value="png" data-t="kindPng">PNG – মান অক্ষুণ্ণ, বড় ফাইল</option><option value="webp" data-t="kindWebp">WebP – ছোট, ওয়েবের জন্য</option><option value="pdf" data-t="kindPdf">PDF – আসল মাপে এক পৃষ্ঠা</option><option value="sheets" data-t="kindSheets">PDF – A4 কাগজে পোস্টার</option><option value="html" data-t="kindHtml">HTML – জুম ও শেয়ার করার জন্য</option></select></label>
     <p id="sheetsHint" data-t="sheetsHint">100 % মাপে প্রিন্ট করুন, “পৃষ্ঠায় মানানসই” নয়। প্রতিটি কাগজ বাঁ ও ওপরের চিহ্ন বরাবর কেটে পাশের কাগজের চিহ্নে মিলিয়ে আঠা দিয়ে লাগান।</p>
+    <p id="htmlHint" data-t="htmlHint">একটি ফাইল, যা যেকোনো ব্রাউজারে খোলে, অফলাইনেও। যিনি এটি পাবেন, তিনি এতে ব্যবহৃত প্রতিটি ফটো দেখতে ও সেভ করতে পারবেন।</p>
     <button type="button" id="save" disabled data-t="save">মোজাইক সেভ করুন</button>
     <button type="button" id="shuffle" disabled data-t="shuffle">আবার মেশান</button>
     <p id="status" role="status"></p>
@@ -152,7 +161,7 @@
       <div id="marks" aria-hidden="true"></div><div id="ghost" aria-hidden="true" hidden></div>
     </div>
   </section>
-  <button type="button" id="zoom" aria-pressed="false"></button>
+  <div id="tools"><button type="button" id="swap" aria-pressed="false" hidden data-t="swap">ফটো বদলান</button><button type="button" id="zoom" aria-pressed="false"></button></div>
   <p id="busy" role="status" hidden data-t="matching">মোজাইক হিসাব করা হচ্ছে…</p>
 
   <section id="library" data-aria="photos">
@@ -181,6 +190,12 @@
   </form>
 </dialog>
 
+<dialog id="swapBox" aria-labelledby="swapTitle">
+  <div class="bar"><h2 id="swapTitle" data-t="swapTitle">এই টাইলের জন্য অন্য ফটো</h2><button type="button" id="swapClose" data-t="close">বন্ধ করুন</button></div>
+  <div id="swapHead"><img id="swapNow" alt=""><div><p data-t="swapHint">সবচেয়ে মানানসই ফটো আগে আছে। বেছে নেওয়া ফটো এখানেই থাকে, “আবার মেশান” করার পরও।</p><button type="button" id="swapKeep" data-t="swapKeep">এই ফটো এখানেই রাখুন</button><button type="button" id="swapAuto" data-t="swapAuto">স্বয়ংক্রিয়ভাবে বাছুন</button></div></div>
+  <div id="swapList"></div>
+</dialog>
+
 <dialog id="guide" aria-labelledby="guideTitle">
   <form method="dialog"><h2 id="guideTitle" data-t="guide">নির্দেশিকা</h2><button data-t="close">বন্ধ করুন</button></form>
 
@@ -200,6 +215,8 @@
     <div><dt data-t="mix">বড় ব্লক মেশান</dt><dd data-demo="mix"></dd><dd data-t="dMix">দুই, তিন বা চার গুণ লম্বা বাহুর ফটো মেশায়। এলাকার সেটিং পরিমাণ ঠিক করে। বড় ব্লক সাধারণত মূল ছবির শান্ত অংশে বসে।</dd></div>
     <div><dt data-t="tilt">ফটো ঘোরান</dt><dd data-demo="tilt"></dd><dd data-t="dTilt">প্রতিটি ফটো এই কোণ পর্যন্ত এলোমেলোভাবে ঘোরায়, তাই সেগুলো ছড়ানো ছবির মতো একে অন্যের ওপর পড়ে। 0° এ সেগুলো সোজা থাকে। বেশি ঘোরালে মূল ছবি কম স্পষ্ট হয়।</dd></div>
     <div><dt data-t="brush">ক্লিক করে ব্লক বসান</dt><dd data-demo="brush"></dd><dd data-t="dBrush">মাপ বেছে প্রিভিউতে ক্লিক করলে সেখানে ব্লক স্থির হয়। আবার ক্লিক করলে সরে যায়। 1 × 1 দিয়ে কোনো জায়গা সূক্ষ্ম রাখা যায়, যেমন চোখ। কিবোর্ডে তির চিহ্ন ও Enter ব্যবহার করুন। “আবার মেশান” করার পরও বসানো ব্লক থাকে।</dd></div>
+    <div><dt data-t="swap">ফটো বদলান</dt><dd data-demo="swap"></dd><dd data-t="dSwap">প্রিভিউর ওপরে “ফটো বদলান” চালু করে কোনো টাইলে ক্লিক করুন, তাতে অন্য ফটো দিন বা এখনকারটি ধরে রাখুন। বাকি টাইল একই থাকে। কিবোর্ডে তির চিহ্ন ও Enter ব্যবহার করুন।</dd></div>
+    <div><dt data-t="repeats">পুনরাবৃত্তি</dt><dd data-demo="repeats"></dd><dd data-t="dRepeats">একই ফটো কত দূরে থাকবে আর প্রতিটি ফটো কতবার আসতে পারবে, তা ঠিক করে। ফটো কম হলে একই ফটো যতটা সম্ভব দূরে থাকে। আপনার বেছে নেওয়া ফটো সব সময় থাকে।</dd></div>
     <div><dt data-t="bright">উজ্জ্বলতা</dt><dd data-demo="bright"></dd><dd data-t="dBright">প্রতিটি ফটোকে মূল ছবির উজ্জ্বলতার সঙ্গে মেলায়। বেশি হলে বিষয় স্পষ্ট হয়, কম হলে ফটো স্বাভাবিক থাকে।</dd></div>
     <div><dt data-t="colour">রং</dt><dd data-demo="colour"></dd><dd data-t="dColour">ফটোকে মূল ছবির রঙে রাঙায়। 0%-এ নিজের রং থাকে।</dd></div>
     <div><dt data-t="through">মূল ছবির আভাস</dt><dd data-demo="through"></dd><dd data-t="dThrough">মূল ছবিকে প্রতিটি টাইলের ভেতরেও ফুটিয়ে তোলে, তাই চোখ ও কিনারা স্পষ্ট হয়। এতে ফটোতেও রং লাগে। 0%-এ এটি বন্ধ থাকে।</dd></div>

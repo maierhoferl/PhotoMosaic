@@ -32,15 +32,15 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/pt/","description":"Transforme suas fotos em uma grande imagem, pronta para imprimir até A0. Grátis, sem anúncios, sem upload e sem conta. Tudo roda no seu navegador.","inLanguage":"pt","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["Sem anúncios. Sem banners, sem rastreadores, sem marca d’água. Você vê suas imagens e mais nada.","Local. Seu próprio dispositivo faz todos os cálculos, no navegador. Não há nada para instalar.","Privado. Suas imagens nunca são enviadas. A página até instrui o navegador a bloquear qualquer transferência.","Poderoso. Centenas de fotos, arquivos ZIP inteiros, blocos de vários tamanhos, fotos inclinadas. O único limite é a memória do seu dispositivo.","Pronto para imprimir. De uma foto de 10 × 15 cm a um pôster A0, com até 300 dpi.","Grátis. Sem conta, sem período de teste, sem versão paga."]}</script>
 <!-- /seo -->
-<link rel="icon" href="../icon.svg?v=6de00b11">
-<link rel="stylesheet" href="../style.css?v=6de00b11">
-<script type="module" src="../app.js?v=6de00b11"></script>
+<link rel="icon" href="../icon.svg?v=a519a446">
+<link rel="stylesheet" href="../style.css?v=a519a446">
+<script type="module" src="../app.js?v=a519a446"></script>
 </head>
 <body>
 <form id="panel" autocomplete="off">
   <header>
     <div class="top">
-      <h1><img src="../logo.svg?v=6de00b11" alt="PhotoMosaic"> <span data-t="h1">Crie mosaicos de fotos grátis</span></h1>
+      <h1><img src="../logo.svg?v=a519a446" alt="PhotoMosaic"> <span data-t="h1">Crie mosaicos de fotos grátis</span></h1>
       <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
     </div>
     <div class="top">
@@ -102,6 +102,14 @@
   </fieldset>
 
   <fieldset>
+    <legend data-t="repeats">Repetições</legend>
+    <label><span><span data-t="gap">Peças livres entre fotos iguais</span> <output for="gap"></output></span><input type="range" id="gap" min="-1" max="15" value="-1"></label>
+    <label><span><span data-t="max">Máximo de usos por foto</span> <output for="max"></output></span><input type="range" id="max" min="0" max="20" value="0"></label>
+    <p id="repeatInfo" role="status" hidden></p>
+    <button type="button" id="unlock" hidden></button>
+  </fieldset>
+
+  <fieldset>
     <legend data-t="match">Ajuste à imagem principal</legend>
     <label><span><span data-t="bright">Brilho</span> <output for="bright"></output></span><input type="range" id="bright" min="0" max="100" value="80"></label>
     <label><span><span data-t="colour">Cor</span> <output for="colour"></output></span><input type="range" id="colour" min="0" max="100" value="0"></label>
@@ -135,8 +143,9 @@
   </fieldset>
 
   <footer>
-    <label id="kindRow"><span data-t="kind">Tipo de arquivo</span><select id="kind"><option value="jpeg" data-t="kindJpeg">JPEG – para serviços de fotos</option><option value="png" data-t="kindPng">PNG – sem perdas, arquivo grande</option><option value="webp" data-t="kindWebp">WebP – pequeno, para a web</option><option value="pdf" data-t="kindPdf">PDF – uma página em tamanho original</option><option value="sheets" data-t="kindSheets">PDF – pôster em folhas A4</option></select></label>
+    <label id="kindRow"><span data-t="kind">Tipo de arquivo</span><select id="kind"><option value="jpeg" data-t="kindJpeg">JPEG – para serviços de fotos</option><option value="png" data-t="kindPng">PNG – sem perdas, arquivo grande</option><option value="webp" data-t="kindWebp">WebP – pequeno, para a web</option><option value="pdf" data-t="kindPdf">PDF – uma página em tamanho original</option><option value="sheets" data-t="kindSheets">PDF – pôster em folhas A4</option><option value="html" data-t="kindHtml">HTML – para ampliar e compartilhar</option></select></label>
     <p id="sheetsHint" data-t="sheetsHint">Imprima em 100 %, sem “ajustar à página”. Corte cada folha nas marcas da esquerda e de cima e cole-a sobre a folha vizinha nas marcas dela.</p>
+    <p id="htmlHint" data-t="htmlHint">Um único arquivo que abre em qualquer navegador, mesmo offline. Quem o receber pode ver e salvar todas as fotos usadas.</p>
     <button type="button" id="save" disabled data-t="save">Salvar mosaico</button>
     <button type="button" id="shuffle" disabled data-t="shuffle">Embaralhar</button>
     <p id="status" role="status"></p>
@@ -152,7 +161,7 @@
       <div id="marks" aria-hidden="true"></div><div id="ghost" aria-hidden="true" hidden></div>
     </div>
   </section>
-  <button type="button" id="zoom" aria-pressed="false"></button>
+  <div id="tools"><button type="button" id="swap" aria-pressed="false" hidden data-t="swap">Trocar fotos</button><button type="button" id="zoom" aria-pressed="false"></button></div>
   <p id="busy" role="status" hidden data-t="matching">Calculando mosaico…</p>
 
   <section id="library" data-aria="photos">
@@ -181,6 +190,12 @@
   </form>
 </dialog>
 
+<dialog id="swapBox" aria-labelledby="swapTitle">
+  <div class="bar"><h2 id="swapTitle" data-t="swapTitle">Outra foto para esta peça</h2><button type="button" id="swapClose" data-t="close">Fechar</button></div>
+  <div id="swapHead"><img id="swapNow" alt=""><div><p data-t="swapHint">As que melhor combinam vêm primeiro. A foto escolhida fica aqui, mesmo após “Embaralhar”.</p><button type="button" id="swapKeep" data-t="swapKeep">Manter esta foto aqui</button><button type="button" id="swapAuto" data-t="swapAuto">Escolher automaticamente</button></div></div>
+  <div id="swapList"></div>
+</dialog>
+
 <dialog id="guide" aria-labelledby="guideTitle">
   <form method="dialog"><h2 id="guideTitle" data-t="guide">Guia</h2><button data-t="close">Fechar</button></form>
 
@@ -200,6 +215,8 @@
     <div><dt data-t="mix">Misturar blocos maiores</dt><dd data-demo="mix"></dd><dd data-t="dMix">Acrescenta fotos com lado duas, três ou quatro vezes maior. A área define a quantidade. Blocos grandes vão de preferência para áreas calmas da imagem principal.</dd></div>
     <div><dt data-t="tilt">Girar fotos</dt><dd data-demo="tilt"></dd><dd data-t="dTilt">Gira cada foto ao acaso até este ângulo, e elas se sobrepõem como cópias soltas. Com 0° ficam retas. Um giro forte deixa a imagem principal menos nítida.</dd></div>
     <div><dt data-t="brush">Colocar blocos com um clique</dt><dd data-demo="brush"></dd><dd data-t="dBrush">Escolha um tamanho e clique na prévia para fixar um bloco ali. Outro clique o remove. Com 1 × 1 você mantém uma área fina, como os olhos. No teclado, use as setas e Enter. Blocos colocados permanecem após “Embaralhar”.</dd></div>
+    <div><dt data-t="swap">Trocar fotos</dt><dd data-demo="swap"></dd><dd data-t="dSwap">Ative “Trocar fotos” acima da prévia e clique em uma peça para dar a ela outra foto ou manter a atual. As outras peças não mudam. No teclado, use as setas e Enter.</dd></div>
+    <div><dt data-t="repeats">Repetições</dt><dd data-demo="repeats"></dd><dd data-t="dRepeats">Define a distância entre fotos iguais e quantas vezes cada uma pode aparecer. Com poucas fotos, as iguais ficam o mais longe possível. As fotos que você escolheu sempre ficam.</dd></div>
     <div><dt data-t="bright">Brilho</dt><dd data-demo="bright"></dd><dd data-t="dBright">Ajusta cada foto ao brilho da imagem principal. Mais alto deixa o motivo mais nítido; mais baixo deixa as fotos mais naturais.</dd></div>
     <div><dt data-t="colour">Cor</dt><dd data-demo="colour"></dd><dd data-t="dColour">Tinge as fotos com as cores da imagem principal. Em 0% elas mantêm as próprias cores.</dd></div>
     <div><dt data-t="through">Transparecer a imagem principal</dt><dd data-demo="through"></dd><dd data-t="dThrough">Deixa a imagem principal transparecer, até dentro de cada peça, e assim olhos e contornos ficam nítidos. Também tinge as fotos. Em 0% fica desligado.</dd></div>

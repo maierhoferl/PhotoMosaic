@@ -10,6 +10,9 @@ Baut aus einem Hauptbild und beliebig vielen Fotos ein druckfähiges Mosaik. All
 - Kacheln einheitlich oder gemischt mit größeren Blöcken (2 × 2, 3 × 3, 4 × 4), Flächenanteil einstellbar, einzelne Blöcke per Klick in die Vorschau setzbar
 - Fotos auf Wunsch zufällig gedreht und überlappend, wie lose hingelegte Abzüge
 - Hauptbild scheint auf Wunsch durch: feine Konturen erscheinen auch innerhalb der Kacheln, Stärke einstellbar
+- Einzelne Kacheln tauschen: „Fotos tauschen“ einschalten, Kachel anklicken, anderes Foto wählen oder das jetzige festhalten. Der Rest des Mosaiks bleibt
+- Wiederholungen steuern: Abstand zwischen gleichen Fotos und Höchstzahl pro Foto
+- Zoombares Mosaik als eine HTML-Datei zum Teilen: läuft offline in jedem Browser, Foto antippen zeigt es groß. Sie enthält alle verwendeten Fotos (verkleinert), Empfänger können sie also ansehen und speichern
 - Speichern als JPEG, PNG, WebP (nicht in Safari) oder PDF in Originalgröße, dazu PDF-Poster auf A4-Blättern mit Schnittmarken für den Drucker daheim
 - Beliebig viele Textfelder, frei platzierbar, in acht Schriftarten: scharf über dem Mosaik oder aus den Fotos geformt. Genutzt werden Systemschriften, das Aussehen hängt daher leicht vom Gerät ab
 - Fotos einzeln oder als ZIP (z. B. Export aus Google Fotos oder iCloud), Anleitung in der App

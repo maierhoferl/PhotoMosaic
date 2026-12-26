@@ -32,15 +32,15 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/de/","description":"Mach aus deinen Fotos ein großes Bild, druckfertig bis A0. Kostenlos, ohne Werbung, Upload oder Konto. Alles läuft lokal in deinem Browser.","inLanguage":"de","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["Werbefrei. Keine Banner, keine Tracker, kein Wasserzeichen. Du siehst deine Bilder und sonst nichts.","Lokal. Dein eigenes Gerät rechnet, direkt im Browser. Du musst nichts installieren.","Privat. Deine Bilder werden nie hochgeladen. Die Seite weist den Browser sogar an, jede Übertragung zu blockieren.","Leistungsstark. Hunderte Fotos, ganze ZIP-Archive, gemischte Blockgrößen, gekippte Abzüge. Die Grenze setzt nur der Speicher deines Geräts.","Druckfertig. Vom Abzug in 10 × 15 cm bis zum A0-Poster, mit bis zu 300 dpi.","Kostenlos. Kein Konto, keine Testphase, keine Bezahlversion."]}</script>
 <!-- /seo -->
-<link rel="icon" href="../icon.svg?v=6de00b11">
-<link rel="stylesheet" href="../style.css?v=6de00b11">
-<script type="module" src="../app.js?v=6de00b11"></script>
+<link rel="icon" href="../icon.svg?v=a519a446">
+<link rel="stylesheet" href="../style.css?v=a519a446">
+<script type="module" src="../app.js?v=a519a446"></script>
 </head>
 <body>
 <form id="panel" autocomplete="off">
   <header>
     <div class="top">
-      <h1><img src="../logo.svg?v=6de00b11" alt="PhotoMosaic"> <span data-t="h1">Fotomosaik kostenlos erstellen</span></h1>
+      <h1><img src="../logo.svg?v=a519a446" alt="PhotoMosaic"> <span data-t="h1">Fotomosaik kostenlos erstellen</span></h1>
       <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
     </div>
     <div class="top">
@@ -102,6 +102,14 @@
   </fieldset>
 
   <fieldset>
+    <legend data-t="repeats">Wiederholungen</legend>
+    <label><span><span data-t="gap">Freie Kacheln zwischen gleichen Fotos</span> <output for="gap"></output></span><input type="range" id="gap" min="-1" max="15" value="-1"></label>
+    <label><span><span data-t="max">Höchstens pro Foto</span> <output for="max"></output></span><input type="range" id="max" min="0" max="20" value="0"></label>
+    <p id="repeatInfo" role="status" hidden></p>
+    <button type="button" id="unlock" hidden></button>
+  </fieldset>
+
+  <fieldset>
     <legend data-t="match">Anpassung ans Hauptbild</legend>
     <label><span><span data-t="bright">Helligkeit</span> <output for="bright"></output></span><input type="range" id="bright" min="0" max="100" value="80"></label>
     <label><span><span data-t="colour">Farbe</span> <output for="colour"></output></span><input type="range" id="colour" min="0" max="100" value="0"></label>
@@ -135,8 +143,9 @@
   </fieldset>
 
   <footer>
-    <label id="kindRow"><span data-t="kind">Dateityp</span><select id="kind"><option value="jpeg" data-t="kindJpeg">JPEG – für Fotodienste</option><option value="png" data-t="kindPng">PNG – verlustfrei, große Datei</option><option value="webp" data-t="kindWebp">WebP – klein, fürs Web</option><option value="pdf" data-t="kindPdf">PDF – eine Seite in Originalgröße</option><option value="sheets" data-t="kindSheets">PDF – Poster auf A4-Seiten</option></select></label>
+    <label id="kindRow"><span data-t="kind">Dateityp</span><select id="kind"><option value="jpeg" data-t="kindJpeg">JPEG – für Fotodienste</option><option value="png" data-t="kindPng">PNG – verlustfrei, große Datei</option><option value="webp" data-t="kindWebp">WebP – klein, fürs Web</option><option value="pdf" data-t="kindPdf">PDF – eine Seite in Originalgröße</option><option value="sheets" data-t="kindSheets">PDF – Poster auf A4-Seiten</option><option value="html" data-t="kindHtml">HTML – zum Zoomen und Teilen</option></select></label>
     <p id="sheetsHint" data-t="sheetsHint">Mit 100 % drucken, nicht „An Seite anpassen“. Jedes Blatt links und oben an den Marken schneiden und an den Marken des Nachbarblatts aufkleben.</p>
+    <p id="htmlHint" data-t="htmlHint">Eine Datei, die jeder Browser öffnet, auch offline. Wer sie bekommt, kann jedes verwendete Foto ansehen und speichern.</p>
     <button type="button" id="save" disabled data-t="save">Mosaik speichern</button>
     <button type="button" id="shuffle" disabled data-t="shuffle">Neu mischen</button>
     <p id="status" role="status"></p>
@@ -152,7 +161,7 @@
       <div id="marks" aria-hidden="true"></div><div id="ghost" aria-hidden="true" hidden></div>
     </div>
   </section>
-  <button type="button" id="zoom" aria-pressed="false"></button>
+  <div id="tools"><button type="button" id="swap" aria-pressed="false" hidden data-t="swap">Fotos tauschen</button><button type="button" id="zoom" aria-pressed="false"></button></div>
   <p id="busy" role="status" hidden data-t="matching">Mosaik wird berechnet …</p>
 
   <section id="library" data-aria="photos">
@@ -181,6 +190,12 @@
   </form>
 </dialog>
 
+<dialog id="swapBox" aria-labelledby="swapTitle">
+  <div class="bar"><h2 id="swapTitle" data-t="swapTitle">Anderes Foto für diese Kachel</h2><button type="button" id="swapClose" data-t="close">Schließen</button></div>
+  <div id="swapHead"><img id="swapNow" alt=""><div><p data-t="swapHint">Die passendsten stehen vorn. Das gewählte Foto bleibt hier, auch nach „Neu mischen“.</p><button type="button" id="swapKeep" data-t="swapKeep">Dieses Foto hier festhalten</button><button type="button" id="swapAuto" data-t="swapAuto">Automatisch wählen</button></div></div>
+  <div id="swapList"></div>
+</dialog>
+
 <dialog id="guide" aria-labelledby="guideTitle">
   <form method="dialog"><h2 id="guideTitle" data-t="guide">Anleitung</h2><button data-t="close">Schließen</button></form>
 
@@ -200,6 +215,8 @@
     <div><dt data-t="mix">Größere Blöcke einmischen</dt><dd data-demo="mix"></dd><dd data-t="dMix">Mischt Fotos in doppelter, dreifacher oder vierfacher Kantenlänge dazu. Der Flächenanteil bestimmt, wie viel davon. Große Blöcke landen bevorzugt in ruhigen Bereichen des Hauptbilds.</dd></div>
     <div><dt data-t="tilt">Fotos drehen</dt><dd data-demo="tilt"></dd><dd data-t="dTilt">Dreht jedes Foto zufällig bis zu diesem Winkel, sodass sie sich wie lose Abzüge überlappen. Bei 0° liegen sie gerade. Starkes Drehen macht das Hauptbild unschärfer.</dd></div>
     <div><dt data-t="brush">Blöcke per Klick setzen</dt><dd data-demo="brush"></dd><dd data-t="dBrush">Größe wählen und in die Vorschau klicken, um an dieser Stelle einen Block festzulegen. Ein weiterer Klick darauf entfernt ihn. Mit 1 × 1 hältst du eine Stelle fein, etwa Augen. Per Tastatur geht es mit den Pfeiltasten und Enter. Gesetzte Blöcke bleiben auch nach „Neu mischen“.</dd></div>
+    <div><dt data-t="swap">Fotos tauschen</dt><dd data-demo="swap"></dd><dd data-t="dSwap">„Fotos tauschen“ über der Vorschau einschalten und eine Kachel anklicken, um ihr ein anderes Foto zu geben oder das jetzige festzuhalten. Alle anderen Kacheln bleiben, wie sie sind. Per Tastatur geht es mit den Pfeiltasten und Enter.</dd></div>
+    <div><dt data-t="repeats">Wiederholungen</dt><dd data-demo="repeats"></dd><dd data-t="dRepeats">Bestimmt, wie weit gleiche Fotos auseinanderliegen und wie oft jedes Foto vorkommen darf. Bei zu wenigen Fotos liegen gleiche so weit wie möglich auseinander. Selbst gewählte Fotos bleiben immer.</dd></div>
     <div><dt data-t="bright">Helligkeit</dt><dd data-demo="bright"></dd><dd data-t="dBright">Passt jedes Foto an die Helligkeit des Hauptbilds an. Höher macht das Motiv deutlicher, niedriger lässt die Fotos natürlicher.</dd></div>
     <div><dt data-t="colour">Farbe</dt><dd data-demo="colour"></dd><dd data-t="dColour">Tönt die Fotos in den Farben des Hauptbilds. Bei 0 % behalten sie ihre eigenen Farben.</dd></div>
     <div><dt data-t="through">Hauptbild durchscheinen</dt><dd data-demo="through"></dd><dd data-t="dThrough">Lässt das Hauptbild durchscheinen, auch innerhalb einer Kachel. So werden Augen und Kanten deutlich. Die Fotos werden dabei mitgetönt. Bei 0 % ist es aus.</dd></div>

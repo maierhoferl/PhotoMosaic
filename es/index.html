@@ -32,15 +32,15 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/es/","description":"Convierte tus fotos en una gran imagen, lista para imprimir hasta A0. Gratis, sin anuncios, sin subir nada y sin cuenta. Todo ocurre en tu navegador.","inLanguage":"es","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["Sin anuncios. Sin banners, sin rastreadores, sin marca de agua. Ves tus imágenes y nada más.","Local. Tu propio dispositivo hace todos los cálculos, en el navegador. No hay nada que instalar.","Privado. Tus imágenes nunca se suben. La página incluso indica al navegador que bloquee cualquier transferencia.","Potente. Cientos de fotos, archivos ZIP completos, bloques de varios tamaños, fotos inclinadas. El único límite es la memoria de tu dispositivo.","Listo para imprimir. Desde una copia de 10 × 15 cm hasta un póster A0, con hasta 300 dpi.","Gratis. Sin cuenta, sin periodo de prueba, sin versión de pago."]}</script>
 <!-- /seo -->
-<link rel="icon" href="../icon.svg?v=6de00b11">
-<link rel="stylesheet" href="../style.css?v=6de00b11">
-<script type="module" src="../app.js?v=6de00b11"></script>
+<link rel="icon" href="../icon.svg?v=a519a446">
+<link rel="stylesheet" href="../style.css?v=a519a446">
+<script type="module" src="../app.js?v=a519a446"></script>
 </head>
 <body>
 <form id="panel" autocomplete="off">
   <header>
     <div class="top">
-      <h1><img src="../logo.svg?v=6de00b11" alt="PhotoMosaic"> <span data-t="h1">Crea mosaicos de fotos gratis</span></h1>
+      <h1><img src="../logo.svg?v=a519a446" alt="PhotoMosaic"> <span data-t="h1">Crea mosaicos de fotos gratis</span></h1>
       <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
     </div>
     <div class="top">
@@ -102,6 +102,14 @@
   </fieldset>
 
   <fieldset>
+    <legend data-t="repeats">Repeticiones</legend>
+    <label><span><span data-t="gap">Teselas libres entre fotos iguales</span> <output for="gap"></output></span><input type="range" id="gap" min="-1" max="15" value="-1"></label>
+    <label><span><span data-t="max">Usos máximos por foto</span> <output for="max"></output></span><input type="range" id="max" min="0" max="20" value="0"></label>
+    <p id="repeatInfo" role="status" hidden></p>
+    <button type="button" id="unlock" hidden></button>
+  </fieldset>
+
+  <fieldset>
     <legend data-t="match">Ajuste a la imagen principal</legend>
     <label><span><span data-t="bright">Brillo</span> <output for="bright"></output></span><input type="range" id="bright" min="0" max="100" value="80"></label>
     <label><span><span data-t="colour">Color</span> <output for="colour"></output></span><input type="range" id="colour" min="0" max="100" value="0"></label>
@@ -135,8 +143,9 @@
   </fieldset>
 
   <footer>
-    <label id="kindRow"><span data-t="kind">Tipo de archivo</span><select id="kind"><option value="jpeg" data-t="kindJpeg">JPEG – para servicios de fotos</option><option value="png" data-t="kindPng">PNG – sin pérdida, archivo grande</option><option value="webp" data-t="kindWebp">WebP – pequeño, para la web</option><option value="pdf" data-t="kindPdf">PDF – una página a tamaño original</option><option value="sheets" data-t="kindSheets">PDF – póster en hojas A4</option></select></label>
+    <label id="kindRow"><span data-t="kind">Tipo de archivo</span><select id="kind"><option value="jpeg" data-t="kindJpeg">JPEG – para servicios de fotos</option><option value="png" data-t="kindPng">PNG – sin pérdida, archivo grande</option><option value="webp" data-t="kindWebp">WebP – pequeño, para la web</option><option value="pdf" data-t="kindPdf">PDF – una página a tamaño original</option><option value="sheets" data-t="kindSheets">PDF – póster en hojas A4</option><option value="html" data-t="kindHtml">HTML – para ampliar y compartir</option></select></label>
     <p id="sheetsHint" data-t="sheetsHint">Imprime al 100 %, sin “ajustar a la página”. Corta cada hoja por las marcas de la izquierda y de arriba y pégala sobre la hoja vecina en sus marcas.</p>
+    <p id="htmlHint" data-t="htmlHint">Un solo archivo que se abre en cualquier navegador, también sin conexión. Quien lo reciba puede ver y guardar todas las fotos usadas.</p>
     <button type="button" id="save" disabled data-t="save">Guardar mosaico</button>
     <button type="button" id="shuffle" disabled data-t="shuffle">Mezclar</button>
     <p id="status" role="status"></p>
@@ -152,7 +161,7 @@
       <div id="marks" aria-hidden="true"></div><div id="ghost" aria-hidden="true" hidden></div>
     </div>
   </section>
-  <button type="button" id="zoom" aria-pressed="false"></button>
+  <div id="tools"><button type="button" id="swap" aria-pressed="false" hidden data-t="swap">Cambiar fotos</button><button type="button" id="zoom" aria-pressed="false"></button></div>
   <p id="busy" role="status" hidden data-t="matching">Calculando mosaico…</p>
 
   <section id="library" data-aria="photos">
@@ -181,6 +190,12 @@
   </form>
 </dialog>
 
+<dialog id="swapBox" aria-labelledby="swapTitle">
+  <div class="bar"><h2 id="swapTitle" data-t="swapTitle">Otra foto para esta tesela</h2><button type="button" id="swapClose" data-t="close">Cerrar</button></div>
+  <div id="swapHead"><img id="swapNow" alt=""><div><p data-t="swapHint">Primero aparecen las que mejor encajan. La foto elegida se queda aquí, incluso tras «Mezclar».</p><button type="button" id="swapKeep" data-t="swapKeep">Mantener esta foto aquí</button><button type="button" id="swapAuto" data-t="swapAuto">Elegir automáticamente</button></div></div>
+  <div id="swapList"></div>
+</dialog>
+
 <dialog id="guide" aria-labelledby="guideTitle">
   <form method="dialog"><h2 id="guideTitle" data-t="guide">Guía</h2><button data-t="close">Cerrar</button></form>
 
@@ -200,6 +215,8 @@
     <div><dt data-t="mix">Mezclar bloques más grandes</dt><dd data-demo="mix"></dd><dd data-t="dMix">Añade fotos con el lado dos, tres o cuatro veces mayor. La superficie determina cuántas. Los bloques grandes van sobre todo a zonas tranquilas de la imagen principal.</dd></div>
     <div><dt data-t="tilt">Girar fotos</dt><dd data-demo="tilt"></dd><dd data-t="dTilt">Gira cada foto al azar hasta este ángulo, de modo que se solapan como copias sueltas. Con 0° quedan rectas. Un giro fuerte resta nitidez a la imagen principal.</dd></div>
     <div><dt data-t="brush">Colocar bloques con un clic</dt><dd data-demo="brush"></dd><dd data-t="dBrush">Elige un tamaño y haz clic en la vista previa para fijar ahí un bloque. Otro clic lo quita. Con 1 × 1 mantienes fina una zona, por ejemplo los ojos. Con el teclado, usa las flechas e Intro. Los bloques colocados siguen tras «Mezclar».</dd></div>
+    <div><dt data-t="swap">Cambiar fotos</dt><dd data-demo="swap"></dd><dd data-t="dSwap">Activa «Cambiar fotos» sobre la vista previa y haz clic en una tesela para darle otra foto o mantener la que tiene. Las demás teselas no cambian. Con el teclado, usa las flechas e Intro.</dd></div>
+    <div><dt data-t="repeats">Repeticiones</dt><dd data-demo="repeats"></dd><dd data-t="dRepeats">Define la distancia entre fotos iguales y cuántas veces puede aparecer cada una. Si hay pocas fotos, las iguales quedan lo más separadas posible. Las fotos que elijas tú siempre se quedan.</dd></div>
     <div><dt data-t="bright">Brillo</dt><dd data-demo="bright"></dd><dd data-t="dBright">Ajusta cada foto al brillo de la imagen principal. Más alto hace el motivo más claro; más bajo deja las fotos más naturales.</dd></div>
     <div><dt data-t="colour">Color</dt><dd data-demo="colour"></dd><dd data-t="dColour">Tiñe las fotos con los colores de la imagen principal. Con 0 % conservan sus propios colores.</dd></div>
     <div><dt data-t="through">Transparentar la imagen principal</dt><dd data-demo="through"></dd><dd data-t="dThrough">Deja ver la imagen principal incluso dentro de cada tesela, así los ojos y los bordes quedan claros. También tiñe las fotos. Con 0 % está desactivado.</dd></div>

@@ -43,12 +43,13 @@ export function boxMeans(data, w, h, rect, gx, gy) {
  * Cover the grid with square blocks [x, y, size], measured in base tiles.
  * share is the area (0..1) given to sizes above 1. Large blocks prefer calm parts of the
  * main picture, so edges and faces keep the fine tiles. means may be null (no main picture yet).
- * pinned blocks are placed first and do not count toward share.
+ * pinned blocks are placed first and do not count toward share. locked ones do: they came from this
+ * layout and only have to stay, so nothing else moves because of them.
  */
-export function layoutBlocks(means, cols, rows, sizes, share, seed = 1, pinned = []) {
+export function layoutBlocks(means, cols, rows, sizes, share, seed = 1, pinned = [], locked = []) {
   const rand = rng(seed), taken = new Uint8Array(cols * rows), blocks = [], w = cols * SUB;
   const large = sizes.filter(s => s > 1 && s <= cols && s <= rows).sort((a, b) => b - a);
-  for (const [x, y, s] of pinned) {
+  for (const [x, y, s] of [...pinned, ...locked]) {
     for (let j = y; j < y + s; j++) taken.fill(1, j * cols + x, j * cols + x + s);
     blocks.push([x, y, s]);
   }
@@ -64,7 +65,9 @@ export function layoutBlocks(means, cols, rows, sizes, share, seed = 1, pinned =
       spots.push([Math.sqrt(Math.max(0, sq / n - (sum / n) ** 2)) + 12 * rand(), x, y]); // jitter: scatter within calm areas
     }
     spots.sort((a, b) => a[0] - b[0]);
-    let left = quota / (large.length - k); // what one size cannot place, the next one gets
+    const there = locked.reduce((sum, b) => sum + (b[2] === s ? s * s : 0), 0);
+    let left = quota / (large.length - k) - there; // what one size cannot place, the next one gets
+    quota -= there;
     next: for (const [, x, y] of spots) {
       if (left < s * s / 2) break;
       for (let j = y; j < y + s; j++) for (let i = x; i < x + s; i++) if (taken[j * cols + i]) continue next;
@@ -81,16 +84,26 @@ export const overlaps = ([x, y, s], [u, v, t]) => x < u + t && u < x + s && y < 
 /**
  * Hand-placed blocks are stored as { u, v, s } with their centre as a fraction of the sheet, so they
  * survive a change of grid. Where the current grid makes them collide, the newest one shows.
+ * photo is the id of a photo that has to stay there. auto marks blocks that exist only for that photo.
  */
-export function pinnedBlocks(pins, cols, rows) {
+export function placePins(pins, cols, rows) {
   const out = [];
-  for (const { u, v, s } of [...pins].reverse()) {
+  for (const pin of [...pins].reverse()) {
+    const { u, v, s } = pin;
     if (s > cols || s > rows) continue;
     const at = (f, n) => Math.min(n - s, Math.max(0, Math.round(f * n - s / 2)));
     const b = [at(u, cols), at(v, rows), s];
-    if (!out.some(o => overlaps(o, b))) out.push(b);
+    if (!out.some(o => overlaps(o.block, b))) out.push({ block: b, pin });
   }
   return out;
+}
+export const pinnedBlocks = (pins, cols, rows) => placePins(pins, cols, rows).map(p => p.block);
+
+/** Let go of a photo: the block goes with it, unless it was placed by hand. For flatMap. */
+export function releasePin(pin) {
+  if (!pin.photo) return [pin];
+  const { photo, auto, ...rest } = pin;
+  return auto ? [] : [rest];
 }
 
 /** Turn a (cols*SUB) x (rows*SUB) mean grid into FEAT values per block. */
@@ -128,6 +141,13 @@ function descriptors(feat) {
   return out;
 }
 
+/** Photo indices for one block, best match first. */
+export function rankPhotos(cellFeat, photoFeat, block) {
+  const cell = descriptors(cellFeat.subarray(block * FEAT, (block + 1) * FEAT)), photos = descriptors(photoFeat);
+  const far = Float32Array.from({ length: photos.length / DIM }, (_, p) => cell.reduce((d, v, k) => d + (v - photos[p * DIM + k]) ** 2, 0));
+  return [...far.keys()].sort((a, b) => far[a] - far[b]);
+}
+
 function rng(a) { // mulberry32
   return () => {
     a = a + 0x6D2B79F5 | 0;
@@ -149,12 +169,16 @@ export const repeatRadius = n => Math.min(6, Math.floor((Math.sqrt(n) - 1) / 2))
 /**
  * Pick a photo index for every block. Largest first: they are the most visible, and it keeps
  * the repeatRadius guarantee valid for mixed sizes. keep holds photos that must stay (-1 = free).
+ * gap: free tiles between copies of a photo. If there are too few photos for it, copies lie as far apart as possible.
+ * max: most uses per photo. If there are too few photos for it, all of them get one more use at a time.
+ * null leaves either to the program.
  */
-export function matchTiles(cellFeat, photoFeat, cols, rows, blocks, seed = 1, keep = null) {
+export function matchTiles(cellFeat, photoFeat, cols, rows, blocks, seed = 1, keep = null, { gap = null, max = null } = {}) {
   const cells = descriptors(cellFeat), photos = descriptors(photoFeat);
   const n = photos.length / DIM, total = blocks.length, rand = rng(seed);
-  const R = repeatRadius(n), cap = Math.ceil(total / n * 3);
-  const assign = new Int32Array(total), used = new Int32Array(n), blocked = new Int32Array(n).fill(-1);
+  const R = gap ?? repeatRadius(n), cap = max ? Infinity : Math.ceil(total / n * 3);
+  let most = max || Infinity;
+  const assign = new Int32Array(total), used = new Int32Array(n), near = new Int32Array(n); // near: free tiles to the closest copy, at most R
   const owner = new Int32Array(cols * rows).fill(-1); // photo lying on each base tile
   const order = Int32Array.from({ length: total }, (_, i) => i);
   for (let i = total - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
@@ -170,15 +194,18 @@ export function matchTiles(cellFeat, photoFeat, cols, rows, blocks, seed = 1, ke
   for (const c of order) {
     if (keep?.[c] >= 0) continue;
     const [cx, cy, s] = blocks[c];
+    near.fill(R);
     for (let y = Math.max(0, cy - R); y < Math.min(rows, cy + s + R); y++)
       for (let x = Math.max(0, cx - R); x < Math.min(cols, cx + s + R); x++) {
-        const p = owner[y * cols + x]; if (p >= 0) blocked[p] = c;
+        const p = owner[y * cols + x];
+        if (p >= 0) near[p] = Math.min(near[p], Math.max(cx - x, x - cx - s + 1, cy - y, y - cy - s + 1) - 1);
       }
+    while (used.every(u => u >= most)) most++;
+    let reach = 0;
+    for (let p = 0; p < n; p++) if (used[p] < most && near[p] > reach) reach = near[p];
     let best = -1, bestD = Infinity, spare = -1, spareD = Infinity;
-    // Kept photos void the guarantee: if every photo is nearby already, allow a repeat.
-    if (keep && blocked.every(b => b === c)) blocked.fill(-1);
     for (let p = 0; p < n; p++) {
-      if (blocked[p] === c) continue;
+      if (near[p] < reach || used[p] >= most) continue;
       const over = used[p] >= cap, factor = (1 + 0.5 * used[p] * n / total) * (1 + 0.1 * rand());
       const limit = over ? spareD : bestD;
       let d = 1; // so the usage penalty still separates perfect matches
@@ -276,9 +303,10 @@ export function shrinkMeans(means, w, h, k) {
  * Let the main picture show through a finished mosaic: a soft correction, so shapes finer than a tile appear while the
  * photos keep their detail. want holds the main picture's means on any whole number of fields per tile. Only the mosaic's
  * coarse tones (SUB x SUB per tile) are replaced; what is finer in the photos stays and the main picture's detail is added.
+ * Returns the small canvases it laid over the mosaic, as [blend mode, canvas].
  */
 export function trace(ctx, { cols, rows }, want, strength) {
-  if (!strength) return;
+  if (!strength) return [];
   const { width: W, height: H } = ctx.canvas, sub = Math.sqrt(want.length / 3 / (cols * rows)), w = cols * sub, h = rows * sub, cw = cols * SUB, ch = rows * SUB;
   const make = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c.getContext('2d', { willReadFrequently: true }); };
   const k = Math.min(1, 1800 / Math.max(W, H)), small = make(Math.round(W * k), Math.round(H * k)); // print sizes are too large to read back
@@ -299,11 +327,13 @@ export function trace(ctx, { cols, rows }, want, strength) {
     force = 1;
   }
   const maps = traceMaps(now, goal, force);
-  for (const [mode, data] of [['multiply', maps.mul], ['screen', maps.scr]]) {
+  const layers = [['multiply', maps.mul], ['screen', maps.scr]].map(([mode, data]) => {
     const map = make(w, h); map.putImageData(new ImageData(data, w, h), 0, 0);
     ctx.globalCompositeOperation = mode; ctx.drawImage(map.canvas, 0, 0, W, H);
-  }
+    return [mode, map.canvas];
+  });
   ctx.globalCompositeOperation = 'source-over';
+  return layers;
 }
 
 /** 16x16 colour thumbnail as fingerprint: survives resizing and recompression. */
