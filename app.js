@@ -1,4 +1,4 @@
-import { pinnedBlocks, overlaps, SUB, FEAT, coverCrop, gridFor, boxMeans, layoutBlocks, blockFeatures, meanRGB, correction, fingerprint, isDuplicate, jpegDpiHeader } from './core.js';
+import { tiltOf, tiltScale, pinnedBlocks, overlaps, SUB, FEAT, coverCrop, gridFor, boxMeans, layoutBlocks, blockFeatures, meanRGB, correction, fingerprint, isDuplicate, jpegDpiHeader } from './core.js';
 import { listZipImages } from './zip.js';
 import { eyeColor } from './eye.js';
 import { LANGS, setLang, startLang, t, iso, rich, num, pct } from './i18n.js';
@@ -173,7 +173,7 @@ function layout() {
   const unit = o.unit === 'cm' ? t('cm') : o.unit;
   $('dimW').textContent = `${num.format(o.w)} ${unit}`; $('dimH').textContent = `${num.format(o.h)} ${unit}`;
   showPins(g);
-  for (const out of document.querySelectorAll('output')) { const v = +$(out.htmlFor.value).value; out.textContent = out.htmlFor.value === 'cols' ? num.format(v) : pct.format(v / 100); }
+  for (const out of document.querySelectorAll('output')) { const v = +$(out.htmlFor.value).value; out.textContent = out.htmlFor.value === 'cols' ? num.format(v) : out.htmlFor.value === 'tilt' ? iso(`${num.format(v)}°`) : pct.format(v / 100); }
   return g;
 }
 
@@ -209,7 +209,7 @@ function match() {
     prev.cells.forEach((list, p) => list.forEach(i => old.set(prev.g.blocks[i].join(), p)));
     keep = Int32Array.from(g.blocks, b => old.get(b.join()) ?? -1);
   }
-  const pending = { g, photos: [...photos], cellFeat, photoFeat }, id = ++jobId;
+  const pending = { g, seed, photos: [...photos], cellFeat, photoFeat }, id = ++jobId;
   worker?.terminate(); // an outdated run would only delay this one
   worker = new Worker('worker.js', { type: 'module' });
   worker.onerror = () => say('failed');
@@ -228,14 +228,26 @@ function cellRect(g, i, W, H) {
   return [x0, y0, Math.round((x + s) * W / g.cols) - x0, Math.round((y + s) * H / g.rows) - y0];
 }
 
-/** Draw every tile that uses photo p. */
-function paintPhoto(ctx, j, p, img, iw, ih, W, H, bright, colour) {
+const look = () => ({ bright: $('bright').value / 100, colour: $('colour').value / 100, tilt: $('tilt').value * Math.PI / 180 });
+
+/** Draw every tile that uses photo p. Tilted photos are enlarged to cover their own tile, so no gaps appear. */
+function paintPhoto(ctx, j, p, img, iw, ih, W, H, { bright, colour, tilt }) {
   const s = coverCrop(iw, ih, j.g.aspect);
   for (const i of j.cells[p]) {
-    const r = cellRect(j.g, i, W, H), { mul, scr } = correction(j.means[p], meanRGB(j.cellFeat, i), bright, colour);
-    ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(img, s.x, s.y, s.w, s.h, ...r);
+    let r = cellRect(j.g, i, W, H);
+    const { mul, scr } = correction(j.means[p], meanRGB(j.cellFeat, i), bright, colour);
+    ctx.globalCompositeOperation = 'source-over';
+    if (tilt) {
+      const [x, y, w, h] = r, angle = tilt * tiltOf(j.g.blocks[i], j.seed), k = tiltScale(angle, w, h);
+      ctx.translate(x + w / 2, y + h / 2); ctx.rotate(angle);
+      r = [-w * k / 2, -h * k / 2, w * k, h * k];
+      ctx.shadowColor = '#0008'; ctx.shadowBlur = W / j.g.cols * 0.12;
+    }
+    ctx.drawImage(img, s.x, s.y, s.w, s.h, ...r);
+    ctx.shadowColor = 'transparent';
     if (Math.min(...mul) < 255) { ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = `rgb(${mul})`; ctx.fillRect(...r); }
     if (Math.max(...scr) > 0) { ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = `rgb(${scr})`; ctx.fillRect(...r); }
+    ctx.resetTransform();
   }
 }
 
@@ -247,12 +259,12 @@ function previewContext(g) {
   return ctx;
 }
 
-function repaint() { // brightness/colour only: same tiles, new correction
+function repaint() { // brightness/colour/tilt only: same photo in every tile
   layout(); cancelAnimationFrame(frame);
   frame = requestAnimationFrame(() => {
     if (!job) return;
-    const ctx = previewContext(job.g), { width: W, height: H } = ctx.canvas;
-    job.photos.forEach((p, i) => paintPhoto(ctx, job, i, p.mini, p.mini.width, p.mini.height, W, H, $('bright').value / 100, $('colour').value / 100));
+    const ctx = previewContext(job.g), { width: W, height: H } = ctx.canvas, now = look();
+    job.photos.forEach((p, i) => paintPhoto(ctx, job, i, p.mini, p.mini.width, p.mini.height, W, H, now));
   });
 }
 
@@ -330,7 +342,7 @@ function togglePin() {
 // ---------- export ----------
 
 async function save() {
-  const j = job, { g } = j, bright = $('bright').value / 100, colour = $('colour').value / 100;
+  const j = job, { g } = j, now = look();
   saving = true; buttons();
   let canvas;
   try {
@@ -340,12 +352,12 @@ async function save() {
       // Oversized canvases fail silently: the far corner then stays empty.
       if (ctx.getImageData(g.W - 1, g.H - 1, 1, 1).data[0] !== 255) throw 0;
     } catch { throw { say: ['tooBig', { size: `${g.W} × ${g.H}` }] }; }
-    const base = Math.max(g.W / g.cols, g.H / g.rows);
+    const base = Math.max(g.W / g.cols, g.H / g.rows) * tiltScale(now.tilt, g.aspect, 1);
     for (let i = 0; i < j.photos.length; i++) {
       if (!j.cells[i].length) continue;
       const p = j.photos[i], big = base * j.cells[i].reduce((m, b) => Math.max(m, g.blocks[b][2]), 1) > CACHE;
       const bmp = await (big ? p.file.open().then(b => createImageBitmap(b)).catch(() => createImageBitmap(p.blob)) : createImageBitmap(p.blob));
-      paintPhoto(ctx, j, i, bmp, bmp.width, bmp.height, g.W, g.H, bright, colour); bmp.close();
+      paintPhoto(ctx, j, i, bmp, bmp.width, bmp.height, g.W, g.H, now); bmp.close();
       if (i % 10 === 0) { say('computing', { p: pct.format(i / j.photos.length) }); await new Promise(r => setTimeout(r)); }
     }
     say('writing');
@@ -374,7 +386,7 @@ $('panel').addEventListener('submit', e => e.preventDefault());
 $('panel').addEventListener('input', e => {
   if (e.target.type === 'file' || e.target.id === 'lang') return;
   if (e.target.name === 'brush') { cursor = null; return showPins(grid()); }
-  if (e.target.id === 'bright' || e.target.id === 'colour') repaint(); else update();
+  if (['bright', 'colour', 'tilt'].includes(e.target.id)) repaint(); else update();
 });
 $('mainFile').onchange = e => { setMain(e.target.files[0]); e.target.value = ''; };
 $('libFiles').onchange = e => { addPhotos(e.target.files); e.target.value = ''; };

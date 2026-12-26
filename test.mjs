@@ -69,6 +69,19 @@ assert(c.layoutBlocks(null, 3, 2, [4, 3], 1).every(b => b[2] === 1));
   }
 }
 
+// tilt: stable per block, uses both directions, and the enlarged photo still covers its tile's corners
+{
+  const all = Array.from({ length: 600 }, (_, i) => c.tiltOf([i % 30, Math.floor(i / 30), 1], 1));
+  assert.equal(c.tiltOf([4, 7, 2], 3), c.tiltOf([4, 7, 2], 3)); assert.notEqual(c.tiltOf([4, 7, 2], 3), c.tiltOf([4, 7, 2], 4));
+  assert(all.every(v => Math.abs(v) <= 1) && Math.min(...all) < -0.9 && Math.max(...all) > 0.9);
+  assert(Math.abs(all.reduce((a, b) => a + b) / all.length) < 0.1);
+  assert.equal(c.tiltScale(0, 3, 2), 1);
+  for (const [w, h] of [[1, 1], [3, 2], [2, 3]]) for (const a of [-0.5, 0.1, 0.5]) for (const sx of [-1, 1]) {
+    const k = c.tiltScale(a, w, h) + 1e-9, x = sx * w / 2, y = h / 2;
+    assert(Math.abs(x * Math.cos(a) + y * Math.sin(a)) <= w * k / 2 && Math.abs(y * Math.cos(a) - x * Math.sin(a)) <= h * k / 2);
+  }
+}
+
 // translations: same keys and placeholders everywhere, and every key used in the app exists
 {
   const { readFileSync, readdirSync } = await import('node:fs'), { LANGS } = await import('./i18n.js');

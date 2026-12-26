@@ -136,6 +136,12 @@ function rng(a) { // mulberry32
   };
 }
 
+/** Tilt direction of a block, -1..1. Depends only on its place and the seed, so preview and export agree. */
+export const tiltOf = ([x, y, s], seed) => rng((seed * 1000 + x) * 1000 + y + s * 7e8)() * 2 - 1;
+
+/** How much larger a w x h photo must be drawn to still cover its own tile when turned by angle (radians). */
+export const tiltScale = (angle, w, h) => Math.cos(angle) + Math.abs(Math.sin(angle)) * Math.max(w / h, h / w);
+
 /** How far apart copies of a photo must stay; guarantees a free photo for every tile. */
 export const repeatRadius = n => Math.min(6, Math.floor((Math.sqrt(n) - 1) / 2));
 
