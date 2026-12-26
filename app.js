@@ -1,6 +1,7 @@
 import { cellRect, paintPhoto, trace, tiltScale, pinnedBlocks, overlaps, SUB, FEAT, coverCrop, gridFor, boxMeans, layoutBlocks, blockFeatures, meanRGB, fingerprint, isDuplicate, jpegDpiHeader } from './core.js';
 import { listZipImages } from './zip.js';
 import { openImage } from './heic.js';
+import { FONTS, drawTexts, hitsText, measureText } from './text.js';
 import { eyeColor } from './eye.js';
 import { openGuide } from './guide.js';
 import { readState, readStoredPhoto, writeSession, forgetSession } from './store.js';
@@ -32,6 +33,8 @@ let photos = [];      // { id, file: { name, open() }, blob, mini, w, h, fp }
 let dupes = [];
 let job = null;       // last finished match, everything needed to paint it
 let pins = [];        // hand-placed blocks { u, v, s }
+let texts = [];       // text boxes, see text.js
+let picked = null;    // the text box being edited
 let prev = null;      // match whose photos stay put while only pins change
 let seed = 1, jobId = 0, timer = 0, frame = 0, saving = false, importing = false;
 
@@ -193,7 +196,7 @@ function layout() {
   const unit = o.unit === 'cm' ? t('cm') : o.unit;
   $('dimW').textContent = `${num.format(o.w)} ${unit}`; $('dimH').textContent = `${num.format(o.h)} ${unit}`;
   showPins(g);
-  for (const out of document.querySelectorAll('output')) { const v = +$(out.htmlFor.value).value; out.textContent = out.htmlFor.value === 'cols' ? num.format(v) : out.htmlFor.value === 'tilt' ? iso(`${num.format(v)}°`) : pct.format(v / 100); }
+  for (const out of document.querySelectorAll('output')) { const v = +$(out.htmlFor.value).value; out.textContent = out.htmlFor.value === 'cols' ? num.format(v) : ['tilt', 'textAngle'].includes(out.htmlFor.value) ? iso(`${num.format(v)}°`) : pct.format(v / 100); }
   return g;
 }
 
@@ -211,9 +214,14 @@ function match() {
   const g = layout();
   const sizes = blockSizes(), share = $('share').value / 100, pinned = pinnedBlocks(pins, g.cols, g.rows);
   if (!main) { g.blocks = layoutBlocks(null, g.cols, g.rows, sizes, share, seed, pinned); describe(g); return paintEmpty(g); }
-  const { canvas: c, data } = main;
+  const { canvas: c, data } = main, inside = texts.filter(b => b.inside);
   const crop = coverCrop(c.width, c.height, g.W / g.H, $('pos').value / 100);
-  const means = boxMeans(data, c.width, c.height, crop, g.cols * SUB, g.rows * SUB);
+  let means;
+  if (inside.length) { // the photos have to form the letters, so these become part of the main picture
+    const [sheet, ctx] = makeCanvas(...(k => [g.W * k, g.H * k])(MAIN / Math.max(g.W, g.H))), { width: w, height: h } = sheet;
+    ctx.drawImage(c, crop.x, crop.y, crop.w, crop.h, 0, 0, w, h); drawTexts(ctx, inside, w, h);
+    means = boxMeans(pixels(sheet), w, h, { x: 0, y: 0, w, h }, g.cols * SUB, g.rows * SUB);
+  } else means = boxMeans(data, c.width, c.height, crop, g.cols * SUB, g.rows * SUB);
   g.blocks = layoutBlocks(means, g.cols, g.rows, sizes, share, seed, pinned); describe(g);
   if (!photos.length) return paintEmpty(g);
   const cellFeat = blockFeatures(means, g.cols, g.blocks);
@@ -259,18 +267,19 @@ function repaint() { // sliders that only change the look: same photo in every t
     if (!job) return;
     const ctx = previewContext(job.g), { width: W, height: H } = ctx.canvas, now = look();
     job.photos.forEach((p, i) => paintPhoto(ctx, job, i, p.mini, p.mini.width, p.mini.height, W, H, now));
-    trace(ctx, job.g, job.want, now.through);
+    trace(ctx, job.g, job.want, now.through); paintTexts();
   });
 }
 
 function paintEmpty(g) { // the sheet with its grid, filled with whatever is there already
   cancelAnimationFrame(frame);
-  if (!main && !photos.length) return paintEye(g);
+  if (!main && !photos.length) { paintEye(g); return paintTexts(); }
   const ctx = previewContext(g), { width: W, height: H } = ctx.canvas;
   if (main) { const c = main.canvas, s = coverCrop(c.width, c.height, g.W / g.H, $('pos').value / 100); ctx.drawImage(c, s.x, s.y, s.w, s.h, 0, 0, W, H); }
   photos.slice(0, g.blocks.length).forEach((p, i) => { const s = coverCrop(p.mini.width, p.mini.height, g.aspect); ctx.drawImage(p.mini, s.x, s.y, s.w, s.h, ...cellRect(g, i, W, H)); });
   ctx.fillStyle = main ? '#ffffff80' : '#c4c4c4';
   g.blocks.forEach((_, i) => { const [x, y, w, h] = cellRect(g, i, W, H); ctx.fillRect(x, y, w, 2); ctx.fillRect(x, y, 2, h); });
+  paintTexts();
 }
 
 // Nothing chosen yet: the settings already work on an eye laid in tesserae that follows the pointer.
@@ -304,7 +313,7 @@ function place(el, [x, y, s], g) {
 
 function showPins(g) {
   const on = brush() > 0;
-  $('stage').classList.toggle('placing', on); $('preview').tabIndex = on ? 0 : -1;
+  $('stage').classList.toggle('placing', on); $('preview').tabIndex = on || picked ? 0 : -1;
   $('marks').replaceChildren(...(on ? pinnedBlocks(pins, g.cols, g.rows) : []).map(b => { const d = document.createElement('div'); place(d, b, g); return d; }));
   $('unpin').hidden = !pins.length; $('unpin').textContent = t('unpin', { n: pins.length });
   $('brushHint').hidden = !on;
@@ -334,10 +343,97 @@ function togglePin() {
   update(job ?? prev);
 }
 
+// ---------- text ----------
+
+let drag = null;      // { box, dx, dy, moved } while a text box follows the pointer
+let pressed = false;  // the last press on the preview was about text, so its click must not zoom
+
+/** Texts lie on a canvas of their own above the preview, so moving one never repaints the tiles. */
+function paintTexts() {
+  const { width: W, height: H } = $('preview'), c = $('textLayer');
+  if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+  const ctx = c.getContext('2d'); ctx.clearRect(0, 0, W, H);
+  // Text in the mosaic only shows here until the photos form it.
+  drawTexts(ctx, texts.filter(b => !b.inside || !job || drag?.box === b), W, H);
+  $('textFrame').hidden = !picked || brush() > 0;
+  if (!picked) return;
+  const m = measureText(ctx, picked, W, H);
+  Object.assign($('textFrame').style, { left: `${100 * (m.x - m.w / 2) / W}%`, top: `${100 * (m.y - m.h / 2) / H}%`, width: `${100 * m.w / W}%`, height: `${100 * m.h / H}%`, transform: `rotate(${m.angle}rad)` });
+}
+
+/** After a change to a box: inside is whether it is, or just was, part of the mosaic. */
+function textChanged(inside) {
+  if (inside) return update();
+  remember(); layout(); paintTexts();
+}
+
+/** Brings the settings in line with the texts and the picked one. */
+function showTexts() {
+  $('textPick').replaceChildren(new Option('–', -1), ...texts.map((b, i) => new Option(b.text.trim().split('\n')[0] || '…', i)));
+  $('textPick').value = texts.indexOf(picked);
+  $('textPickRow').hidden = !texts.length; $('textEdit').hidden = !picked;
+  $('textInside').hidden = !picked?.inside;
+  if (!picked) return;
+  if ($('textValue').value !== picked.text) $('textValue').value = picked.text; // assigning moves the caret
+  $('textFont').value = picked.font; $('textColor').value = picked.color; $('textSize').value = picked.size; $('textAngle').value = picked.angle;
+  for (const r of document.querySelectorAll('[name=textMode]')) r.checked = (r.value === 'in') === picked.inside;
+}
+
+function pickText(box) { picked = box; showTexts(); layout(); paintTexts(); }
+
+function editText(target) {
+  if (target.id === 'textPick') return pickText(texts[target.value] ?? null);
+  const was = picked.inside;
+  Object.assign(picked, {
+    text: $('textValue').value, font: $('textFont').value, color: $('textColor').value, size: +$('textSize').value, angle: +$('textAngle').value,
+    inside: document.querySelector('[name=textMode]:checked').value === 'in',
+  });
+  showTexts(); textChanged(was || picked.inside);
+}
+
+$('textAdd').onclick = () => {
+  const box = { text: t('text'), font: 'sans', color: '#ffffff', size: 14, angle: 0, inside: false, x: 0.5, y: 0.5 + 0.12 * (texts.length % 4) };
+  document.querySelector('[name=brush][value="0"]').checked = true; // placing blocks would take the clicks
+  texts.push(box); pickText(box); remember();
+  $('textValue').focus(); $('textValue').select();
+};
+$('textDrop').onclick = () => {
+  const { inside } = picked;
+  texts = texts.filter(b => b !== picked); picked = null; showTexts(); textChanged(inside); $('textAdd').focus();
+};
+
+const onSheet = e => { const r = $('preview').getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+function textAt(e) { // the topmost one
+  const { width: W, height: H } = $('preview'), ctx = $('textLayer').getContext('2d'), [x, y] = onSheet(e);
+  return brush() ? undefined : texts.findLast(b => hitsText(measureText(ctx, b, W, H), x * W, y * H));
+}
+const moveText = (box, x, y) => { box.x = Math.min(1, Math.max(0, x)); box.y = Math.min(1, Math.max(0, y)); }; // the centre stays on the sheet
+
+$('preview').addEventListener('pointerdown', e => {
+  if (!e.isPrimary || e.button) return;
+  const box = textAt(e), [x, y] = onSheet(e);
+  pressed = !brush() && !!(box || picked); // a click beside the text only ends editing
+  if (!pressed) return;
+  if (box !== picked) pickText(box ?? null);
+  if (box) { drag = { box, dx: box.x - x, dy: box.y - y, moved: false }; $('preview').setPointerCapture(e.pointerId); }
+});
+$('preview').addEventListener('pointermove', e => {
+  if (!e.isPrimary) return;
+  if (!drag) { $('preview').style.cursor = textAt(e) ? 'move' : ''; return; }
+  const [x, y] = onSheet(e);
+  drag.moved = true; moveText(drag.box, x + drag.dx, y + drag.dy); paintTexts();
+});
+for (const end of ['pointerup', 'pointercancel']) $('preview').addEventListener(end, e => {
+  if (!drag || !e.isPrimary) return;
+  const { box, moved } = drag; drag = null;
+  if (moved) textChanged(box.inside); else paintTexts();
+});
+$('preview').addEventListener('touchstart', e => { if (drag) e.preventDefault(); }, { passive: false }); // or the page scrolls instead
+
 // ---------- export ----------
 
 async function save() {
-  const j = job, { g } = j, now = look();
+  const j = job, { g } = j, now = look(), over = structuredClone(texts.filter(b => !b.inside));
   saving = true; buttons();
   let canvas;
   try {
@@ -355,7 +451,7 @@ async function save() {
       paintPhoto(ctx, j, i, bmp, bmp.width, bmp.height, g.W, g.H, now); bmp.close();
       if (i % 10 === 0) { say('computing', { p: pct.format(i / j.photos.length) }); await new Promise(r => setTimeout(r)); }
     }
-    trace(ctx, g, j.want, now.through);
+    trace(ctx, g, j.want, now.through); drawTexts(ctx, over, g.W, g.H);
     say('writing');
     const raw = await toJpeg(canvas, 0.92).catch(() => { throw { say: ['jpegBad'] }; });
     const { header, skip } = jpegDpiHeader(new Uint8Array(await raw.slice(0, 20).arrayBuffer()), g.dpi);
@@ -373,7 +469,7 @@ async function save() {
 
 let unsaved = true, keepTimer = 0, keepQueue = Promise.resolve(); // one storage job after the other, so a late write can't undo a deletion
 
-const settings = () => [...$('panel').querySelectorAll('input:not([type=file], #keep), select:not(#lang)')];
+const settings = () => [...$('panel').querySelectorAll('input:not([type=file], #keep, #textSet *), select:not(#lang, #textSet *)')];
 const settingKey = el => el.id || el.name + el.value;
 
 function remember() {
@@ -387,7 +483,7 @@ async function storeSession() {
   try {
     const now = main, all = [...photos, ...dupes].map(p => ({ id: p.id, name: p.file.name, blob: p.blob }));
     const state = {
-      photos: photos.map(p => p.id), dupes: dupes.map(p => p.id), pins, seed,
+      photos: photos.map(p => p.id), dupes: dupes.map(p => p.id), pins, seed, texts,
       settings: Object.fromEntries(settings().map(el => [settingKey(el), /checkbox|radio/.test(el.type) ? el.checked : el.value])),
     };
     if (now) { now.blob ??= await toJpeg(now.canvas, 0.95); state.main = { name: now.name, bytes: await now.blob.arrayBuffer() }; }
@@ -410,7 +506,7 @@ async function restoreSession(state) {
     const v = state.settings[settingKey(el)];
     if (typeof v === 'boolean') el.checked = v; else if (v !== undefined) el.value = v;
   }
-  pins = state.pins; seed = state.seed;
+  pins = state.pins; seed = state.seed; texts = state.texts ?? []; picked = null; showTexts(); // older sessions have no texts
   if (state.main) {
     const blob = new Blob([state.main.bytes], { type: 'image/jpeg' });
     await setMain(new File([blob], state.main.name)); if (main) main.blob = blob; // no second JPEG generation
@@ -456,8 +552,9 @@ const buttons = () => {
 $('panel').addEventListener('submit', e => e.preventDefault());
 $('panel').addEventListener('input', e => {
   if (e.target.type === 'file' || e.target.id === 'lang' || e.target.id === 'keep') return;
+  if (e.target.closest('#textSet')) return editText(e.target);
   remember();
-  if (e.target.name === 'brush') { cursor = null; return showPins(grid()); }
+  if (e.target.name === 'brush') { cursor = null; showPins(grid()); return paintTexts(); }
   if (['bright', 'colour', 'through', 'tilt'].includes(e.target.id)) repaint(); else update();
 });
 $('mainFile').onchange = e => { setMain(e.target.files[0]); e.target.value = ''; };
@@ -471,12 +568,17 @@ $('guide').onclick = e => { if (e.target === $('guide')) $('guide').close(); }; 
 const toggleZoom = $('zoom').onclick = () => {
   const on = $('stage').classList.toggle('zoomed'); $('zoom').ariaPressed = on; $('zoom').textContent = t(on ? 'zoomOut' : 'zoomIn');
 };
-$('preview').onclick = e => { if (!brush()) return main || photos.length ? toggleZoom() : $('mainFile').click(); aim(e); togglePin(); };
+$('preview').onclick = e => { if (pressed) return; if (!brush()) return main || photos.length ? toggleZoom() : $('mainFile').click(); aim(e); togglePin(); };
 $('preview').onpointermove = e => { if (brush() && e.pointerType !== 'touch') aim(e); };
 $('preview').onpointerleave = () => { cursor = null; showCursor(); };
 $('preview').onkeydown = e => {
   const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], Enter: [0, 0], ' ': [0, 0] }[e.key];
-  if (!brush() || !step) return;
+  if (!step) return;
+  if (!brush() && picked && (step[0] || step[1])) {
+    e.preventDefault(); const by = e.shiftKey ? 0.05 : 0.005;
+    moveText(picked, picked.x + step[0] * by, picked.y + step[1] * by); return textChanged(picked.inside);
+  }
+  if (!brush()) return;
   e.preventDefault();
   const g = grid(), s = Math.min(brush(), g.cols, g.rows), [x, y] = cursor ?? [Math.floor((g.cols - s) / 2), Math.floor((g.rows - s) / 2)];
   const had = cursor, to = (v, n) => Math.min(n - s, Math.max(0, v));
@@ -505,6 +607,7 @@ function relabel() { // texts only, the mosaic stays as it is
   if (shown) describe(shown);
 }
 
+$('textFont').append(...Object.keys(FONTS).map(f => { const o = new Option('', f); o.dataset.t = `font_${f}`; return o; }));
 $('lang').append(...Object.entries(LANGS).map(([code, name]) => { const o = new Option(name, code); o.lang = code; return o; }));
 $('lang').onchange = async () => {
   if (!await setLang($('lang').value)) return;

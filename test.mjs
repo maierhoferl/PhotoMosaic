@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { deflateRawSync } from 'node:zlib';
 import * as c from './core.js';
 import { readFileSync } from 'node:fs';
+import { FONTS, hitsText, measureText, outlineFor } from './text.js';
 import { listZipImages } from './zip.js';
 import { pages } from './pages.mjs';
 import libheif from './libheif/libheif.mjs';
@@ -113,6 +114,20 @@ assert(c.layoutBlocks(null, 3, 2, [4, 3], 1).every(b => b[2] === 1));
   }
   for (const [, k] of read('index.html').matchAll(/data-(?:t|aria|shape)="(\w+)/g)) assert(k in en, k);
   for (const [, k] of (read('app.js') + read('guide.js')).matchAll(/\b(?:t|say)\('(\w+)'/g)) assert(k in en, k);
+}
+
+// text boxes: same place on every sheet size, turned boxes are hit where they are seen
+{
+  const ctx = { measureText: l => ({ width: l.length * parseFloat(ctx.font.split(' ')[1]) / 2 }) };
+  const box = { text: 'wide text', font: 'serif', color: '#ffffff', size: 10, angle: 90, inside: false, x: 0.5, y: 0.25 };
+  const a = measureText(ctx, box, 1000, 2000), b = measureText(ctx, box, 100, 200);
+  near([a.x, a.y, a.w, a.h], [b.x, b.y, b.w, b.h].map(v => v * 10), 1e-6);
+  assert(hitsText(a, 500, 500 + a.w / 2 - 1)); assert(!hitsText(a, 500 + a.w / 2 - 1, 500));
+  assert(measureText(ctx, { ...box, text: '' }, 1000, 2000).w > 0, 'an emptied box can still be grabbed');
+  assert(measureText(ctx, { ...box, text: 'a\nb' }, 1000, 2000).h > a.h);
+  assert.deepEqual([outlineFor('#ffffff'), outlineFor('#102030')], ['#000000', '#ffffff']);
+  const en = (await import('./lang/en.js')).default;
+  for (const f in FONTS) assert(en[`font_${f}`], f);
 }
 
 // duplicates

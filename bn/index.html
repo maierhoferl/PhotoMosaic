@@ -97,6 +97,27 @@
     <label><span><span data-t="through">মূল ছবির আভাস</span> <output for="through"></output></span><input type="range" id="through" min="0" max="100" value="50"></label>
   </fieldset>
 
+  <fieldset id="textSet">
+    <legend data-t="text">লেখা</legend>
+    <button type="button" id="textAdd" data-t="textAdd">লেখা যোগ করুন</button>
+    <label id="textPickRow" hidden><span data-t="textPick">লেখা সম্পাদনা</span><select id="textPick"></select></label>
+    <div id="textEdit" hidden>
+      <textarea id="textValue" rows="2" dir="auto" data-aria="text"></textarea>
+      <div class="row">
+        <label><span data-t="font">ফন্ট</span><select id="textFont"></select></label>
+        <label id="textColorRow"><span data-t="colour">রং</span><input type="color" id="textColor" value="#ffffff"></label>
+      </div>
+      <label><span><span data-t="size">আকার</span> <output for="textSize"></output></span><input type="range" id="textSize" min="2" max="80" value="14"></label>
+      <label><span><span data-t="angle">ঘোরানো</span> <output for="textAngle"></output></span><input type="range" id="textAngle" min="-180" max="180" value="0"></label>
+      <div class="chips" role="radiogroup" data-aria="textMode">
+        <label class="chip"><input type="radio" name="textMode" value="over" checked><span data-t="textOver">মোজাইকের ওপরে</span></label><label class="chip"><input type="radio" name="textMode" value="in"><span data-t="textIn">মোজাইকের ভেতরে</span></label>
+      </div>
+      <p id="textInside" hidden data-t="textInHint">ফটোগুলো মিলে অক্ষর তৈরি করে। বড় হরফের ছোট শব্দ আর প্রতি সারিতে বেশি টাইল হলে সবচেয়ে ভালো হয়।</p>
+      <p id="textHint" data-t="textHint">প্রিভিউতে লেখাটি টেনে সরান, অথবা তাতে ক্লিক করে তীর চিহ্নের কী ব্যবহার করুন।</p>
+      <button type="button" id="textDrop" data-t="textDrop">লেখা মুছুন</button>
+    </div>
+  </fieldset>
+
   <fieldset id="keepRow">
     <label class="check"><input type="checkbox" id="keep" aria-describedby="keepHint" disabled><span data-t="keep">ছবি এই ডিভাইসে রাখুন</span></label>
     <p id="keepHint" data-t="keepHint">মূল ছবি, ফটো (ছোট আকারে) ও সেটিংস এই ব্রাউজারে রাখে। পরের বার এগুলো আবার ব্যবহার করতে বা মুছতে পারবেন। বন্ধ করলে সঙ্গে সঙ্গে মুছে যায়।</p>
@@ -114,6 +135,7 @@
     <div id="sheet">
       <span id="dimW"></span><span id="dimH"></span>
       <canvas id="preview" role="img" data-aria="previewAlt"></canvas>
+      <canvas id="textLayer" aria-hidden="true"></canvas><div id="textFrame" aria-hidden="true" hidden></div>
       <div id="marks" aria-hidden="true"></div><div id="ghost" aria-hidden="true" hidden></div>
     </div>
   </section>
