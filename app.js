@@ -1,4 +1,4 @@
-import { cellRect, paintPhoto, trace, tiltScale, pinnedBlocks, overlaps, SUB, FEAT, coverCrop, gridFor, boxMeans, layoutBlocks, blockFeatures, meanRGB, fingerprint, isDuplicate, jpegDpiHeader } from './core.js';
+import { cellRect, paintPhoto, trace, traceSub, boostDetail, shrinkMeans, tiltScale, pinnedBlocks, overlaps, SUB, FEAT, coverCrop, gridFor, boxMeans, layoutBlocks, blockFeatures, meanRGB, fingerprint, isDuplicate, jpegDpiHeader } from './core.js';
 import { listZipImages } from './zip.js';
 import { openImage } from './heic.js';
 import { FONTS, drawTexts, hitsText, measureText } from './text.js';
@@ -216,12 +216,15 @@ function match() {
   if (!main) { g.blocks = layoutBlocks(null, g.cols, g.rows, sizes, share, seed, pinned); describe(g); return paintEmpty(g); }
   const { canvas: c, data } = main, inside = texts.filter(b => b.inside);
   const crop = coverCrop(c.width, c.height, g.W / g.H, $('pos').value / 100);
-  let means;
+  const sub = traceSub(g.cols, g.rows), fw = g.cols * sub, fh = g.rows * sub;
+  let want; // the main picture on the fine grid it shows through on; matching uses the coarser SUB grid
   if (inside.length) { // the photos have to form the letters, so these become part of the main picture
     const [sheet, ctx] = makeCanvas(...(k => [g.W * k, g.H * k])(MAIN / Math.max(g.W, g.H))), { width: w, height: h } = sheet;
     ctx.drawImage(c, crop.x, crop.y, crop.w, crop.h, 0, 0, w, h); drawTexts(ctx, inside, w, h);
-    means = boxMeans(pixels(sheet), w, h, { x: 0, y: 0, w, h }, g.cols * SUB, g.rows * SUB);
-  } else means = boxMeans(data, c.width, c.height, crop, g.cols * SUB, g.rows * SUB);
+    want = boxMeans(pixels(sheet), w, h, { x: 0, y: 0, w, h }, fw, fh);
+  } else want = boxMeans(data, c.width, c.height, crop, fw, fh);
+  want = boostDetail(want, fw, fh);
+  const means = shrinkMeans(want, fw, fh, sub / SUB);
   g.blocks = layoutBlocks(means, g.cols, g.rows, sizes, share, seed, pinned); describe(g);
   if (!photos.length) return paintEmpty(g);
   const cellFeat = blockFeatures(means, g.cols, g.blocks);
@@ -237,7 +240,7 @@ function match() {
     prev.cells.forEach((list, p) => list.forEach(i => old.set(prev.g.blocks[i].join(), p)));
     keep = Int32Array.from(g.blocks, b => old.get(b.join()) ?? -1);
   }
-  const pending = { g, seed, photos: [...photos], want: means, cellFeat, photoFeat }, id = ++jobId;
+  const pending = { g, seed, photos: [...photos], want, cellFeat, photoFeat }, id = ++jobId;
   worker?.terminate(); // an outdated run would only delay this one
   worker = new Worker(new URL('worker.js', import.meta.url), { type: 'module' });
   worker.onerror = () => { $('busy').hidden = true; say('failed'); };

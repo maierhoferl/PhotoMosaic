@@ -144,6 +144,17 @@ for (const head of [[0xFF, 0xD8, 0xFF, 0xE0, 0, 16, 0x4A, 0x46, 0x49, 0x46, 0, 1
   assert.deepEqual([...header.slice(13, 18)], [1, 1, 44, 1, 44]);
 }
 
+// finer show-through: whole multiple of SUB, about 400 fields; boost keeps flat areas, widens an edge, stays in range
+{
+  for (const [cols, rows] of [[20, 15], [10, 40], [50, 30], [150, 100]]) assert.equal(c.traceSub(cols, rows) % c.SUB, 0);
+  assert.equal(c.traceSub(20, 15), 20); assert.equal(c.traceSub(150, 100), c.SUB);
+  const flat = new Float32Array(40 * 20 * 3).fill(90); near([...c.boostDetail(flat, 40, 20)], [...flat], 0.01);
+  const edge = flat.map((_, i) => Math.floor(i / 3) % 40 < 20 ? 100 : 150), out = c.boostDetail(edge, 40, 20);
+  assert(out[19 * 3] < 100 && out[20 * 3] > 150); near([out[0], out[39 * 3]], [100, 150], 0.01);
+  assert(c.boostDetail(edge, 40, 20, 50).every(v => v >= 0 && v <= 255));
+  near([...c.shrinkMeans(Float32Array.from([0, 0, 0, 4, 4, 4, 8, 8, 8, 12, 12, 12]), 2, 2, 2)], [6, 6, 6], 0.01);
+}
+
 // ZIP: stored, deflated and ZIP64 entries; skips metadata, rejects garbage
 {
   const u = (n, v) => { const b = Buffer.alloc(n); n === 8 ? b.writeBigUInt64LE(BigInt(v)) : b.writeUIntLE(v, 0, n); return b; };
