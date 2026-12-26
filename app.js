@@ -58,7 +58,8 @@ async function setMain(file) {
     const canvas = scaled(bmp, bmp.width, bmp.height, Math.min(1, MAIN / Math.max(bmp.width, bmp.height)));
     bmp.close();
     main = { canvas, data: pixels(canvas), name: file.name };
-  } catch { return say('mainBad', { name: file.name }); }
+  } catch { badMain = [file.name]; showWarning(); return say('mainBad', { name: file.name }); }
+  badMain = []; showWarning();
   const t = $('mainThumb'), s = 180 / Math.max(main.canvas.width, main.canvas.height), small = scaled(main.canvas, main.canvas.width, main.canvas.height, s);
   t.width = small.width; t.height = small.height; t.getContext('2d').drawImage(small, 0, 0); t.hidden = false;
   showMainLabel(); say(); update();
@@ -91,7 +92,7 @@ async function addPhotos(files) {
     } catch { notes.push(['zipBad', { name: f.name }]); }
   }
   bar.max = files.length || 1; bar.value = 0;
-  let next = 0, bad = 0;
+  let next = 0; const bad = [];
   const work = async () => {
     while (next < files.length) {
       const file = files[next++];
@@ -101,14 +102,25 @@ async function addPhotos(files) {
           const better = p.w * p.h > photos[i].w * photos[i].h;
           dupes.push(better ? photos[i] : p); if (better) photos[i] = p;
         } else photos.push(p);
-      } catch { bad++; }
+      } catch { bad.push(file.name); }
       bar.value++;
     }
   };
   await Promise.all([work(), work(), work(), work()]);
   importing = false; $('libFiles').disabled = $('clear').disabled = false; bar.hidden = true;
-  if (bad) notes.push(['unreadable', { n: bad }]);
+  badPhotos = bad; showWarning();
   showLibrary(notes);
+}
+
+let badMain = [], badPhotos = []; // names of files the browser could not open
+
+function showWarning() {
+  const names = [...badMain, ...badPhotos];
+  $('warnTitle').textContent = t('unreadable', { n: num.format(names.length) });
+  $('warnNames').textContent = names.map(iso).join(', ');
+  $('warnSafari').hidden = navigator.vendor.startsWith('Apple'); // already there
+  $('warn').hidden = !names.length;
+  if (names.length) $('warn').scrollIntoView({ block: 'nearest' });
 }
 
 let libNotes = [];
@@ -365,7 +377,8 @@ $('panel').addEventListener('input', e => {
 });
 $('mainFile').onchange = e => { setMain(e.target.files[0]); e.target.value = ''; };
 $('libFiles').onchange = e => { addPhotos(e.target.files); e.target.value = ''; };
-$('clear').onclick = () => { if (confirm(t('clearAsk'))) { photos = []; dupes = []; showLibrary(); } };
+$('clear').onclick = () => { if (confirm(t('clearAsk'))) { photos = []; dupes = []; badPhotos = []; showWarning(); showLibrary(); } };
+$('warnClose').onclick = () => { badMain = []; badPhotos = []; showWarning(); };
 $('shuffle').onclick = () => { seed++; update(); };
 $('save').onclick = save;
 $('guideOpen').onclick = openGuide;
@@ -403,7 +416,7 @@ function relabel() { // texts only, the mosaic stays as it is
   for (const el of document.querySelectorAll('[data-aria]')) el.ariaLabel = t(el.dataset.aria);
   for (const o of $('aspect').options) { const [key, ratio] = o.dataset.shape.split(' '); o.textContent = `${t(key)} ${iso(ratio)}`; }
   $('zoom').textContent = t($('stage').classList.contains('zoomed') ? 'zoomOut' : 'zoomIn');
-  fillFormats(); showMainLabel(); renderLibrary(); layout(); say(...status);
+  fillFormats(); showMainLabel(); renderLibrary(); showWarning(); layout(); say(...status);
   if (shown) describe(shown);
 }
 

@@ -120,6 +120,12 @@
       <button type="button" id="clear" hidden data-t="clear">Убрать все</button>
     </div>
     <progress id="progress" hidden data-aria="reading"></progress>
+    <div id="warn" role="alert" hidden>
+      <div class="bar"><b id="warnTitle"></b><button type="button" id="warnClose" data-t="close">Закрыть</button></div>
+      <p id="warnNames"></p>
+      <p data-t="warnWhy">Этот браузер не может открыть эти файлы. Фото с iPhone (HEIC), TIFF и RAW здесь нужны в формате JPEG. Сначала самые простые способы:</p>
+      <ol><li id="warnSafari" data-t="warn1"><b>Откройте в Safari.</b> На Mac, iPhone или iPad откройте эту страницу в Safari и добавьте те же фото там. Safari открывает HEIC напрямую.</li><li data-t="warn2"><b>Преобразуйте на Mac.</b> Выделите фото в Finder (ZIP сначала распакуйте), нажмите правой кнопкой, выберите «Быстрые действия», «Конвертировать изображение», затем JPEG. Добавьте новые файлы сюда.</li><li data-t="warn3"><b>Преобразуйте в Windows.</b> Откройте фото в приложении «Фотографии», нажмите на три точки, выберите «Сохранить как» и тип JPEG. Добавьте новый файл сюда.</li><li data-t="warn4"><b>Скачайте из iCloud в JPEG.</b> Откройте <a href="https://icloud.com/photos" target="_blank" rel="noreferrer" dir="ltr">icloud.com/photos</a>, выделите фото и выберите в параметрах загрузки самый совместимый формат.</li><li data-t="warn5"><b>Всё равно не получается?</b> Вероятно, файл повреждён, защищён паролем или это не фото, а, например, видео. Скачайте или экспортируйте его ещё раз.</li></ol>
+    </div>
     <div id="thumbs"></div>
     <details id="dupes" hidden><summary></summary><p data-t="dupesHint">Щёлкните по фото, чтобы всё же добавить его.</p><div id="dupeThumbs"></div></details>
   </section>

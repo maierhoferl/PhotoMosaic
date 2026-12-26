@@ -120,6 +120,12 @@
       <button type="button" id="clear" hidden data-t="clear">Remove all</button>
     </div>
     <progress id="progress" hidden data-aria="reading"></progress>
+    <div id="warn" role="alert" hidden>
+      <div class="bar"><b id="warnTitle"></b><button type="button" id="warnClose" data-t="close">Close</button></div>
+      <p id="warnNames"></p>
+      <p data-t="warnWhy">This browser can't open these files. iPhone photos (HEIC), TIFF and RAW have to be JPEG here. Easiest ways first:</p>
+      <ol><li id="warnSafari" data-t="warn1"><b>Use Safari.</b> On a Mac, iPhone or iPad, open this page in Safari and add the same photos there. Safari opens HEIC directly.</li><li data-t="warn2"><b>Convert on a Mac.</b> Select the photos in Finder (unpack ZIP files first), right-click, choose Quick Actions, Convert Image, then JPEG. Add the new files here.</li><li data-t="warn3"><b>Convert on Windows.</b> Open the photo in the Photos app, click the three dots, choose “Save as” and the type JPEG. Add the new file here.</li><li data-t="warn4"><b>Download from iCloud as JPEG.</b> Open <a href="https://icloud.com/photos" target="_blank" rel="noreferrer" dir="ltr">icloud.com/photos</a>, select the photos and choose the most compatible format in the download options.</li><li data-t="warn5"><b>Still not working?</b> The file is probably damaged, password-protected or not a photo, such as a video. Download or export it again.</li></ol>
+    </div>
     <div id="thumbs"></div>
     <details id="dupes" hidden><summary></summary><p data-t="dupesHint">Click a photo to add it anyway.</p><div id="dupeThumbs"></div></details>
   </section>

@@ -120,6 +120,12 @@
       <button type="button" id="clear" hidden data-t="clear">সব সরান</button>
     </div>
     <progress id="progress" hidden data-aria="reading"></progress>
+    <div id="warn" role="alert" hidden>
+      <div class="bar"><b id="warnTitle"></b><button type="button" id="warnClose" data-t="close">বন্ধ করুন</button></div>
+      <p id="warnNames"></p>
+      <p data-t="warnWhy">এই ব্রাউজার এই ফাইলগুলো খুলতে পারে না। iPhone-এর ফটো (HEIC), TIFF ও RAW এখানে JPEG হতে হবে। সবচেয়ে সহজ উপায় আগে:</p>
+      <ol><li id="warnSafari" data-t="warn1"><b>Safari ব্যবহার করুন।</b> Mac, iPhone বা iPad-এ এই পেজ Safari-তে খুলুন এবং একই ফটো সেখানে যোগ করুন। Safari সরাসরি HEIC খোলে।</li><li data-t="warn2"><b>Mac-এ রূপান্তর করুন।</b> Finder-এ ফটো বেছে নিন (ZIP আগে খুলে নিন), রাইট-ক্লিক করুন, Quick Actions, Convert Image, তারপর JPEG বেছে নিন। নতুন ফাইলগুলো এখানে যোগ করুন।</li><li data-t="warn3"><b>Windows-এ রূপান্তর করুন।</b> Photos অ্যাপে ফটো খুলুন, তিনটি বিন্দুতে ক্লিক করুন, “Save as” ও ধরন JPEG বেছে নিন। নতুন ফাইলটি এখানে যোগ করুন।</li><li data-t="warn4"><b>iCloud থেকে JPEG ডাউনলোড করুন।</b> <a href="https://icloud.com/photos" target="_blank" rel="noreferrer" dir="ltr">icloud.com/photos</a> খুলুন, ফটো বেছে নিন এবং ডাউনলোড অপশনে সবচেয়ে সামঞ্জস্যপূর্ণ ফরম্যাট নিন।</li><li data-t="warn5"><b>তবুও হচ্ছে না?</b> ফাইলটি সম্ভবত নষ্ট, পাসওয়ার্ড দেওয়া অথবা ফটো নয়, যেমন ভিডিও। আবার ডাউনলোড বা এক্সপোর্ট করুন।</li></ol>
+    </div>
     <div id="thumbs"></div>
     <details id="dupes" hidden><summary></summary><p data-t="dupesHint">তবুও যোগ করতে ফটোতে ক্লিক করুন।</p><div id="dupeThumbs"></div></details>
   </section>

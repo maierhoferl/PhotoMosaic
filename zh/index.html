@@ -120,6 +120,12 @@
       <button type="button" id="clear" hidden data-t="clear">全部移除</button>
     </div>
     <progress id="progress" hidden data-aria="reading"></progress>
+    <div id="warn" role="alert" hidden>
+      <div class="bar"><b id="warnTitle"></b><button type="button" id="warnClose" data-t="close">关闭</button></div>
+      <p id="warnNames"></p>
+      <p data-t="warnWhy">此浏览器无法打开这些文件。iPhone 照片（HEIC）、TIFF 和 RAW 在这里需要转为 JPEG。先试最简单的方法：</p>
+      <ol><li id="warnSafari" data-t="warn1"><b>使用 Safari。</b>在 Mac、iPhone 或 iPad 上用 Safari 打开本页，并在那里添加相同的照片。Safari 可直接打开 HEIC。</li><li data-t="warn2"><b>在 Mac 上转换。</b>在访达中选中照片（ZIP 请先解压），点按右键，选择“快速操作”、“转换图像”，再选 JPEG。然后在这里添加新文件。</li><li data-t="warn3"><b>在 Windows 上转换。</b>在“照片”应用中打开照片，点击三个点，选择“另存为”，类型选 JPEG。然后在这里添加新文件。</li><li data-t="warn4"><b>从 iCloud 下载 JPEG。</b>打开 <a href="https://icloud.com/photos" target="_blank" rel="noreferrer" dir="ltr">icloud.com/photos</a>，选中照片，在下载选项中选择兼容性最好的格式。</li><li data-t="warn5"><b>还是不行？</b>文件可能已损坏、有密码保护，或者不是照片（例如视频）。请重新下载或导出。</li></ol>
+    </div>
     <div id="thumbs"></div>
     <details id="dupes" hidden><summary></summary><p data-t="dupesHint">点击照片仍可将其加入。</p><div id="dupeThumbs"></div></details>
   </section>

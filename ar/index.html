@@ -120,6 +120,12 @@
       <button type="button" id="clear" hidden data-t="clear">إزالة الكل</button>
     </div>
     <progress id="progress" hidden data-aria="reading"></progress>
+    <div id="warn" role="alert" hidden>
+      <div class="bar"><b id="warnTitle"></b><button type="button" id="warnClose" data-t="close">إغلاق</button></div>
+      <p id="warnNames"></p>
+      <p data-t="warnWhy">لا يستطيع هذا المتصفح فتح هذه الملفات. يجب أن تكون صور iPhone ‏(HEIC) وTIFF وRAW هنا بصيغة JPEG. أسهل الطرق أولًا:</p>
+      <ol><li id="warnSafari" data-t="warn1"><b>استخدم Safari.</b> على Mac أو iPhone أو iPad، افتح هذه الصفحة في Safari وأضف الصور نفسها هناك. يفتح Safari صور HEIC مباشرة.</li><li data-t="warn2"><b>حوّلها على Mac.</b> حدد الصور في Finder (فك ضغط ملفات ZIP أولًا)، وانقر بالزر الأيمن، واختر «إجراءات سريعة» ثم «تحويل الصورة» ثم JPEG. أضف الملفات الجديدة هنا.</li><li data-t="warn3"><b>حوّلها على Windows.</b> افتح الصورة في تطبيق «الصور»، وانقر على النقاط الثلاث، واختر «حفظ باسم» والنوع JPEG. أضف الملف الجديد هنا.</li><li data-t="warn4"><b>نزّلها من iCloud بصيغة JPEG.</b> افتح <a href="https://icloud.com/photos" target="_blank" rel="noreferrer" dir="ltr">icloud.com/photos</a> وحدد الصور واختر الصيغة الأكثر توافقًا في خيارات التنزيل.</li><li data-t="warn5"><b>ما زالت لا تعمل؟</b> الملف على الأرجح تالف أو محمي بكلمة مرور أو ليس صورة، كأن يكون فيديو. نزّله أو صدّره مرة أخرى.</li></ol>
+    </div>
     <div id="thumbs"></div>
     <details id="dupes" hidden><summary></summary><p data-t="dupesHint">انقر على صورة لإضافتها رغم ذلك.</p><div id="dupeThumbs"></div></details>
   </section>

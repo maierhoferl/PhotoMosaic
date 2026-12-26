@@ -126,13 +126,13 @@ for (const head of [[0xFF, 0xD8, 0xFF, 0xE0, 0, 16, 0x4A, 0x46, 0x49, 0x46, 0, 1
     local.push(l); pos += l.length;
   };
   add('Album/a.JPG', 'stored'); add('Album/ü.png', 'deflated '.repeat(50), { deflate: true }); add('b.webp', 'zip64', { big: true });
-  add('Album/a.JPG.json', '{}'); add('__MACOSX/._a.jpg', 'meta'); add('film.mp4', 'video');
+  add('Album/a.JPG.json', '{}'); add('__MACOSX/._a.jpg', 'meta'); add('film.mp4', 'video'); add('c.DNG', 'raw');
   const dir = Buffer.concat(central), end = (size, at) => Buffer.concat([u(4, 0x06054b50), u(8, 0), u(4, size), u(4, at), u(2, 5), Buffer.from('hello')]);
   const end64 = Buffer.concat([u(4, 0x06064b50), u(8, 44), Buffer.alloc(28), u(8, dir.length), u(8, pos), u(4, 0x07064b50), u(4, 0), u(8, pos + dir.length), u(4, 1)]);
   for (const parts of [[...local, dir, end(dir.length, pos)], [...local, dir, end64, end(0xFFFFFFFF, 0xFFFFFFFF)]]) {
     const list = await listZipImages(new Blob(parts));
-    assert.deepEqual(list.map(f => f.name), ['a.JPG', 'ü.png', 'b.webp']);
-    assert.deepEqual(await Promise.all(list.map(async f => (await f.open()).text())), ['stored', 'deflated '.repeat(50), 'zip64']);
+    assert.deepEqual(list.map(f => f.name), ['a.JPG', 'ü.png', 'b.webp', 'c.DNG']);
+    assert.deepEqual(await Promise.all(list.map(async f => (await f.open()).text())), ['stored', 'deflated '.repeat(50), 'zip64', 'raw']);
   }
   await assert.rejects(listZipImages(new Blob(['nope'])));
 }

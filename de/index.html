@@ -120,6 +120,12 @@
       <button type="button" id="clear" hidden data-t="clear">Alle entfernen</button>
     </div>
     <progress id="progress" hidden data-aria="reading"></progress>
+    <div id="warn" role="alert" hidden>
+      <div class="bar"><b id="warnTitle"></b><button type="button" id="warnClose" data-t="close">Schließen</button></div>
+      <p id="warnNames"></p>
+      <p data-t="warnWhy">Dieser Browser kann diese Dateien nicht öffnen. iPhone-Fotos (HEIC), TIFF und RAW müssen hier als JPEG vorliegen. Die einfachsten Wege zuerst:</p>
+      <ol><li id="warnSafari" data-t="warn1"><b>Safari nehmen.</b> Öffne diese Seite am Mac, iPhone oder iPad in Safari und füge dieselben Fotos dort hinzu. Safari öffnet HEIC direkt.</li><li data-t="warn2"><b>Am Mac umwandeln.</b> Fotos im Finder markieren (ZIP-Dateien vorher entpacken), Rechtsklick, „Schnellaktionen“, „Bild konvertieren“, dann JPEG wählen. Die neuen Dateien hier hinzufügen.</li><li data-t="warn3"><b>Unter Windows umwandeln.</b> Foto in der App Fotos öffnen, auf die drei Punkte klicken, „Speichern unter“ und als Typ JPEG wählen. Die neue Datei hier hinzufügen.</li><li data-t="warn4"><b>Aus iCloud als JPEG laden.</b> <a href="https://icloud.com/photos" target="_blank" rel="noreferrer" dir="ltr">icloud.com/photos</a> öffnen, Fotos markieren und in den Download-Optionen das kompatibelste Format wählen.</li><li data-t="warn5"><b>Klappt immer noch nicht?</b> Dann ist die Datei wahrscheinlich beschädigt, passwortgeschützt oder kein Foto, etwa ein Video. Lade oder exportiere sie noch einmal.</li></ol>
+    </div>
     <div id="thumbs"></div>
     <details id="dupes" hidden><summary></summary><p data-t="dupesHint">Klick auf ein Foto nimmt es trotzdem auf.</p><div id="dupeThumbs"></div></details>
   </section>
