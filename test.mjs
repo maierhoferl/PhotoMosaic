@@ -50,6 +50,25 @@ assert(c.layoutBlocks(null, 3, 2, [4, 3], 1).every(b => b[2] === 1));
   assert.deepEqual([f[0], f[3], f[6], f[9]], [8.5, 10.5, 12.5, 14.5]);
 }
 
+// hand-placed blocks: kept as is, the rest still covers the sheet, positions survive grid changes
+{
+  const pins = [{ u: 0.5, v: 0.5, s: 4 }, { u: 0.1, v: 0.1, s: 1 }, { u: 0.52, v: 0.5, s: 2 }, { u: 1, v: 1, s: 3 }], cols = 40, rows = 30;
+  const pinned = c.pinnedBlocks(pins, cols, rows);
+  assert.deepEqual(pinned, [[37, 27, 3], [20, 14, 2], [4, 3, 1]].map(b => b), 'newest wins, clamped to the sheet');
+  for (let x = 0; x <= 36; x++) assert.equal(c.pinnedBlocks([{ u: (x + 2) / cols, v: 0.5, s: 4 }], cols, rows)[0][0], x, 'round trip');
+  assert.deepEqual(c.pinnedBlocks(pins, 1, 1).map(b => b[2]), [1]);
+  const before = c.layoutBlocks(null, cols, rows, [2, 3], 0.5, 1), blocks = c.layoutBlocks(null, cols, rows, [2, 3], 0.5, 1, pinned);
+  for (const p of pinned) assert(blocks.some(b => b.join() === p.join()));
+  assert.equal(blocks.reduce((m, b) => m + b[2] ** 2, 0), cols * rows);
+  blocks.forEach((a, i) => blocks.forEach((b, k) => { if (i < k) assert(!c.overlaps(a, b)); }));
+  for (const n of [1, 3, 9, 200]) { // kept photos stay, new blocks always get one
+    const photos = flat(Array.from({ length: n }, (_, i) => i)), feat = b => flat(b.map(() => 128));
+    const first = c.matchTiles(feat(before), photos, cols, rows, before, 1), old = new Map(before.map((b, i) => [b.join(), first[i]]));
+    const keep = Int32Array.from(blocks, b => old.get(b.join()) ?? -1), second = c.matchTiles(feat(blocks), photos, cols, rows, blocks, 1, keep);
+    assert(second.every((p, i) => p >= 0 && p < n && (keep[i] < 0 || p === keep[i])));
+  }
+}
+
 // duplicates
 const img = (f, w = 96, h = 72) => { const d = new Uint8ClampedArray(w * h * 4); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) d.set([...f(x / w, y / h), 255], (y * w + x) * 4); return c.fingerprint(d, w, h); };
 const scene = (x, y) => [255 * x, 255 * y, 128 + 100 * Math.sin(9 * x)];

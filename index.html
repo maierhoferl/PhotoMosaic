@@ -52,6 +52,16 @@
       <label><input type="checkbox" name="size" value="4"> 4 × 4</label>
     </div>
     <label id="shareRow" hidden><span>Flächenanteil großer Blöcke <output for="share"></output></span><input type="range" id="share" min="5" max="100" value="50"></label>
+    <div class="sizes" role="radiogroup" aria-labelledby="brushLabel">
+      <span id="brushLabel">Blöcke per Klick setzen</span>
+      <label><input type="radio" name="brush" value="0" checked> Aus</label>
+      <label><input type="radio" name="brush" value="1"> 1 × 1</label>
+      <label><input type="radio" name="brush" value="2"> 2 × 2</label>
+      <label><input type="radio" name="brush" value="3"> 3 × 3</label>
+      <label><input type="radio" name="brush" value="4"> 4 × 4</label>
+    </div>
+    <p id="brushHint" hidden>Klick in die Vorschau setzt einen Block. Klick auf einen gesetzten Block gleicher Größe entfernt ihn.</p>
+    <button type="button" id="unpin" hidden></button>
     <p id="tileInfo"></p>
   </fieldset>
 
@@ -73,6 +83,7 @@
     <div id="sheet">
       <span id="dimW"></span><span id="dimH"></span>
       <canvas id="preview" role="img" aria-label="Vorschau des Mosaiks"></canvas>
+      <div id="marks" aria-hidden="true"></div><div id="ghost" aria-hidden="true" hidden></div>
     </div>
     <button type="button" id="zoom" aria-pressed="false">Vergrößern</button>
   </section>
@@ -105,6 +116,7 @@
     <dt>Format und Auflösung</dt><dd>Druckgröße in cm oder Bildschirmgröße in Pixeln. 300 dpi passen für alles, was man aus der Nähe ansieht. Für große Poster reichen 150 bis 200 dpi.</dd>
     <dt>Kacheln pro Reihe</dt><dd>Mehr Kacheln zeigen das Hauptbild genauer, weniger Kacheln machen die einzelnen Fotos besser erkennbar.</dd>
     <dt>Größere Blöcke einmischen</dt><dd>Mischt Fotos in doppelter, dreifacher oder vierfacher Kantenlänge dazu. Der Flächenanteil bestimmt, wie viel davon. Große Blöcke landen bevorzugt in ruhigen Bereichen des Hauptbilds.</dd>
+    <dt>Blöcke per Klick setzen</dt><dd>Größe wählen und in die Vorschau klicken, um an dieser Stelle einen Block festzulegen. Ein weiterer Klick darauf entfernt ihn. Mit 1 × 1 hältst du eine Stelle fein, etwa Augen. Per Tastatur geht es mit den Pfeiltasten und Enter. Gesetzte Blöcke bleiben auch nach „Neu mischen“.</dd>
     <dt>Helligkeit</dt><dd>Passt jedes Foto an die Helligkeit des Hauptbilds an. Höher macht das Motiv deutlicher, niedriger lässt die Fotos natürlicher.</dd>
     <dt>Farbe</dt><dd>Tönt die Fotos in den Farben des Hauptbilds. Bei 0 % behalten sie ihre eigenen Farben.</dd>
     <dt>Neu mischen</dt><dd>Verteilt die Fotos neu, alle Einstellungen bleiben.</dd>

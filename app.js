@@ -1,4 +1,4 @@
-import { SUB, FEAT, coverCrop, gridFor, boxMeans, layoutBlocks, blockFeatures, meanRGB, correction, fingerprint, isDuplicate, jpegDpiHeader } from './core.js';
+import { pinnedBlocks, overlaps, SUB, FEAT, coverCrop, gridFor, boxMeans, layoutBlocks, blockFeatures, meanRGB, correction, fingerprint, isDuplicate, jpegDpiHeader } from './core.js';
 import { listZipImages } from './zip.js';
 
 const $ = id => document.getElementById(id);
@@ -22,6 +22,8 @@ let main = null;      // { canvas, data }
 let photos = [];      // { file: { name, open() }, blob, mini, w, h, fp }
 let dupes = [];
 let job = null;       // last finished match, everything needed to paint it
+let pins = [];        // hand-placed blocks { u, v, s }
+let prev = null;      // match whose photos stay put while only pins change
 let seed = 1, jobId = 0, timer = 0, frame = 0, saving = false, importing = false;
 
 // ---------- images ----------
@@ -139,15 +141,19 @@ function describe(g) {
   $('tileInfo').textContent = `${num.format(g.blocks.length)} Kacheln, ` + (top > 1 ? `von ${size(1)} bis ${size(top)}` : `je ${size(1)}`);
 }
 
+function grid() {
+  const o = output(), cols = Math.max(1, Math.min(+$('cols').value, Math.floor(o.W / 8)));
+  return { ...o, ...gridFor(o.W, o.H, cols, +$('aspect').value) };
+}
+
 function layout() {
-  const o = output(), f = $('format').value, aspect = +$('aspect').value;
-  const cols = Math.max(1, Math.min(+$('cols').value, Math.floor(o.W / 8)));
-  const g = { ...o, ...gridFor(o.W, o.H, cols, aspect) };
+  const g = grid(), o = g, f = $('format').value;
   $('customRow').hidden = f !== 'custom'; $('longRow').hidden = f !== 'main';
   $('orientRow').hidden = f === 'main' || f === 'custom'; $('dpiRow').hidden = o.unit !== 'cm';
   $('posRow').hidden = !main || Math.abs(o.mainAspect / (o.W / o.H) - 1) < 0.01;
   $('shareRow').hidden = !blockSizes().length;
   $('dimW').textContent = `${num.format(o.w)} ${o.unit}`; $('dimH').textContent = `${num.format(o.h)} ${o.unit}`;
+  showPins(g);
   for (const out of document.querySelectorAll('output')) out.textContent = $(out.htmlFor.value).value + (out.htmlFor.value === 'cols' ? '' : ' %');
   return g;
 }
@@ -156,19 +162,20 @@ function layout() {
 
 let worker = null;
 
-function update() { // anything that changes which photo goes where
+function update(keepFrom = null) { // anything that changes which photo goes where
+  prev = keepFrom;
   layout(); job = null; jobId++; buttons(); if (!saving) say('');
   clearTimeout(timer); timer = setTimeout(match, 120);
 }
 
 function match() {
   const g = layout();
-  const sizes = blockSizes(), share = $('share').value / 100;
-  if (!main) { g.blocks = layoutBlocks(null, g.cols, g.rows, sizes, share, seed); describe(g); return paintEmpty(g); }
+  const sizes = blockSizes(), share = $('share').value / 100, pinned = pinnedBlocks(pins, g.cols, g.rows);
+  if (!main) { g.blocks = layoutBlocks(null, g.cols, g.rows, sizes, share, seed, pinned); describe(g); return paintEmpty(g); }
   const { canvas: c, data } = main;
   const crop = coverCrop(c.width, c.height, g.W / g.H, $('pos').value / 100);
   const means = boxMeans(data, c.width, c.height, crop, g.cols * SUB, g.rows * SUB);
-  g.blocks = layoutBlocks(means, g.cols, g.rows, sizes, share, seed); describe(g);
+  g.blocks = layoutBlocks(means, g.cols, g.rows, sizes, share, seed, pinned); describe(g);
   if (!photos.length) return paintEmpty(g);
   const cellFeat = blockFeatures(means, g.cols, g.blocks);
   const photoFeat = new Float32Array(photos.length * FEAT);
@@ -177,6 +184,12 @@ function match() {
     if (p.aspect !== aspect) { p.aspect = aspect; p.feat = boxMeans(pixels(p.mini), p.mini.width, p.mini.height, coverCrop(p.mini.width, p.mini.height, aspect), SUB, SUB); }
     photoFeat.set(p.feat, i * FEAT);
   });
+  let keep = null;
+  if (prev) {
+    const old = new Map();
+    prev.cells.forEach((list, p) => list.forEach(i => old.set(prev.g.blocks[i].join(), p)));
+    keep = Int32Array.from(g.blocks, b => old.get(b.join()) ?? -1);
+  }
   const pending = { g, photos: [...photos], cellFeat, photoFeat }, id = ++jobId;
   worker?.terminate(); // an outdated run would only delay this one
   worker = new Worker('worker.js', { type: 'module' });
@@ -188,7 +201,7 @@ function match() {
     pending.means = photos.map((_, i) => meanRGB(photoFeat, i));
     job = pending; buttons(); repaint();
   };
-  worker.postMessage({ id, cellFeat, photoFeat, cols: g.cols, rows: g.rows, blocks: g.blocks, seed });
+  worker.postMessage({ id, cellFeat, photoFeat, cols: g.cols, rows: g.rows, blocks: g.blocks, seed, keep });
 }
 
 function cellRect(g, i, W, H) {
@@ -233,6 +246,47 @@ function paintEmpty(g) { // the sheet with its grid, filled with whatever is the
   g.blocks.forEach((_, i) => { const [x, y, w, h] = cellRect(g, i, W, H); ctx.fillRect(x, y, w, 2); ctx.fillRect(x, y, 2, h); });
 }
 
+// ---------- placing blocks by hand ----------
+
+let cursor = null; // block under the pointer or keyboard cursor
+const brush = () => +document.querySelector('[name=brush]:checked').value;
+
+function place(el, [x, y, s], g) {
+  Object.assign(el.style, { left: `${100 * x / g.cols}%`, top: `${100 * y / g.rows}%`, width: `${100 * s / g.cols}%`, height: `${100 * s / g.rows}%` });
+}
+
+function showPins(g) {
+  const on = brush() > 0;
+  $('stage').classList.toggle('placing', on); $('preview').tabIndex = on ? 0 : -1;
+  $('marks').replaceChildren(...(on ? pinnedBlocks(pins, g.cols, g.rows) : []).map(b => { const d = document.createElement('div'); place(d, b, g); return d; }));
+  $('unpin').hidden = !pins.length; $('unpin').textContent = `Gesetzte Blöcke entfernen (${pins.length})`;
+  $('brushHint').hidden = !on;
+  if (!on || (cursor && (cursor[0] + cursor[2] > g.cols || cursor[1] + cursor[2] > g.rows))) cursor = null;
+  showCursor(g);
+}
+
+const samePin = (b, g) => pinnedBlocks(pins, g.cols, g.rows).find(p => p.join() === b.join());
+
+function showCursor(g) {
+  $('ghost').hidden = !cursor;
+  if (cursor) { place($('ghost'), cursor, g); $('ghost').classList.toggle('remove', !!samePin(cursor, g)); }
+}
+
+function aim(e) { // block centred on the pointer, or the placed block of that size it points at
+  const r = $('preview').getBoundingClientRect(), g = grid(), s = Math.min(brush(), g.cols, g.rows);
+  const x = (e.clientX - r.left) / r.width * g.cols, y = (e.clientY - r.top) / r.height * g.rows;
+  const at = (v, n) => Math.min(n - s, Math.max(0, Math.round(v - s / 2)));
+  cursor = pinnedBlocks(pins, g.cols, g.rows).find(b => b[2] === s && x >= b[0] && x < b[0] + s && y >= b[1] && y < b[1] + s) ?? [at(x, g.cols), at(y, g.rows), s];
+  showCursor(g);
+}
+
+function togglePin() {
+  const g = grid(), hit = samePin(cursor, g);
+  pins = pins.filter(p => { const [b] = pinnedBlocks([p], g.cols, g.rows); return !b || !overlaps(b, cursor); });
+  if (!hit) pins.push({ u: (cursor[0] + cursor[2] / 2) / g.cols, v: (cursor[1] + cursor[2] / 2) / g.rows, s: cursor[2] });
+  update(job ?? prev);
+}
+
 // ---------- export ----------
 
 async function save() {
@@ -275,6 +329,7 @@ const buttons = () => { $('save').disabled = !job || saving; $('shuffle').disabl
 $('panel').addEventListener('submit', e => e.preventDefault());
 $('panel').addEventListener('input', e => {
   if (e.target.type === 'file') return;
+  if (e.target.name === 'brush') { cursor = null; return showPins(grid()); }
   if (e.target.id === 'bright' || e.target.id === 'colour') repaint(); else update();
 });
 $('mainFile').onchange = e => { setMain(e.target.files[0]); e.target.value = ''; };
@@ -284,9 +339,22 @@ $('shuffle').onclick = () => { seed++; update(); };
 $('save').onclick = save;
 $('guideOpen').onclick = () => $('guide').showModal();
 $('guide').onclick = e => { if (e.target === $('guide')) $('guide').close(); }; // click on the backdrop
-$('zoom').onclick = $('preview').onclick = () => {
+const toggleZoom = $('zoom').onclick = () => {
   const on = $('stage').classList.toggle('zoomed'); $('zoom').ariaPressed = on; $('zoom').textContent = on ? 'Verkleinern' : 'Vergrößern';
 };
+$('preview').onclick = e => { if (!brush()) return toggleZoom(); aim(e); togglePin(); };
+$('preview').onpointermove = e => { if (brush() && e.pointerType !== 'touch') aim(e); };
+$('preview').onpointerleave = () => { cursor = null; showCursor(); };
+$('preview').onkeydown = e => {
+  const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], Enter: [0, 0], ' ': [0, 0] }[e.key];
+  if (!brush() || !step) return;
+  e.preventDefault();
+  const g = grid(), s = Math.min(brush(), g.cols, g.rows), [x, y] = cursor ?? [Math.floor((g.cols - s) / 2), Math.floor((g.rows - s) / 2)];
+  const had = cursor, to = (v, n) => Math.min(n - s, Math.max(0, v));
+  cursor = [to(x + step[0], g.cols), to(y + step[1], g.rows), s]; showCursor(g);
+  if (had && !step[0] && !step[1]) togglePin();
+};
+$('unpin').onclick = () => { pins = []; update(job ?? prev); };
 for (const [id, take] of [['mainDrop', f => setMain(f[0])], ['library', addPhotos]]) {
   const el = $(id);
   el.addEventListener('dragover', () => el.classList.add('over'));

@@ -42,10 +42,15 @@ export function boxMeans(data, w, h, rect, gx, gy) {
  * Cover the grid with square blocks [x, y, size], measured in base tiles.
  * share is the area (0..1) given to sizes above 1. Large blocks prefer calm parts of the
  * main picture, so edges and faces keep the fine tiles. means may be null (no main picture yet).
+ * pinned blocks are placed first and do not count toward share.
  */
-export function layoutBlocks(means, cols, rows, sizes, share, seed = 1) {
+export function layoutBlocks(means, cols, rows, sizes, share, seed = 1, pinned = []) {
   const rand = rng(seed), taken = new Uint8Array(cols * rows), blocks = [], w = cols * SUB;
   const large = sizes.filter(s => s > 1 && s <= cols && s <= rows).sort((a, b) => b - a);
+  for (const [x, y, s] of pinned) {
+    for (let j = y; j < y + s; j++) taken.fill(1, j * cols + x, j * cols + x + s);
+    blocks.push([x, y, s]);
+  }
   let quota = share * cols * rows;
   large.forEach((s, k) => {
     const spots = [];
@@ -68,6 +73,23 @@ export function layoutBlocks(means, cols, rows, sizes, share, seed = 1) {
   });
   taken.forEach((t, i) => { if (!t) blocks.push([i % cols, Math.floor(i / cols), 1]); });
   return blocks;
+}
+
+export const overlaps = ([x, y, s], [u, v, t]) => x < u + t && u < x + s && y < v + t && v < y + s;
+
+/**
+ * Hand-placed blocks are stored as { u, v, s } with their centre as a fraction of the sheet, so they
+ * survive a change of grid. Where the current grid makes them collide, the newest one shows.
+ */
+export function pinnedBlocks(pins, cols, rows) {
+  const out = [];
+  for (const { u, v, s } of [...pins].reverse()) {
+    if (s > cols || s > rows) continue;
+    const at = (f, n) => Math.min(n - s, Math.max(0, Math.round(f * n - s / 2)));
+    const b = [at(u, cols), at(v, rows), s];
+    if (!out.some(o => overlaps(o, b))) out.push(b);
+  }
+  return out;
 }
 
 /** Turn a (cols*SUB) x (rows*SUB) mean grid into FEAT values per block. */
@@ -119,9 +141,9 @@ export const repeatRadius = n => Math.min(6, Math.floor((Math.sqrt(n) - 1) / 2))
 
 /**
  * Pick a photo index for every block. Largest first: they are the most visible, and it keeps
- * the repeatRadius guarantee valid for mixed sizes.
+ * the repeatRadius guarantee valid for mixed sizes. keep holds photos that must stay (-1 = free).
  */
-export function matchTiles(cellFeat, photoFeat, cols, rows, blocks, seed = 1) {
+export function matchTiles(cellFeat, photoFeat, cols, rows, blocks, seed = 1, keep = null) {
   const cells = descriptors(cellFeat), photos = descriptors(photoFeat);
   const n = photos.length / DIM, total = blocks.length, rand = rng(seed);
   const R = repeatRadius(n), cap = Math.ceil(total / n * 3);
@@ -131,13 +153,23 @@ export function matchTiles(cellFeat, photoFeat, cols, rows, blocks, seed = 1) {
   for (let i = total - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
   order.sort((a, b) => blocks[b][2] - blocks[a][2]);
 
+  const put = (c, p) => {
+    const [x, y, s] = blocks[c];
+    assign[c] = p; used[p]++;
+    for (let j = y; j < y + s; j++) owner.fill(p, j * cols + x, j * cols + x + s);
+  };
+  keep?.forEach((p, c) => { if (p >= 0) put(c, p); });
+
   for (const c of order) {
+    if (keep?.[c] >= 0) continue;
     const [cx, cy, s] = blocks[c];
     for (let y = Math.max(0, cy - R); y < Math.min(rows, cy + s + R); y++)
       for (let x = Math.max(0, cx - R); x < Math.min(cols, cx + s + R); x++) {
         const p = owner[y * cols + x]; if (p >= 0) blocked[p] = c;
       }
     let best = -1, bestD = Infinity, spare = -1, spareD = Infinity;
+    // Kept photos void the guarantee: if every photo is nearby already, allow a repeat.
+    if (keep && blocked.every(b => b === c)) blocked.fill(-1);
     for (let p = 0; p < n; p++) {
       if (blocked[p] === c) continue;
       const over = used[p] >= cap, factor = (1 + 0.5 * used[p] * n / total) * (1 + 0.1 * rand());
@@ -148,9 +180,7 @@ export function matchTiles(cellFeat, photoFeat, cols, rows, blocks, seed = 1) {
       if (d >= limit) continue;
       if (over) { spare = p; spareD = d; } else { best = p; bestD = d; }
     }
-    const pick = best >= 0 ? best : spare;
-    assign[c] = pick; used[pick]++;
-    for (let y = cy; y < cy + s; y++) owner.fill(pick, y * cols + cx, y * cols + cx + s);
+    put(c, best >= 0 ? best : spare);
   }
   return assign;
 }
