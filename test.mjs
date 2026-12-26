@@ -4,6 +4,7 @@ import { deflateRawSync } from 'node:zlib';
 import * as c from './core.js';
 import { readFileSync } from 'node:fs';
 import { FONTS, hitsText, measureText, outlineFor } from './text.js';
+import { a4Sheets, buildPdf, onePage } from './pdf.js';
 import { listZipImages } from './zip.js';
 import { pages } from './pages.mjs';
 import libheif from './libheif/libheif.mjs';
@@ -142,6 +143,25 @@ assert(!c.isDuplicate(img(() => [120, 160, 220]), img(() => [123, 163, 223])), '
 for (const head of [[0xFF, 0xD8, 0xFF, 0xE0, 0, 16, 0x4A, 0x46, 0x49, 0x46, 0, 1, 1, 0, 0, 1, 0, 1, 0, 0], [0xFF, 0xD8, 0xFF, 0xDB, ...Array(16).fill(0)]]) {
   const { header } = c.jpegDpiHeader(Uint8Array.from(head), 300);
   assert.deepEqual([...header.slice(13, 18)], [1, 1, 44, 1, 44]);
+}
+
+// PNG resolution: 300 dpi = 11811 per metre, checksum as other programs write it
+assert.equal(Buffer.from(c.pngDpiChunk(300)).toString('hex'), '000000097048597300002e2300002e230178a53f76');
+
+// PDF: every offset hits its object, the JPEG sits inside once and unchanged; A4 sheets cover the picture without a needless one
+{
+  const cm = 72 / 2.54, jpeg = new Blob([Uint8Array.of(0xFF, 0xD8, 1, 2, 3, 0xFF, 0xD9)]);
+  for (const pages of [onePage(30 * cm, 40 * cm), a4Sheets(30 * cm, 40 * cm)]) {
+    const pdf = Buffer.from(await buildPdf(jpeg, 300, 400, pages).arrayBuffer()).toString('latin1');
+    const xref = +pdf.match(/startxref\n(\d+)/)[1], offsets = [...pdf.slice(xref).matchAll(/^(\d{10}) 00000 n $/gm)].map(m => +m[1]);
+    assert(pdf.startsWith('xref', xref)); assert.equal(offsets.length, 4 + 2 * pages.length);
+    offsets.forEach((o, i) => assert(pdf.startsWith(`${i + 1} 0 obj\n`, o)));
+    assert.equal(pdf.split('\xFF\xD8\x01\x02\x03\xFF\xD9').length, 2);
+    for (const [, n, body] of pdf.matchAll(/<< \/Length (\d+) >>\nstream\n([\s\S]*?)\nendstream/g)) assert.equal(+n, body.length);
+  }
+  assert.match((await buildPdf(jpeg, 1, 1, onePage(30 * cm, 40 * cm)).text()), /MediaBox \[0 0 850\.394 1133\.858\]/);
+  // a sheet shows 19 x 27.7 cm, 1 cm of it again on the next
+  for (const [w, h, n] of [[10, 15, 1], [19, 27.7, 1], [27.7, 19, 1], [19.1, 27.7, 2], [37, 27.7, 2], [30, 40, 4]]) assert.equal(a4Sheets(w * cm, h * cm).length, n, `${w} x ${h}`);
 }
 
 // finer show-through: whole multiple of SUB, about 400 fields; boost keeps flat areas, widens an edge, stays in range

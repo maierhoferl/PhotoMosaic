@@ -124,6 +124,8 @@
   </fieldset>
 
   <footer>
+    <label id="kindRow"><span data-t="kind">文件类型</span><select id="kind"><option value="jpeg" data-t="kindJpeg">JPEG – 适合冲印服务</option><option value="png" data-t="kindPng">PNG – 无损，文件较大</option><option value="webp" data-t="kindWebp">WebP – 体积小，适合网页</option><option value="pdf" data-t="kindPdf">PDF – 单页，原始尺寸</option><option value="sheets" data-t="kindSheets">PDF – 用 A4 纸拼成海报</option></select></label>
+    <p id="sheetsHint" data-t="sheetsHint">请按 100% 打印，不要选择“适合页面”。沿左侧和上方的标记裁切每张纸，再对准相邻纸张上的标记粘贴。</p>
     <button type="button" id="save" disabled data-t="save">保存马赛克</button>
     <button type="button" id="shuffle" disabled data-t="shuffle">重新排列</button>
     <p id="status" role="status"></p>
@@ -174,7 +176,7 @@
   <section id="film">
     <h3 data-t="hHow">如何制作马赛克</h3>
     <canvas width="720" height="540" aria-hidden="true"></canvas>
-    <ol><li><button type="button" data-t="how1"><b>选择主图。</b> 使用设置顶部的区域。主体清晰、明暗对比强的图片效果最好，例如人脸。</button></li><li><button type="button" data-t="how2"><b>添加照片。</b> 选择或拖入图片，也可以是整个 ZIP 文件。明显重复的照片会被挑出，显示在照片下方，点击即可恢复。</button></li><li><button type="button" data-t="how3"><b>调整。</b> 预览会显示每次改动。点“放大”可以看得更近。</button></li><li><button type="button" data-t="how4"><b>保存马赛克。</b> 您会得到一张全分辨率 JPEG。之后可以更换主图或个别照片，再保存下一幅。</button></li></ol>
+    <ol><li><button type="button" data-t="how1"><b>选择主图。</b> 使用设置顶部的区域。主体清晰、明暗对比强的图片效果最好，例如人脸。</button></li><li><button type="button" data-t="how2"><b>添加照片。</b> 选择或拖入图片，也可以是整个 ZIP 文件。明显重复的照片会被挑出，显示在照片下方，点击即可恢复。</button></li><li><button type="button" data-t="how3"><b>调整。</b> 预览会显示每次改动。点“放大”可以看得更近。</button></li><li><button type="button" data-t="how4"><b>保存马赛克。</b> 您会得到一个全分辨率文件（JPEG、PNG 或 PDF）。之后可以更换主图或个别照片，再保存下一幅。</button></li></ol>
   </section>
 
   <h3 data-t="hWhy">为什么选择 PhotoMosaic</h3>

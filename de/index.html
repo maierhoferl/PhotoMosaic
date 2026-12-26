@@ -124,6 +124,8 @@
   </fieldset>
 
   <footer>
+    <label id="kindRow"><span data-t="kind">Dateityp</span><select id="kind"><option value="jpeg" data-t="kindJpeg">JPEG – für Fotodienste</option><option value="png" data-t="kindPng">PNG – verlustfrei, große Datei</option><option value="webp" data-t="kindWebp">WebP – klein, fürs Web</option><option value="pdf" data-t="kindPdf">PDF – eine Seite in Originalgröße</option><option value="sheets" data-t="kindSheets">PDF – Poster auf A4-Seiten</option></select></label>
+    <p id="sheetsHint" data-t="sheetsHint">Mit 100 % drucken, nicht „An Seite anpassen“. Jedes Blatt links und oben an den Marken schneiden und an den Marken des Nachbarblatts aufkleben.</p>
     <button type="button" id="save" disabled data-t="save">Mosaik speichern</button>
     <button type="button" id="shuffle" disabled data-t="shuffle">Neu mischen</button>
     <p id="status" role="status"></p>
@@ -174,7 +176,7 @@
   <section id="film">
     <h3 data-t="hHow">So entsteht ein Mosaik</h3>
     <canvas width="720" height="540" aria-hidden="true"></canvas>
-    <ol><li><button type="button" data-t="how1"><b>Hauptbild wählen.</b> Das Feld ganz oben in den Einstellungen. Klare Motive mit starkem Hell-Dunkel-Kontrast wirken am besten, etwa ein Gesicht.</button></li><li><button type="button" data-t="how2"><b>Fotos hinzufügen.</b> Bilder oder ganze ZIP-Dateien wählen oder hineinziehen. Offensichtliche Duplikate werden aussortiert. Du findest sie unter den Fotos und kannst sie per Klick zurückholen.</button></li><li><button type="button" data-t="how3"><b>Einstellen.</b> Die Vorschau zeigt jede Änderung. „Vergrößern“ holt sie näher heran.</button></li><li><button type="button" data-t="how4"><b>Mosaik speichern.</b> Du bekommst ein JPEG in voller Auflösung. Danach kannst du Hauptbild oder Fotos einzeln austauschen und das nächste Mosaik speichern.</button></li></ol>
+    <ol><li><button type="button" data-t="how1"><b>Hauptbild wählen.</b> Das Feld ganz oben in den Einstellungen. Klare Motive mit starkem Hell-Dunkel-Kontrast wirken am besten, etwa ein Gesicht.</button></li><li><button type="button" data-t="how2"><b>Fotos hinzufügen.</b> Bilder oder ganze ZIP-Dateien wählen oder hineinziehen. Offensichtliche Duplikate werden aussortiert. Du findest sie unter den Fotos und kannst sie per Klick zurückholen.</button></li><li><button type="button" data-t="how3"><b>Einstellen.</b> Die Vorschau zeigt jede Änderung. „Vergrößern“ holt sie näher heran.</button></li><li><button type="button" data-t="how4"><b>Mosaik speichern.</b> Du bekommst eine Datei in voller Auflösung, als JPEG, PNG oder PDF. Danach kannst du Hauptbild oder Fotos einzeln austauschen und das nächste Mosaik speichern.</button></li></ol>
   </section>
 
   <h3 data-t="hWhy">Warum PhotoMosaic</h3>

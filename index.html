@@ -124,6 +124,8 @@
   </fieldset>
 
   <footer>
+    <label id="kindRow"><span data-t="kind">File type</span><select id="kind"><option value="jpeg" data-t="kindJpeg">JPEG – for photo services</option><option value="png" data-t="kindPng">PNG – lossless, large file</option><option value="webp" data-t="kindWebp">WebP – small, for the web</option><option value="pdf" data-t="kindPdf">PDF – one page in original size</option><option value="sheets" data-t="kindSheets">PDF – poster on A4 sheets</option></select></label>
+    <p id="sheetsHint" data-t="sheetsHint">Print at 100 %, not “fit to page”. Cut each sheet at the marks on its left and top, then glue it onto its neighbour at the marks there.</p>
     <button type="button" id="save" disabled data-t="save">Save mosaic</button>
     <button type="button" id="shuffle" disabled data-t="shuffle">Shuffle</button>
     <p id="status" role="status"></p>
@@ -174,7 +176,7 @@
   <section id="film">
     <h3 data-t="hHow">How to make a mosaic</h3>
     <canvas width="720" height="540" aria-hidden="true"></canvas>
-    <ol><li><button type="button" data-t="how1"><b>Choose main picture.</b> Use the field at the top of the settings. Clear subjects with strong light and dark contrast work best, such as a face.</button></li><li><button type="button" data-t="how2"><b>Add photos.</b> Choose pictures or whole ZIP files, or drag them in. Obvious duplicates are sorted out. You find them below the photos and can bring them back with a click.</button></li><li><button type="button" data-t="how3"><b>Adjust.</b> The preview shows every change. “Enlarge” brings it closer.</button></li><li><button type="button" data-t="how4"><b>Save mosaic.</b> You get a JPEG in full resolution. Then you can swap the main picture or single photos and save the next mosaic.</button></li></ol>
+    <ol><li><button type="button" data-t="how1"><b>Choose main picture.</b> Use the field at the top of the settings. Clear subjects with strong light and dark contrast work best, such as a face.</button></li><li><button type="button" data-t="how2"><b>Add photos.</b> Choose pictures or whole ZIP files, or drag them in. Obvious duplicates are sorted out. You find them below the photos and can bring them back with a click.</button></li><li><button type="button" data-t="how3"><b>Adjust.</b> The preview shows every change. “Enlarge” brings it closer.</button></li><li><button type="button" data-t="how4"><b>Save mosaic.</b> You get a file in full resolution, as JPEG, PNG or PDF. Then you can swap the main picture or single photos and save the next mosaic.</button></li></ol>
   </section>
 
   <h3 data-t="hWhy">Why PhotoMosaic</h3>
