@@ -6,10 +6,11 @@ export const FEAT = SUB * SUB * 3; // RGB means per tile
 const luma = (r, g, b) => 0.299 * r + 0.587 * g + 0.114 * b;
 const clamp = v => Math.min(255, Math.max(0, v));
 
-/** Largest centred rect of the given aspect; pos (0..1) shifts it along the axis that overflows. */
-export function coverCrop(w, h, aspect, pos = 0.5) {
-  if (w / h > aspect) { const cw = h * aspect; return { x: (w - cw) * pos, y: 0, w: cw, h }; }
-  const ch = w / aspect; return { x: 0, y: (h - ch) * pos, w, h: ch };
+/** Largest rect of the given aspect, shrunk by zoom. cx and cy (0..1) place its centre, as far as it stays inside. */
+export function coverCrop(w, h, aspect, cx = 0.5, cy = 0.5, zoom = 1) {
+  const cw = Math.min(w, h * aspect) / zoom, ch = Math.min(h, w / aspect) / zoom;
+  const at = (c, size, part) => Math.min(size - part, Math.max(0, c * size - part / 2));
+  return { x: at(cx, w, cw), y: at(cy, h, ch), w: cw, h: ch };
 }
 
 /** Whole tiles only: tile height bends slightly so rows fill the sheet exactly. */

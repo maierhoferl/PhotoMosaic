@@ -33,6 +33,7 @@ let main = null;      // { canvas, data, name, blob? }
 let photos = [];      // { id, file: { name, open() }, blob, mini, w, h, fp }
 let dupes = [];
 let job = null;       // last finished match, everything needed to paint it
+let crop = { x: 0.5, y: 0.5 }; // centre of the part of the main picture in use, the zoom is in its slider
 let pins = [];        // hand-placed blocks { u, v, s }
 let texts = [];       // text boxes, see text.js
 let picked = null;    // the text box being edited
@@ -69,8 +70,50 @@ async function setMain(file) {
   badMain = []; showWarning();
   const t = $('mainThumb'), s = 180 / Math.max(main.canvas.width, main.canvas.height), small = scaled(main.canvas, main.canvas.width, main.canvas.height, s);
   t.width = small.width; t.height = small.height; t.getContext('2d').drawImage(small, 0, 0); t.hidden = false;
+  const v = $('cropView'), big = scaled(main.canvas, main.canvas.width, main.canvas.height, 588 / Math.max(main.canvas.width, main.canvas.height));
+  v.width = big.width; v.height = big.height; v.getContext('2d').drawImage(big, 0, 0);
+  crop = { x: 0.5, y: 0.5 }; $('cropZoom').value = 100;
   showMainLabel(); say(); update();
 }
+
+// ---------- crop ----------
+
+const mainCrop = g => coverCrop(main.canvas.width, main.canvas.height, g.W / g.H, crop.x, crop.y, $('cropZoom').value / 100);
+
+function showCrop(g) {
+  $('cropSet').hidden = !main;
+  if (!main) return;
+  const { width: w, height: h } = main.canvas, s = mainCrop(g);
+  Object.assign($('cropFrame').style, { left: `${100 * s.x / w}%`, top: `${100 * s.y / h}%`, width: `${100 * s.w / w}%`, height: `${100 * s.h / h}%` });
+  $('cropReset').disabled = crop.x === 0.5 && crop.y === 0.5 && +$('cropZoom').value === 100;
+}
+
+function moveCrop(dx, dy) { // from where the frame is seen, not from a centre beyond its reach
+  const { width: w, height: h } = main.canvas, s = mainCrop(output());
+  const to = (at, part, by) => Math.min(1 - part / 2, Math.max(part / 2, at + part / 2 + by));
+  crop = { x: to(s.x / w, s.w / w, dx), y: to(s.y / h, s.h / h, dy) };
+  update();
+}
+
+let grip = null; // last pointer position while the frame is dragged
+$('cropBox').onpointerdown = e => {
+  if (!e.isPrimary || e.button) return;
+  e.preventDefault(); $('cropFrame').focus({ preventScroll: true });
+  grip = [e.clientX, e.clientY]; $('cropBox').setPointerCapture(e.pointerId);
+};
+$('cropBox').onpointermove = e => {
+  if (!grip || !e.isPrimary) return;
+  const r = $('cropView').getBoundingClientRect(), [x, y] = grip;
+  grip = [e.clientX, e.clientY]; moveCrop((e.clientX - x) / r.width, (e.clientY - y) / r.height);
+};
+$('cropBox').onpointerup = $('cropBox').onpointercancel = e => { if (e.isPrimary) grip = null; };
+$('cropFrame').onkeydown = e => {
+  const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  if (!step) return;
+  e.preventDefault(); const by = e.shiftKey ? 0.05 : 0.01;
+  moveCrop(step[0] * by, step[1] * by);
+};
+$('cropReset').onclick = () => { crop = { x: 0.5, y: 0.5 }; $('cropZoom').value = 100; update(); };
 
 function showMainLabel() {
   if (main) $('mainLabel').textContent = t('mainSwap', { name: main.name });
@@ -193,7 +236,7 @@ function layout() {
   const g = grid(), o = g, f = $('format').value;
   $('customRow').hidden = f !== 'custom'; $('longRow').hidden = f !== 'main';
   $('orientRow').hidden = f === 'main' || f === 'custom'; $('dpiRow').hidden = o.unit !== 'cm';
-  $('posRow').hidden = !main || Math.abs(o.mainAspect / (o.W / o.H) - 1) < 0.01;
+  showCrop(g);
   $('shareRow').hidden = !blockSizes().length;
   const unit = o.unit === 'cm' ? t('cm') : o.unit;
   $('dimW').textContent = `${num.format(o.w)} ${unit}`; $('dimH').textContent = `${num.format(o.h)} ${unit}`;
@@ -217,14 +260,14 @@ function match() {
   const sizes = blockSizes(), share = $('share').value / 100, pinned = pinnedBlocks(pins, g.cols, g.rows);
   if (!main) { g.blocks = layoutBlocks(null, g.cols, g.rows, sizes, share, seed, pinned); describe(g); return paintEmpty(g); }
   const { canvas: c, data } = main, inside = texts.filter(b => b.inside);
-  const crop = coverCrop(c.width, c.height, g.W / g.H, $('pos').value / 100);
+  const part = mainCrop(g);
   const sub = traceSub(g.cols, g.rows), fw = g.cols * sub, fh = g.rows * sub;
   let want; // the main picture on the fine grid it shows through on; matching uses the coarser SUB grid
   if (inside.length) { // the photos have to form the letters, so these become part of the main picture
     const [sheet, ctx] = makeCanvas(...(k => [g.W * k, g.H * k])(MAIN / Math.max(g.W, g.H))), { width: w, height: h } = sheet;
-    ctx.drawImage(c, crop.x, crop.y, crop.w, crop.h, 0, 0, w, h); drawTexts(ctx, inside, w, h);
+    ctx.drawImage(c, part.x, part.y, part.w, part.h, 0, 0, w, h); drawTexts(ctx, inside, w, h);
     want = boxMeans(pixels(sheet), w, h, { x: 0, y: 0, w, h }, fw, fh);
-  } else want = boxMeans(data, c.width, c.height, crop, fw, fh);
+  } else want = boxMeans(data, c.width, c.height, part, fw, fh);
   want = boostDetail(want, fw, fh);
   const means = shrinkMeans(want, fw, fh, sub / SUB);
   g.blocks = layoutBlocks(means, g.cols, g.rows, sizes, share, seed, pinned); describe(g);
@@ -280,7 +323,7 @@ function paintEmpty(g) { // the sheet with its grid, filled with whatever is the
   cancelAnimationFrame(frame);
   if (!main && !photos.length) { paintEye(g); return paintTexts(); }
   const ctx = previewContext(g), { width: W, height: H } = ctx.canvas;
-  if (main) { const c = main.canvas, s = coverCrop(c.width, c.height, g.W / g.H, $('pos').value / 100); ctx.drawImage(c, s.x, s.y, s.w, s.h, 0, 0, W, H); }
+  if (main) { const s = mainCrop(g); ctx.drawImage(main.canvas, s.x, s.y, s.w, s.h, 0, 0, W, H); }
   photos.slice(0, g.blocks.length).forEach((p, i) => { const s = coverCrop(p.mini.width, p.mini.height, g.aspect); ctx.drawImage(p.mini, s.x, s.y, s.w, s.h, ...cellRect(g, i, W, H)); });
   ctx.fillStyle = main ? '#ffffff80' : '#c4c4c4';
   g.blocks.forEach((_, i) => { const [x, y, w, h] = cellRect(g, i, W, H); ctx.fillRect(x, y, w, 2); ctx.fillRect(x, y, 2, h); });
@@ -502,7 +545,7 @@ async function storeSession() {
   try {
     const now = main, all = [...photos, ...dupes].map(p => ({ id: p.id, name: p.file.name, blob: p.blob }));
     const state = {
-      photos: photos.map(p => p.id), dupes: dupes.map(p => p.id), pins, seed, texts,
+      photos: photos.map(p => p.id), dupes: dupes.map(p => p.id), pins, seed, texts, crop,
       settings: Object.fromEntries(settings().map(el => [settingKey(el), /checkbox|radio/.test(el.type) ? el.checked : el.value])),
     };
     if (now) { now.blob ??= await toJpeg(now.canvas, 0.95); state.main = { name: now.name, bytes: await now.blob.arrayBuffer() }; }
@@ -529,6 +572,12 @@ async function restoreSession(state) {
   if (state.main) {
     const blob = new Blob([state.main.bytes], { type: 'image/jpeg' });
     await setMain(new File([blob], state.main.name)); if (main) main.blob = blob; // no second JPEG generation
+    $('cropZoom').value = state.settings.cropZoom ?? 100; // a new main picture has reset it
+    if (state.crop) crop = state.crop;
+    else if (main && state.settings.pos) { // older sessions: 0 to 100 along the side that overflows
+      const { width: w, height: h } = main.canvas, s = mainCrop(output()), at = (size, part) => (part / 2 + (size - part) * state.settings.pos / 100) / size;
+      crop = { x: at(w, s.w), y: at(h, s.h) };
+    }
   }
   const ids = [...state.photos, ...state.dupes], found = [];
   await eachPhoto(ids, async (id, i) => {

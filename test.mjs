@@ -11,8 +11,10 @@ import libheif from './libheif/libheif.mjs';
 import { decodeHeic, isHeic } from './heic.js';
 
 // crop
+assert.deepEqual(c.coverCrop(200, 100, 1, 0.5, 0.5, 2), { x: 75, y: 25, w: 50, h: 50 });
+assert.deepEqual(c.coverCrop(200, 100, 2, 1, 0, 4), { x: 150, y: 0, w: 50, h: 25 }, 'the frame stays on the picture');
 assert.deepEqual(c.coverCrop(200, 100, 1, 0), { x: 0, y: 0, w: 100, h: 100 });
-assert.deepEqual(c.coverCrop(100, 200, 1, 1), { x: 0, y: 100, w: 100, h: 100 });
+assert.deepEqual(c.coverCrop(100, 200, 1, 0.5, 1), { x: 0, y: 100, w: 100, h: 100 });
 
 // correction: applying multiply then screen to the mean must hit the target
 const apply = (m, { mul, scr }) => m.map((v, i) => { const a = v * mul[i] / 255; return 255 - (255 - a) * (255 - scr[i]) / 255; });

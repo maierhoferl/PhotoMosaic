@@ -34,7 +34,7 @@ h1 { margin: 0; display: grid; gap: 14px; font: 600 18px/1.25 var(--display); }
 :lang(ur) h1 { line-height: 1.8; }
 h1 img { height: 60px; width: auto; }
 :lang(ur) h2 { line-height: 1.8; }
-header p, #tileInfo, #brushHint, #keepHint, #textHint, #textInside, #sheetsHint { color: var(--pale); }
+header p, #tileInfo, #brushHint, #cropHint, #keepHint, #textHint, #textInside, #sheetsHint { color: var(--pale); }
 header { display: grid; gap: 18px; padding: 0 14px 10px; }
 .top { display: flex; justify-content: space-between; align-items: center; gap: 14px; }
 .lang { position: relative; align-self: start; margin: -6px 0; margin-inline-end: -9px; display: grid; place-items: center; width: 40px; height: 36px; border: 1px solid transparent; border-radius: 4px; font-size: 24px; line-height: 1; }
@@ -49,6 +49,9 @@ fieldset label:not(.chip, .check) { display: grid; gap: 4px; min-width: 0; align
 label > span:has(output) { display: flex; justify-content: space-between; gap: 12px; }
 .row { display: flex; gap: 10px; } .row > * { flex: 1; min-width: 0; }
 #textEdit { display: grid; gap: 14px; } #textEdit #textColorRow { flex: 0 0 72px; }
+#cropBox { position: relative; overflow: hidden; justify-self: center; cursor: move; touch-action: none; }
+#cropView { display: block; max-width: 100%; max-height: 260px; }
+#cropFrame { position: absolute; border: 2px solid #fff; box-shadow: 0 0 0 999px #000a; } #panel #cropFrame:focus-visible { outline: 2px solid var(--gold); outline-offset: -4px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; } .chips > span { flex-basis: 100%; }
 .chip { position: relative; padding: 5px 9px; border: 1px solid var(--edge); border-radius: 4px; cursor: pointer; }
 .chip input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }

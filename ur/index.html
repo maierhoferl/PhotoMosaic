@@ -55,6 +55,14 @@
     <span id="mainLabel"></span>
   </label>
 
+  <fieldset id="cropSet" hidden>
+    <legend data-t="crop">کراپ</legend>
+    <div id="cropBox"><canvas id="cropView" width="1" height="1" aria-hidden="true"></canvas><div id="cropFrame" tabindex="0" role="group" data-aria="pos" aria-describedby="cropHint"></div></div>
+    <p id="cropHint" data-t="cropHint">فریم کو گھسیٹیں، یا اس پر کلک کر کے تیر والی کلیدیں استعمال کریں۔</p>
+    <label><span><span data-t="cropZoom">زوم</span> <output for="cropZoom"></output></span><input type="range" id="cropZoom" min="100" max="400" value="100"></label>
+    <button type="button" id="cropReset" data-t="cropReset">ری سیٹ کریں</button>
+  </fieldset>
+
   <fieldset>
     <legend data-t="output">آؤٹ پٹ</legend>
     <label><span data-t="format">سائز</span><select id="format"></select></label>
@@ -68,7 +76,6 @@
       <label id="orientRow"><span data-t="orient">رخ</span><select id="orient"><option value="auto" data-t="orientAuto">مرکزی تصویر جیسا</option><option value="l" data-t="landscape">افقی</option><option value="p" data-t="portrait">عمودی</option></select></label>
       <label id="dpiRow"><span data-t="dpi">ریزولیوشن</span><select id="dpi"><option value="300">&#x2066;300 dpi&#x2069;</option><option value="200">&#x2066;200 dpi&#x2069;</option><option value="150">&#x2066;150 dpi&#x2069;</option></select></label>
     </div>
-    <label id="posRow"><span data-t="pos">کراپ کھسکائیں</span><input type="range" id="pos" min="0" max="100" value="50" dir="ltr"></label>
   </fieldset>
 
   <fieldset>

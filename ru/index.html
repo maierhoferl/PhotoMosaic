@@ -55,6 +55,14 @@
     <span id="mainLabel"></span>
   </label>
 
+  <fieldset id="cropSet" hidden>
+    <legend data-t="crop">Кадр</legend>
+    <div id="cropBox"><canvas id="cropView" width="1" height="1" aria-hidden="true"></canvas><div id="cropFrame" tabindex="0" role="group" data-aria="pos" aria-describedby="cropHint"></div></div>
+    <p id="cropHint" data-t="cropHint">Перетащите рамку или щёлкните по ней и двигайте клавишами со стрелками.</p>
+    <label><span><span data-t="cropZoom">Масштаб</span> <output for="cropZoom"></output></span><input type="range" id="cropZoom" min="100" max="400" value="100"></label>
+    <button type="button" id="cropReset" data-t="cropReset">Сбросить</button>
+  </fieldset>
+
   <fieldset>
     <legend data-t="output">Результат</legend>
     <label><span data-t="format">Формат</span><select id="format"></select></label>
@@ -68,7 +76,6 @@
       <label id="orientRow"><span data-t="orient">Ориентация</span><select id="orient"><option value="auto" data-t="orientAuto">Как у главного</option><option value="l" data-t="landscape">Альбомная</option><option value="p" data-t="portrait">Портретная</option></select></label>
       <label id="dpiRow"><span data-t="dpi">Разрешение</span><select id="dpi"><option value="300">&#x2066;300 dpi&#x2069;</option><option value="200">&#x2066;200 dpi&#x2069;</option><option value="150">&#x2066;150 dpi&#x2069;</option></select></label>
     </div>
-    <label id="posRow"><span data-t="pos">Сдвинуть кадр</span><input type="range" id="pos" min="0" max="100" value="50" dir="ltr"></label>
   </fieldset>
 
   <fieldset>

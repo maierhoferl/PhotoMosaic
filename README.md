@@ -6,6 +6,7 @@
 
 Baut aus einem Hauptbild und beliebig vielen Fotos ein druckfähiges Mosaik. Alles läuft im Browser, kein Bild verlässt das Gerät.
 
+- Hauptbild zoomen (bis 400 %) und Ausschnitt per Rahmen verschieben
 - Kacheln einheitlich oder gemischt mit größeren Blöcken (2 × 2, 3 × 3, 4 × 4), Flächenanteil einstellbar, einzelne Blöcke per Klick in die Vorschau setzbar
 - Fotos auf Wunsch zufällig gedreht und überlappend, wie lose hingelegte Abzüge
 - Hauptbild scheint auf Wunsch durch: feine Konturen erscheinen auch innerhalb der Kacheln, Stärke einstellbar
