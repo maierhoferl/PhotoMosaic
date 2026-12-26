@@ -32,15 +32,15 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/bn/","description":"আপনার ছবিগুলো দিয়ে একটি বড় ছবি বানান, A0 পর্যন্ত প্রিন্টের জন্য প্রস্তুত। বিনামূল্যে, বিজ্ঞাপন, আপলোড বা অ্যাকাউন্ট ছাড়া। সবকিছু আপনার ব্রাউজারেই চলে।","inLanguage":"bn","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["বিজ্ঞাপনহীন। ব্যানার নেই, ট্র্যাকার নেই, জলছাপ নেই। আপনি শুধু নিজের ছবিই দেখেন।","লোকাল। সব হিসাব আপনার নিজের ডিভাইসেই, ব্রাউজারের ভেতরে হয়। কিছু ইনস্টল করতে হয় না।","ব্যক্তিগত। আপনার ছবি কখনও আপলোড হয় না। পেজটি ব্রাউজারকে সব ধরনের স্থানান্তর আটকানোর নির্দেশও দেয়।","শক্তিশালী। শত শত ছবি, পুরো ZIP ফাইল, নানা আকারের ব্লক, কাত করা ছবি। সীমা শুধু আপনার ডিভাইসের মেমোরি।","প্রিন্টের জন্য প্রস্তুত। 10 × 15 সেমি ছবি থেকে A0 পোস্টার পর্যন্ত, সর্বোচ্চ 300 dpi।","বিনামূল্যে। অ্যাকাউন্ট নেই, ট্রায়াল নেই, পেইড সংস্করণ নেই।"]}</script>
 <!-- /seo -->
-<link rel="icon" href="../icon.svg">
-<link rel="stylesheet" href="../style.css">
-<script type="module" src="../app.js"></script>
+<link rel="icon" href="../icon.svg?v=6de00b11">
+<link rel="stylesheet" href="../style.css?v=6de00b11">
+<script type="module" src="../app.js?v=6de00b11"></script>
 </head>
 <body>
 <form id="panel" autocomplete="off">
   <header>
     <div class="top">
-      <h1><img src="../logo.svg" alt="PhotoMosaic"> <span data-t="h1">বিনামূল্যে ফটো মোজাইক তৈরি করুন</span></h1>
+      <h1><img src="../logo.svg?v=6de00b11" alt="PhotoMosaic"> <span data-t="h1">বিনামূল্যে ফটো মোজাইক তৈরি করুন</span></h1>
       <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
     </div>
     <div class="top">
@@ -55,6 +55,14 @@
     <span id="mainLabel"></span>
   </label>
 
+  <fieldset id="cropSet" hidden>
+    <legend data-t="crop">ক্রপ</legend>
+    <div id="cropBox"><canvas id="cropView" width="1" height="1" aria-hidden="true"></canvas><div id="cropFrame" tabindex="0" role="group" data-aria="pos" aria-describedby="cropHint"></div></div>
+    <p id="cropHint" data-t="cropHint">ফ্রেমটি টেনে সরান, অথবা এতে ক্লিক করে তীর কী ব্যবহার করুন।</p>
+    <label><span><span data-t="cropZoom">জুম</span> <output for="cropZoom"></output></span><input type="range" id="cropZoom" min="100" max="400" value="100"></label>
+    <button type="button" id="cropReset" data-t="cropReset">রিসেট করুন</button>
+  </fieldset>
+
   <fieldset>
     <legend data-t="output">আউটপুট</legend>
     <label><span data-t="format">মাপ</span><select id="format"></select></label>
@@ -68,26 +76,29 @@
       <label id="orientRow"><span data-t="orient">দিক</span><select id="orient"><option value="auto" data-t="orientAuto">মূল ছবির মতো</option><option value="l" data-t="landscape">আড়াআড়ি</option><option value="p" data-t="portrait">খাড়া</option></select></label>
       <label id="dpiRow"><span data-t="dpi">রেজোলিউশন</span><select id="dpi"><option value="300">&#x2066;300 dpi&#x2069;</option><option value="200">&#x2066;200 dpi&#x2069;</option><option value="150">&#x2066;150 dpi&#x2069;</option></select></label>
     </div>
-    <label id="posRow"><span data-t="pos">ক্রপ সরান</span><input type="range" id="pos" min="0" max="100" value="50" dir="ltr"></label>
   </fieldset>
 
   <fieldset>
     <legend data-t="tiles">টাইল</legend>
     <label><span><span data-t="cols">প্রতি সারিতে টাইল</span> <output for="cols"></output></span><input type="range" id="cols" min="10" max="150" value="20"></label>
     <label><span data-t="shape">আকৃতি</span><select id="aspect"><option value="1" data-shape="square 1:1"></option><option value="1.5" data-shape="landscape 3:2"></option><option value="1.3333" data-shape="landscape 4:3"></option><option value="0.75" data-shape="portrait 3:4"></option><option value="0.6667" data-shape="portrait 2:3"></option></select></label>
+    <label><span><span data-t="tilt">ফটো ঘোরান</span> <output for="tilt"></output></span><input type="range" id="tilt" min="0" max="30" value="0"></label>
+    <p id="tileInfo"></p>
+  </fieldset>
+
+  <fieldset>
+    <legend data-t="blocks">ব্লক</legend>
     <div class="chips" role="group" aria-labelledby="sizesLabel">
       <span id="sizesLabel" data-t="mix">বড় ব্লক মেশান</span>
       <label class="chip"><input type="checkbox" name="size" value="2"><span>2 × 2</span></label><label class="chip"><input type="checkbox" name="size" value="3"><span>3 × 3</span></label><label class="chip"><input type="checkbox" name="size" value="4"><span>4 × 4</span></label>
     </div>
     <label id="shareRow" hidden><span><span data-t="share">বড় ব্লকের এলাকা</span> <output for="share"></output></span><input type="range" id="share" min="5" max="100" value="50"></label>
-    <label><span><span data-t="tilt">ফটো ঘোরান</span> <output for="tilt"></output></span><input type="range" id="tilt" min="0" max="30" value="0"></label>
     <div class="chips" role="radiogroup" aria-labelledby="brushLabel">
       <span id="brushLabel" data-t="brush">ক্লিক করে ব্লক বসান</span>
       <label class="chip"><input type="radio" name="brush" value="0" checked><span data-t="off">বন্ধ</span></label><label class="chip"><input type="radio" name="brush" value="1"><span>1 × 1</span></label><label class="chip"><input type="radio" name="brush" value="2"><span>2 × 2</span></label><label class="chip"><input type="radio" name="brush" value="3"><span>3 × 3</span></label><label class="chip"><input type="radio" name="brush" value="4"><span>4 × 4</span></label>
     </div>
     <p id="brushHint" hidden data-t="brushHint">ব্লক বসাতে প্রিভিউতে ক্লিক করুন। সরাতে একই মাপের বসানো ব্লকে ক্লিক করুন।</p>
     <button type="button" id="unpin" hidden></button>
-    <p id="tileInfo"></p>
   </fieldset>
 
   <fieldset>

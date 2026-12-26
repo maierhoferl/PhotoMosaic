@@ -32,15 +32,15 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/zh/","description":"把你的照片拼成一幅大图，最大可打印 A0 尺寸。免费、无广告、无需上传、无需注册，全部在你的浏览器中本地完成。","inLanguage":"zh","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["无广告。没有横幅，没有跟踪器，没有水印。你只会看到自己的图片。","本地运行。所有计算都由你自己的设备在浏览器中完成，无需安装。","保护隐私。图片绝不会上传。页面还会让浏览器阻止任何传输。","功能强大。数百张照片、整个 ZIP 压缩包、多种大小的图块、倾斜的照片，唯一的限制是设备内存。","可直接打印。从 10 × 15 厘米的照片到 A0 海报，最高 300 dpi。","免费。无需注册，没有试用期，也没有付费版。"]}</script>
 <!-- /seo -->
-<link rel="icon" href="../icon.svg">
-<link rel="stylesheet" href="../style.css">
-<script type="module" src="../app.js"></script>
+<link rel="icon" href="../icon.svg?v=6de00b11">
+<link rel="stylesheet" href="../style.css?v=6de00b11">
+<script type="module" src="../app.js?v=6de00b11"></script>
 </head>
 <body>
 <form id="panel" autocomplete="off">
   <header>
     <div class="top">
-      <h1><img src="../logo.svg" alt="PhotoMosaic"> <span data-t="h1">免费制作照片马赛克</span></h1>
+      <h1><img src="../logo.svg?v=6de00b11" alt="PhotoMosaic"> <span data-t="h1">免费制作照片马赛克</span></h1>
       <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
     </div>
     <div class="top">
@@ -55,6 +55,14 @@
     <span id="mainLabel"></span>
   </label>
 
+  <fieldset id="cropSet" hidden>
+    <legend data-t="crop">裁剪</legend>
+    <div id="cropBox"><canvas id="cropView" width="1" height="1" aria-hidden="true"></canvas><div id="cropFrame" tabindex="0" role="group" data-aria="pos" aria-describedby="cropHint"></div></div>
+    <p id="cropHint" data-t="cropHint">拖动选框，或点击选框后用方向键移动。</p>
+    <label><span><span data-t="cropZoom">缩放</span> <output for="cropZoom"></output></span><input type="range" id="cropZoom" min="100" max="400" value="100"></label>
+    <button type="button" id="cropReset" data-t="cropReset">重置</button>
+  </fieldset>
+
   <fieldset>
     <legend data-t="output">输出</legend>
     <label><span data-t="format">尺寸</span><select id="format"></select></label>
@@ -68,26 +76,29 @@
       <label id="orientRow"><span data-t="orient">方向</span><select id="orient"><option value="auto" data-t="orientAuto">与主图相同</option><option value="l" data-t="landscape">横向</option><option value="p" data-t="portrait">纵向</option></select></label>
       <label id="dpiRow"><span data-t="dpi">分辨率</span><select id="dpi"><option value="300">&#x2066;300 dpi&#x2069;</option><option value="200">&#x2066;200 dpi&#x2069;</option><option value="150">&#x2066;150 dpi&#x2069;</option></select></label>
     </div>
-    <label id="posRow"><span data-t="pos">移动裁剪位置</span><input type="range" id="pos" min="0" max="100" value="50" dir="ltr"></label>
   </fieldset>
 
   <fieldset>
     <legend data-t="tiles">拼块</legend>
     <label><span><span data-t="cols">每行拼块数</span> <output for="cols"></output></span><input type="range" id="cols" min="10" max="150" value="20"></label>
     <label><span data-t="shape">形状</span><select id="aspect"><option value="1" data-shape="square 1:1"></option><option value="1.5" data-shape="landscape 3:2"></option><option value="1.3333" data-shape="landscape 4:3"></option><option value="0.75" data-shape="portrait 3:4"></option><option value="0.6667" data-shape="portrait 2:3"></option></select></label>
+    <label><span><span data-t="tilt">旋转照片</span> <output for="tilt"></output></span><input type="range" id="tilt" min="0" max="30" value="0"></label>
+    <p id="tileInfo"></p>
+  </fieldset>
+
+  <fieldset>
+    <legend data-t="blocks">大拼块</legend>
     <div class="chips" role="group" aria-labelledby="sizesLabel">
       <span id="sizesLabel" data-t="mix">混入更大的拼块</span>
       <label class="chip"><input type="checkbox" name="size" value="2"><span>2 × 2</span></label><label class="chip"><input type="checkbox" name="size" value="3"><span>3 × 3</span></label><label class="chip"><input type="checkbox" name="size" value="4"><span>4 × 4</span></label>
     </div>
     <label id="shareRow" hidden><span><span data-t="share">大拼块所占面积</span> <output for="share"></output></span><input type="range" id="share" min="5" max="100" value="50"></label>
-    <label><span><span data-t="tilt">旋转照片</span> <output for="tilt"></output></span><input type="range" id="tilt" min="0" max="30" value="0"></label>
     <div class="chips" role="radiogroup" aria-labelledby="brushLabel">
       <span id="brushLabel" data-t="brush">点击放置拼块</span>
       <label class="chip"><input type="radio" name="brush" value="0" checked><span data-t="off">关</span></label><label class="chip"><input type="radio" name="brush" value="1"><span>1 × 1</span></label><label class="chip"><input type="radio" name="brush" value="2"><span>2 × 2</span></label><label class="chip"><input type="radio" name="brush" value="3"><span>3 × 3</span></label><label class="chip"><input type="radio" name="brush" value="4"><span>4 × 4</span></label>
     </div>
     <p id="brushHint" hidden data-t="brushHint">点击预览可放置拼块。点击已放置的同尺寸拼块可将其移除。</p>
     <button type="button" id="unpin" hidden></button>
-    <p id="tileInfo"></p>
   </fieldset>
 
   <fieldset>
