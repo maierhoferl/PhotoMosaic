@@ -1,0 +1,299 @@
+import { SUB, FEAT, coverCrop, gridFor, boxMeans, layoutBlocks, blockFeatures, meanRGB, correction, fingerprint, isDuplicate, jpegDpiHeader } from './core.js';
+import { listZipImages } from './zip.js';
+
+const $ = id => document.getElementById(id);
+const num = new Intl.NumberFormat('de', { maximumFractionDigits: 1 });
+const MINI = 96, CACHE = 512, MAIN = 1600, PREVIEW = 1800;
+
+const FORMATS = {
+  'Fotoabzug und Poster': [[10, 15], [13, 18], [20, 20], [20, 30], [30, 30], [30, 40], [40, 60], [50, 70], [60, 90]].map(([w, h]) => [`${w} × ${h} cm`, w, h, 'cm']),
+  'DIN': [['A4', 21, 29.7], ['A3', 29.7, 42], ['A2', 42, 59.4], ['A1', 59.4, 84.1], ['A0', 84.1, 118.9]].map(f => [...f, 'cm']),
+  'Bildschirm': [['Full HD', 1080, 1920], ['QHD', 1440, 2560], ['4K', 2160, 3840], ['5K', 2880, 5120], ['Quadrat', 2160, 2160]].map(([n, w, h]) => [`${n}, ${h} × ${w} px`, w, h, 'px']),
+};
+$('format').append(new Option('Seitenverhältnis des Hauptbilds', 'main'), new Option('Eigenes Maß', 'custom'));
+for (const [label, list] of Object.entries(FORMATS)) {
+  const g = document.createElement('optgroup'); g.label = label;
+  for (const [name, w, h, unit] of list) g.append(new Option(name, JSON.stringify([w, h, unit])));
+  $('format').append(g);
+}
+$('format').value = JSON.stringify([30, 40, 'cm']);
+
+let main = null;      // { canvas, data }
+let photos = [];      // { file: { name, open() }, blob, mini, w, h, fp }
+let dupes = [];
+let job = null;       // last finished match, everything needed to paint it
+let seed = 1, jobId = 0, timer = 0, frame = 0, saving = false, importing = false;
+
+// ---------- images ----------
+
+function makeCanvas(w, h, readback = true) {
+  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h));
+  const ctx = c.getContext('2d', { willReadFrequently: readback, alpha: false });
+  if (!ctx) throw new Error('canvas');
+  ctx.imageSmoothingQuality = 'high';
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); // transparent images land on white
+  return [c, ctx];
+}
+function scaled(src, w, h, scale) {
+  const [c, ctx] = makeCanvas(w * scale, h * scale);
+  ctx.drawImage(src, 0, 0, c.width, c.height);
+  return c;
+}
+const pixels = c => c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+const toJpeg = (c, q) => new Promise((ok, fail) => c.toBlob(b => b ? ok(b) : fail(new Error('encode')), 'image/jpeg', q));
+
+async function setMain(file) {
+  if (!file) return;
+  try {
+    const bmp = await createImageBitmap(file);
+    const canvas = scaled(bmp, bmp.width, bmp.height, Math.min(1, MAIN / Math.max(bmp.width, bmp.height)));
+    bmp.close();
+    main = { canvas, data: pixels(canvas) };
+  } catch { return say(`„${file.name}“ lässt sich nicht öffnen. Nimm ein JPEG, PNG oder WebP.`); }
+  const t = $('mainThumb'), s = 180 / Math.max(main.canvas.width, main.canvas.height), small = scaled(main.canvas, main.canvas.width, main.canvas.height, s);
+  t.width = small.width; t.height = small.height; t.getContext('2d').drawImage(small, 0, 0); t.hidden = false;
+  $('mainLabel').textContent = `${file.name} – klicken zum Austauschen`;
+  say(''); update();
+}
+
+async function readPhoto(file) {
+  const bmp = await createImageBitmap(await file.open()), { width: w, height: h } = bmp, short = Math.min(w, h);
+  const mid = scaled(bmp, w, h, Math.min(1, CACHE / short)); bmp.close();
+  const mini = scaled(mid, mid.width, mid.height, Math.min(1, MINI / Math.min(mid.width, mid.height)));
+  return { file, w, h, mini, blob: await toJpeg(mid, 0.9), fp: { ...fingerprint(pixels(mini), mini.width, mini.height), aspect: w / h } };
+}
+
+async function addPhotos(files) {
+  const picked = [...files];
+  if (!picked.length || importing) return;
+  importing = true; $('libFiles').disabled = $('clear').disabled = true;
+  const bar = $('progress'); bar.hidden = false; bar.removeAttribute('value');
+  const notes = []; files = [];
+  for (const f of picked) {
+    if (!/\.zip$/i.test(f.name)) { files.push({ name: f.name, open: async () => f }); continue; }
+    try {
+      const found = await listZipImages(f);
+      for (const image of found) files.push(image);
+      if (!found.length) notes.push(`keine Bilder in „${f.name}“`);
+    } catch { notes.push(`„${f.name}“ ist kein lesbares ZIP`); }
+  }
+  bar.max = files.length || 1; bar.value = 0;
+  let next = 0, bad = 0;
+  const work = async () => {
+    while (next < files.length) {
+      const file = files[next++];
+      try {
+        const p = await readPhoto(file), i = photos.findIndex(q => isDuplicate(p.fp, q.fp));
+        if (i >= 0) { // keep the sharper copy
+          const better = p.w * p.h > photos[i].w * photos[i].h;
+          dupes.push(better ? photos[i] : p); if (better) photos[i] = p;
+        } else photos.push(p);
+      } catch { bad++; }
+      bar.value++;
+    }
+  };
+  await Promise.all([work(), work(), work(), work()]);
+  importing = false; $('libFiles').disabled = $('clear').disabled = false; bar.hidden = true;
+  showLibrary([...notes, bad && `${bad} nicht lesbar (HEIC öffnet nur Safari)`]);
+}
+
+function showLibrary(notes = []) {
+  $('dupes').firstElementChild.textContent = dupes.length === 1 ? '1 Duplikat entfernt' : `${dupes.length} Duplikate entfernt`;
+  $('libInfo').textContent = [photos.length ? `${photos.length} ${photos.length === 1 ? 'Foto' : 'Fotos'}` : 'Noch keine Fotos. Bilder oder ZIP-Dateien auswählen oder hierher ziehen.', dupes.length && $('dupes').firstElementChild.textContent, ...notes].filter(Boolean).join(', ');
+  $('clear').hidden = !photos.length;
+  $('thumbs').replaceChildren(...photos.map(p => {
+    const d = document.createElement('div'), b = document.createElement('button');
+    b.type = 'button'; b.textContent = '×'; b.ariaLabel = b.title = `${p.file.name} entfernen`;
+    b.onclick = () => { photos = photos.filter(q => q !== p); showLibrary(); };
+    d.append(p.mini, b); return d;
+  }));
+  $('dupes').hidden = !dupes.length;
+  $('dupeThumbs').replaceChildren(...dupes.map(p => {
+    const b = document.createElement('button'); b.type = 'button'; b.ariaLabel = b.title = `${p.file.name} aufnehmen`; b.append(p.mini);
+    b.onclick = () => { dupes = dupes.filter(q => q !== p); photos.push(p); showLibrary(); };
+    return b;
+  }));
+  update();
+}
+
+// ---------- layout ----------
+
+function output() {
+  const f = $('format').value, mainAspect = main ? main.canvas.width / main.canvas.height : 4 / 3;
+  const positive = id => Math.max(1, +$(id).value || 1);
+  let w, h, unit;
+  if (f === 'main') { const l = positive('long'); unit = 'cm'; [w, h] = mainAspect > 1 ? [l, l / mainAspect] : [l * mainAspect, l]; }
+  else if (f === 'custom') { w = positive('cw'); h = positive('ch'); unit = $('unit').value; }
+  else {
+    [w, h, unit] = JSON.parse(f);
+    if ($('orient').value === 'l' || ($('orient').value === 'auto' && mainAspect > 1)) [w, h] = [h, w];
+  }
+  const dpi = unit === 'cm' ? +$('dpi').value : 96, k = unit === 'cm' ? dpi / 2.54 : 1;
+  return { w, h, unit, dpi, W: Math.round(w * k), H: Math.round(h * k), mainAspect };
+}
+
+const blockSizes = () => [...document.querySelectorAll('[name=size]:checked')].map(c => +c.value);
+
+function describe(g) {
+  const size = s => `${num.format(g.w / g.cols * s)} × ${num.format(g.h / g.rows * s)} ${g.unit}`, top = g.blocks.reduce((m, b) => Math.max(m, b[2]), 1);
+  $('tileInfo').textContent = `${num.format(g.blocks.length)} Kacheln, ` + (top > 1 ? `von ${size(1)} bis ${size(top)}` : `je ${size(1)}`);
+}
+
+function layout() {
+  const o = output(), f = $('format').value, aspect = +$('aspect').value;
+  const cols = Math.max(1, Math.min(+$('cols').value, Math.floor(o.W / 8)));
+  const g = { ...o, ...gridFor(o.W, o.H, cols, aspect) };
+  $('customRow').hidden = f !== 'custom'; $('longRow').hidden = f !== 'main';
+  $('orientRow').hidden = f === 'main' || f === 'custom'; $('dpiRow').hidden = o.unit !== 'cm';
+  $('posRow').hidden = !main || Math.abs(o.mainAspect / (o.W / o.H) - 1) < 0.01;
+  $('shareRow').hidden = !blockSizes().length;
+  $('dimW').textContent = `${num.format(o.w)} ${o.unit}`; $('dimH').textContent = `${num.format(o.h)} ${o.unit}`;
+  for (const out of document.querySelectorAll('output')) out.textContent = $(out.htmlFor.value).value + (out.htmlFor.value === 'cols' ? '' : ' %');
+  return g;
+}
+
+// ---------- mosaic ----------
+
+let worker = null;
+
+function update() { // anything that changes which photo goes where
+  layout(); job = null; jobId++; buttons(); if (!saving) say('');
+  clearTimeout(timer); timer = setTimeout(match, 120);
+}
+
+function match() {
+  const g = layout();
+  const sizes = blockSizes(), share = $('share').value / 100;
+  if (!main) { g.blocks = layoutBlocks(null, g.cols, g.rows, sizes, share, seed); describe(g); return paintEmpty(g); }
+  const { canvas: c, data } = main;
+  const crop = coverCrop(c.width, c.height, g.W / g.H, $('pos').value / 100);
+  const means = boxMeans(data, c.width, c.height, crop, g.cols * SUB, g.rows * SUB);
+  g.blocks = layoutBlocks(means, g.cols, g.rows, sizes, share, seed); describe(g);
+  if (!photos.length) return paintEmpty(g);
+  const cellFeat = blockFeatures(means, g.cols, g.blocks);
+  const photoFeat = new Float32Array(photos.length * FEAT);
+  const aspect = Math.round(g.aspect * 20) / 20; // coarse steps, so the per-photo cache survives most grid changes
+  photos.forEach((p, i) => {
+    if (p.aspect !== aspect) { p.aspect = aspect; p.feat = boxMeans(pixels(p.mini), p.mini.width, p.mini.height, coverCrop(p.mini.width, p.mini.height, aspect), SUB, SUB); }
+    photoFeat.set(p.feat, i * FEAT);
+  });
+  const pending = { g, photos: [...photos], cellFeat, photoFeat }, id = ++jobId;
+  worker?.terminate(); // an outdated run would only delay this one
+  worker = new Worker('worker.js', { type: 'module' });
+  worker.onerror = () => say('Berechnung fehlgeschlagen. Lade die Seite neu.');
+  worker.onmessage = ({ data: r }) => {
+    if (r.id !== id || id !== jobId) return;
+    pending.cells = photos.map(() => []);
+    r.assign.forEach((p, i) => pending.cells[p].push(i));
+    pending.means = photos.map((_, i) => meanRGB(photoFeat, i));
+    job = pending; buttons(); repaint();
+  };
+  worker.postMessage({ id, cellFeat, photoFeat, cols: g.cols, rows: g.rows, blocks: g.blocks, seed });
+}
+
+function cellRect(g, i, W, H) {
+  const [x, y, s] = g.blocks[i], x0 = Math.round(x * W / g.cols), y0 = Math.round(y * H / g.rows);
+  return [x0, y0, Math.round((x + s) * W / g.cols) - x0, Math.round((y + s) * H / g.rows) - y0];
+}
+
+/** Draw every tile that uses photo p. */
+function paintPhoto(ctx, j, p, img, iw, ih, W, H, bright, colour) {
+  const s = coverCrop(iw, ih, j.g.aspect);
+  for (const i of j.cells[p]) {
+    const r = cellRect(j.g, i, W, H), { mul, scr } = correction(j.means[p], meanRGB(j.cellFeat, i), bright, colour);
+    ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(img, s.x, s.y, s.w, s.h, ...r);
+    if (Math.min(...mul) < 255) { ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = `rgb(${mul})`; ctx.fillRect(...r); }
+    if (Math.max(...scr) > 0) { ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = `rgb(${scr})`; ctx.fillRect(...r); }
+  }
+}
+
+function previewContext(g) {
+  const c = $('preview'), s = Math.min(1, PREVIEW / Math.max(g.W, g.H));
+  c.width = Math.round(g.W * s); c.height = Math.round(g.H * s);
+  const ctx = c.getContext('2d', { willReadFrequently: true, alpha: false });
+  ctx.imageSmoothingQuality = 'high'; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+  return ctx;
+}
+
+function repaint() { // brightness/colour only: same tiles, new correction
+  layout(); cancelAnimationFrame(frame);
+  frame = requestAnimationFrame(() => {
+    if (!job) return;
+    const ctx = previewContext(job.g), { width: W, height: H } = ctx.canvas;
+    job.photos.forEach((p, i) => paintPhoto(ctx, job, i, p.mini, p.mini.width, p.mini.height, W, H, $('bright').value / 100, $('colour').value / 100));
+  });
+}
+
+function paintEmpty(g) { // the sheet with its grid, filled with whatever is there already
+  cancelAnimationFrame(frame);
+  const ctx = previewContext(g), { width: W, height: H } = ctx.canvas;
+  if (main) { const c = main.canvas, s = coverCrop(c.width, c.height, g.W / g.H, $('pos').value / 100); ctx.drawImage(c, s.x, s.y, s.w, s.h, 0, 0, W, H); }
+  photos.slice(0, g.blocks.length).forEach((p, i) => { const s = coverCrop(p.mini.width, p.mini.height, g.aspect); ctx.drawImage(p.mini, s.x, s.y, s.w, s.h, ...cellRect(g, i, W, H)); });
+  ctx.fillStyle = main ? '#ffffff80' : '#c4c4c4';
+  g.blocks.forEach((_, i) => { const [x, y, w, h] = cellRect(g, i, W, H); ctx.fillRect(x, y, w, 2); ctx.fillRect(x, y, 2, h); });
+}
+
+// ---------- export ----------
+
+async function save() {
+  const j = job, { g } = j, bright = $('bright').value / 100, colour = $('colour').value / 100;
+  saving = true; buttons();
+  let canvas;
+  try {
+    let ctx;
+    try {
+      [canvas, ctx] = makeCanvas(g.W, g.H);
+      // Oversized canvases fail silently: the far corner then stays empty.
+      if (ctx.getImageData(g.W - 1, g.H - 1, 1, 1).data[0] !== 255) throw 0;
+    } catch { throw new Error(`${g.W} × ${g.H} Pixel sind zu groß für diesen Browser. Wähle ein kleineres Format oder weniger dpi, oder nimm Chrome am Computer.`); }
+    const base = Math.max(g.W / g.cols, g.H / g.rows);
+    for (let i = 0; i < j.photos.length; i++) {
+      if (!j.cells[i].length) continue;
+      const p = j.photos[i], big = base * j.cells[i].reduce((m, b) => Math.max(m, g.blocks[b][2]), 1) > CACHE;
+      const bmp = await (big ? p.file.open().then(b => createImageBitmap(b)).catch(() => createImageBitmap(p.blob)) : createImageBitmap(p.blob));
+      paintPhoto(ctx, j, i, bmp, bmp.width, bmp.height, g.W, g.H, bright, colour); bmp.close();
+      if (i % 10 === 0) { say(`Mosaik wird berechnet, ${Math.round(100 * i / j.photos.length)} %`); await new Promise(r => setTimeout(r)); }
+    }
+    say('JPEG wird geschrieben');
+    const raw = await toJpeg(canvas, 0.92).catch(() => { throw new Error('Der Browser konnte das JPEG nicht schreiben. Wähle ein kleineres Format.'); });
+    const { header, skip } = jpegDpiHeader(new Uint8Array(await raw.slice(0, 20).arrayBuffer()), g.dpi);
+    const blob = new Blob([header, raw.slice(skip)], { type: 'image/jpeg' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = `mosaik-${+g.w.toFixed(1)}x${+g.h.toFixed(1)}${g.unit}-${new Date().toTimeString().slice(0, 8).replaceAll(':', '')}.jpg`;
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    say(`Gespeichert: ${g.W} × ${g.H} px, ${num.format(blob.size / 1e6)} MB`);
+  } catch (e) { say(e.message || 'Speichern fehlgeschlagen.'); }
+  if (canvas) canvas.width = canvas.height = 0; // free the memory now, not at GC
+  saving = false; buttons();
+}
+
+// ---------- wiring ----------
+
+const say = t => { $('status').textContent = t; };
+const buttons = () => { $('save').disabled = !job || saving; $('shuffle').disabled = !main || !photos.length; };
+
+$('panel').addEventListener('submit', e => e.preventDefault());
+$('panel').addEventListener('input', e => {
+  if (e.target.type === 'file') return;
+  if (e.target.id === 'bright' || e.target.id === 'colour') repaint(); else update();
+});
+$('mainFile').onchange = e => { setMain(e.target.files[0]); e.target.value = ''; };
+$('libFiles').onchange = e => { addPhotos(e.target.files); e.target.value = ''; };
+$('clear').onclick = () => { if (confirm('Alle Fotos aus der Liste entfernen? Die Dateien selbst bleiben erhalten.')) { photos = []; dupes = []; showLibrary(); } };
+$('shuffle').onclick = () => { seed++; update(); };
+$('save').onclick = save;
+$('guideOpen').onclick = () => $('guide').showModal();
+$('guide').onclick = e => { if (e.target === $('guide')) $('guide').close(); }; // click on the backdrop
+$('zoom').onclick = $('preview').onclick = () => {
+  const on = $('stage').classList.toggle('zoomed'); $('zoom').ariaPressed = on; $('zoom').textContent = on ? 'Verkleinern' : 'Vergrößern';
+};
+for (const [id, take] of [['mainDrop', f => setMain(f[0])], ['library', addPhotos]]) {
+  const el = $(id);
+  el.addEventListener('dragover', () => el.classList.add('over'));
+  el.addEventListener('dragleave', () => el.classList.remove('over'));
+  el.addEventListener('drop', e => { el.classList.remove('over'); take(e.dataTransfer.files); });
+}
+for (const t of ['dragover', 'drop']) addEventListener(t, e => e.preventDefault()); // a missed drop must not navigate away
+addEventListener('beforeunload', e => { if (photos.length) e.preventDefault(); });
+
+showLibrary();

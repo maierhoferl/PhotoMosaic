@@ -1,0 +1,203 @@
+// Pure logic, no DOM: used by app.js, worker.js and test.mjs.
+
+export const SUB = 4; // each tile is compared on a SUB x SUB grid
+export const FEAT = SUB * SUB * 3; // RGB means per tile
+
+const luma = (r, g, b) => 0.299 * r + 0.587 * g + 0.114 * b;
+const clamp = v => Math.min(255, Math.max(0, v));
+
+/** Largest centred rect of the given aspect; pos (0..1) shifts it along the axis that overflows. */
+export function coverCrop(w, h, aspect, pos = 0.5) {
+  if (w / h > aspect) { const cw = h * aspect; return { x: (w - cw) * pos, y: 0, w: cw, h }; }
+  const ch = w / aspect; return { x: 0, y: (h - ch) * pos, w, h: ch };
+}
+
+/** Whole tiles only: tile height bends slightly so rows fill the sheet exactly. */
+export function gridFor(W, H, cols, aspect) {
+  const rows = Math.max(1, Math.round(H / (W / cols / aspect)));
+  return { W, H, cols, rows, aspect: (W / cols) / (H / rows) };
+}
+
+/** Mean RGB of gx*gy boxes inside a rect of RGBA pixel data. */
+export function boxMeans(data, w, h, rect, gx, gy) {
+  const out = new Float32Array(gx * gy * 3);
+  for (let j = 0, o = 0; j < gy; j++) {
+    const y0 = Math.min(h - 1, Math.floor(rect.y + rect.h * j / gy));
+    const y1 = Math.min(h, Math.max(y0 + 1, Math.floor(rect.y + rect.h * (j + 1) / gy)));
+    for (let i = 0; i < gx; i++, o += 3) {
+      const x0 = Math.min(w - 1, Math.floor(rect.x + rect.w * i / gx));
+      const x1 = Math.min(w, Math.max(x0 + 1, Math.floor(rect.x + rect.w * (i + 1) / gx)));
+      let r = 0, g = 0, b = 0;
+      for (let y = y0; y < y1; y++) for (let x = x0, p = (y * w + x0) * 4; x < x1; x++, p += 4) {
+        r += data[p]; g += data[p + 1]; b += data[p + 2];
+      }
+      const n = (x1 - x0) * (y1 - y0);
+      out[o] = r / n; out[o + 1] = g / n; out[o + 2] = b / n;
+    }
+  }
+  return out;
+}
+
+/**
+ * Cover the grid with square blocks [x, y, size], measured in base tiles.
+ * share is the area (0..1) given to sizes above 1. Large blocks prefer calm parts of the
+ * main picture, so edges and faces keep the fine tiles. means may be null (no main picture yet).
+ */
+export function layoutBlocks(means, cols, rows, sizes, share, seed = 1) {
+  const rand = rng(seed), taken = new Uint8Array(cols * rows), blocks = [], w = cols * SUB;
+  const large = sizes.filter(s => s > 1 && s <= cols && s <= rows).sort((a, b) => b - a);
+  let quota = share * cols * rows;
+  large.forEach((s, k) => {
+    const spots = [];
+    for (let y = 0; y <= rows - s; y++) for (let x = 0; x <= cols - s; x++) {
+      let sum = 0, sq = 0;
+      const n = (s * SUB) ** 2;
+      if (means) for (let j = y * SUB; j < (y + s) * SUB; j++) for (let i = x * SUB; i < (x + s) * SUB; i++) {
+        const p = (j * w + i) * 3, l = luma(means[p], means[p + 1], means[p + 2]); sum += l; sq += l * l;
+      }
+      spots.push([Math.sqrt(Math.max(0, sq / n - (sum / n) ** 2)) + 12 * rand(), x, y]); // jitter: scatter within calm areas
+    }
+    spots.sort((a, b) => a[0] - b[0]);
+    let left = quota / (large.length - k); // what one size cannot place, the next one gets
+    next: for (const [, x, y] of spots) {
+      if (left < s * s / 2) break;
+      for (let j = y; j < y + s; j++) for (let i = x; i < x + s; i++) if (taken[j * cols + i]) continue next;
+      for (let j = y; j < y + s; j++) taken.fill(1, j * cols + x, j * cols + x + s);
+      blocks.push([x, y, s]); left -= s * s; quota -= s * s;
+    }
+  });
+  taken.forEach((t, i) => { if (!t) blocks.push([i % cols, Math.floor(i / cols), 1]); });
+  return blocks;
+}
+
+/** Turn a (cols*SUB) x (rows*SUB) mean grid into FEAT values per block. */
+export function blockFeatures(means, cols, blocks) {
+  const out = new Float32Array(blocks.length * FEAT), w = cols * SUB;
+  blocks.forEach(([bx, by, s], b) => {
+    for (let y = 0; y < SUB * s; y++) for (let x = 0; x < SUB * s; x++) {
+      const src = ((by * SUB + y) * w + bx * SUB + x) * 3;
+      const dst = b * FEAT + (Math.floor(y / s) * SUB + Math.floor(x / s)) * 3;
+      for (let c = 0; c < 3; c++) out[dst + c] += means[src + c] / (s * s);
+    }
+  });
+  return out;
+}
+
+export function meanRGB(feat, i) {
+  const m = [0, 0, 0];
+  for (let k = 0; k < FEAT; k++) m[k % 3] += feat[i * FEAT + k];
+  return m.map(v => v / (FEAT / 3));
+}
+
+// Light/dark structure inside the tile counts fully, overall brightness only half:
+// the brightness correction fixes that afterwards, structure it cannot fix.
+const DIM = SUB * SUB + 3;
+function descriptors(feat) {
+  const n = feat.length / FEAT, out = new Float32Array(n * DIM);
+  for (let i = 0; i < n; i++) {
+    const [r, g, b] = meanRGB(feat, i), y = luma(r, g, b), o = i * DIM;
+    for (let k = 0; k < DIM - 3; k++) {
+      const p = i * FEAT + k * 3;
+      out[o + k] = (luma(feat[p], feat[p + 1], feat[p + 2]) - y) / SUB;
+    }
+    out[o + DIM - 3] = y * Math.SQRT1_2; out[o + DIM - 2] = r - y; out[o + DIM - 1] = b - y;
+  }
+  return out;
+}
+
+function rng(a) { // mulberry32
+  return () => {
+    a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+/** How far apart copies of a photo must stay; guarantees a free photo for every tile. */
+export const repeatRadius = n => Math.min(6, Math.floor((Math.sqrt(n) - 1) / 2));
+
+/**
+ * Pick a photo index for every block. Largest first: they are the most visible, and it keeps
+ * the repeatRadius guarantee valid for mixed sizes.
+ */
+export function matchTiles(cellFeat, photoFeat, cols, rows, blocks, seed = 1) {
+  const cells = descriptors(cellFeat), photos = descriptors(photoFeat);
+  const n = photos.length / DIM, total = blocks.length, rand = rng(seed);
+  const R = repeatRadius(n), cap = Math.ceil(total / n * 3);
+  const assign = new Int32Array(total), used = new Int32Array(n), blocked = new Int32Array(n).fill(-1);
+  const owner = new Int32Array(cols * rows).fill(-1); // photo lying on each base tile
+  const order = Int32Array.from({ length: total }, (_, i) => i);
+  for (let i = total - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  order.sort((a, b) => blocks[b][2] - blocks[a][2]);
+
+  for (const c of order) {
+    const [cx, cy, s] = blocks[c];
+    for (let y = Math.max(0, cy - R); y < Math.min(rows, cy + s + R); y++)
+      for (let x = Math.max(0, cx - R); x < Math.min(cols, cx + s + R); x++) {
+        const p = owner[y * cols + x]; if (p >= 0) blocked[p] = c;
+      }
+    let best = -1, bestD = Infinity, spare = -1, spareD = Infinity;
+    for (let p = 0; p < n; p++) {
+      if (blocked[p] === c) continue;
+      const over = used[p] >= cap, factor = (1 + 0.5 * used[p] * n / total) * (1 + 0.1 * rand());
+      const limit = over ? spareD : bestD;
+      let d = 1; // so the usage penalty still separates perfect matches
+      for (let k = 0, a = c * DIM, b = p * DIM; k < DIM && d * factor < limit; k++) { const e = cells[a + k] - photos[b + k]; d += e * e; }
+      d *= factor;
+      if (d >= limit) continue;
+      if (over) { spare = p; spareD = d; } else { best = p; bestD = d; }
+    }
+    const pick = best >= 0 ? best : spare;
+    assign[c] = pick; used[pick]++;
+    for (let y = cy; y < cy + s; y++) owner.fill(pick, y * cols + cx, y * cols + cx + s);
+  }
+  return assign;
+}
+
+/**
+ * Colours for a 'multiply' and a 'screen' fill that move a tile's mean toward the target.
+ * Darkening multiplies, lightening screens, so neither clips the photo's detail.
+ */
+export function correction(mean, target, brightness, colour) {
+  const ym = luma(...mean), yt = luma(...target), y = ym + brightness * (yt - ym);
+  const mul = [255, 255, 255], scr = [0, 0, 0];
+  for (let c = 0; c < 3; c++) {
+    const m = mean[c];
+    const lit = y < ym ? m * y / ym : ym >= 255 ? m : 255 - (255 - m) * (255 - y) / (255 - ym);
+    const t = clamp(lit + colour * ((target[c] - yt) - (lit - y)));
+    if (t < m) mul[c] = Math.round(255 * t / m);
+    else if (m < 255) scr[c] = Math.round(255 * (t - m) / (255 - m));
+  }
+  return { mul, scr };
+}
+
+/** 16x16 colour thumbnail as fingerprint: survives resizing and recompression. */
+export function fingerprint(data, w, h) {
+  const v = boxMeans(data, w, h, { x: 0, y: 0, w, h }, 16, 16);
+  let variance = 0; // per channel, so a plain blue picture counts as flat
+  for (let c = 0; c < 3; c++) {
+    const ch = v.filter((_, i) => i % 3 === c), mean = ch.reduce((a, b) => a + b, 0) / ch.length;
+    variance += ch.reduce((a, b) => a + (b - mean) ** 2, 0) / ch.length / 3;
+  }
+  return { v, aspect: w / h, contrast: Math.sqrt(variance) };
+}
+
+/** Only obvious duplicates. Flat images (sky, paper) need a closer match, else they all look alike. */
+export function isDuplicate(a, b) {
+  if (Math.abs(a.aspect / b.aspect - 1) > 0.03) return false;
+  const limit = Math.min(4, Math.max(0.5, 0.15 * Math.min(a.contrast, b.contrast))) * a.v.length;
+  let sum = 0;
+  for (let i = 0; i < a.v.length; i++) if ((sum += Math.abs(a.v[i] - b.v[i])) > limit) return false;
+  return true;
+}
+
+/** Given the first 20 bytes of a JPEG, return a new header and how many original bytes it replaces. */
+export function jpegDpiHeader(head, dpi) {
+  if (head[0] !== 0xFF || head[1] !== 0xD8) throw new Error('not a JPEG');
+  const density = [1, dpi >> 8, dpi & 255, dpi >> 8, dpi & 255];
+  if (head[2] === 0xFF && head[3] === 0xE0 && head[6] === 0x4A && head[7] === 0x46) {
+    const out = head.slice(0, 18); out.set(density, 13); return { header: out, skip: 18 };
+  }
+  return { header: Uint8Array.from([0xFF, 0xD8, 0xFF, 0xE0, 0, 16, 0x4A, 0x46, 0x49, 0x46, 0, 1, 1, ...density, 0, 0]), skip: 2 };
+}

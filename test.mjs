@@ -1,0 +1,89 @@
+// node test.mjs
+import assert from 'node:assert/strict';
+import { deflateRawSync } from 'node:zlib';
+import * as c from './core.js';
+import { listZipImages } from './zip.js';
+
+// crop
+assert.deepEqual(c.coverCrop(200, 100, 1, 0), { x: 0, y: 0, w: 100, h: 100 });
+assert.deepEqual(c.coverCrop(100, 200, 1, 1), { x: 0, y: 100, w: 100, h: 100 });
+
+// correction: applying multiply then screen to the mean must hit the target
+const apply = (m, { mul, scr }) => m.map((v, i) => { const a = v * mul[i] / 255; return 255 - (255 - a) * (255 - scr[i]) / 255; });
+const near = (a, b, e = 1.5) => a.forEach((v, i) => assert(Math.abs(v - b[i]) < e, `${a} vs ${b}`));
+const luma = ([r, g, b]) => 0.299 * r + 0.587 * g + 0.114 * b;
+for (const [m, t] of [[[200, 100, 50], [30, 60, 90]], [[20, 40, 60], [220, 200, 180]], [[0, 0, 0], [255, 255, 255]], [[255, 255, 255], [0, 0, 0]]]) {
+  near(apply(m, c.correction(m, t, 1, 1)), t);
+  near([luma(apply(m, c.correction(m, t, 1, 0)))], [luma(t)]);
+  near(apply(m, c.correction(m, t, 0, 0)), m);
+}
+
+// matching: a photo identical to a tile wins, copies keep their distance, any library size works
+const flat = vals => Float32Array.from(vals.flatMap(v => Array(c.FEAT).fill(v)));
+assert.deepEqual([...c.matchTiles(flat([10, 240]), flat([240, 10]), 2, 1, c.layoutBlocks(null, 2, 1, [], 0))], [1, 0]);
+for (const sizes of [[], [2], [2, 3, 4]]) for (const n of [1, 2, 9, 30, 200]) {
+  const cols = 24, rows = 17, blocks = c.layoutBlocks(null, cols, rows, sizes, 0.6, 3), R = c.repeatRadius(n);
+  const a = c.matchTiles(flat(blocks.map(() => 128)), flat(Array.from({ length: n }, (_, i) => i)), cols, rows, blocks, 7);
+  assert(a.every(p => p >= 0 && p < n));
+  const gap = (p, s, q, t) => Math.max(q - p - s, p - q - t); // free tiles between two spans
+  a.forEach((p, i) => a.forEach((q, k) => {
+    const [x, y, s] = blocks[i], [u, v, t] = blocks[k];
+    if (i < k && p === q) assert(Math.max(gap(x, s, u, t), gap(y, s, v, t)) >= R, `n=${n} sizes=${sizes}`);
+  }));
+}
+
+// blocks: cover every tile exactly once, respect share, avoid detail; oversized blocks are dropped
+for (const [sizes, share] of [[[], 0.5], [[2], 0.3], [[2, 3, 4], 0.5], [[4], 1]]) {
+  const cols = 41, rows = 29, hit = new Uint8Array(cols * rows), blocks = c.layoutBlocks(null, cols, rows, sizes, share, 5);
+  for (const [x, y, s] of blocks) for (let j = y; j < y + s; j++) for (let i = x; i < x + s; i++) { assert(i < cols && j < rows); hit[j * cols + i]++; }
+  assert(hit.every(v => v === 1));
+  const got = blocks.reduce((m, b) => m + (b[2] > 1 ? b[2] ** 2 : 0), 0) / hit.length;
+  if (sizes.length && share < 1) assert(Math.abs(got - share) < 0.03, `share ${got}`);
+}
+assert(c.layoutBlocks(null, 3, 2, [4, 3], 1).every(b => b[2] === 1));
+{
+  const cols = 20, rows = 10, w = cols * c.SUB, means = new Float32Array(w * rows * c.SUB * 3).fill(100);
+  for (let i = 0; i < means.length; i++) { const px = Math.floor(i / 3); if (px % w >= w / 2) means[i] = (px + Math.floor(px / w)) % 2 * 255; } // right half: checkerboard
+  const blocks = c.layoutBlocks(means, cols, rows, [2], 0.3);
+  assert(blocks.filter(b => b[2] > 1).every(b => b[0] + 2 <= cols / 2), 'large blocks stay in the calm half');
+  const f = c.blockFeatures(Float32Array.from(means, (_, i) => Math.floor(i / 3) % w), cols, [[2, 0, 2]]);
+  assert.deepEqual([f[0], f[3], f[6], f[9]], [8.5, 10.5, 12.5, 14.5]);
+}
+
+// duplicates
+const img = (f, w = 96, h = 72) => { const d = new Uint8ClampedArray(w * h * 4); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) d.set([...f(x / w, y / h), 255], (y * w + x) * 4); return c.fingerprint(d, w, h); };
+const scene = (x, y) => [255 * x, 255 * y, 128 + 100 * Math.sin(9 * x)];
+assert(c.isDuplicate(img(scene), img((x, y) => scene(x, y).map(v => v + 2))), 'recompressed');
+assert(c.isDuplicate(img(scene), img(scene, 128, 96)), 'resized');
+assert(!c.isDuplicate(img(scene), img((x, y) => scene(1 - x, y))), 'mirrored');
+assert(!c.isDuplicate(img(() => [120, 160, 220]), img(() => [123, 163, 223])), 'two different skies');
+
+// JPEG density, with and without an existing JFIF header
+for (const head of [[0xFF, 0xD8, 0xFF, 0xE0, 0, 16, 0x4A, 0x46, 0x49, 0x46, 0, 1, 1, 0, 0, 1, 0, 1, 0, 0], [0xFF, 0xD8, 0xFF, 0xDB, ...Array(16).fill(0)]]) {
+  const { header } = c.jpegDpiHeader(Uint8Array.from(head), 300);
+  assert.deepEqual([...header.slice(13, 18)], [1, 1, 44, 1, 44]);
+}
+
+// ZIP: stored, deflated and ZIP64 entries; skips metadata, rejects garbage
+{
+  const u = (n, v) => { const b = Buffer.alloc(n); n === 8 ? b.writeBigUInt64LE(BigInt(v)) : b.writeUIntLE(v, 0, n); return b; };
+  const local = [], central = []; let pos = 0;
+  const add = (name, text, { deflate = false, big = false } = {}) => {
+    const n = Buffer.from(name), body = deflate ? deflateRawSync(text) : Buffer.from(text), m = deflate ? 8 : 0, max = 0xFFFFFFFF;
+    const l = Buffer.concat([u(4, 0x04034b50), u(4, 0), u(2, m), u(16 - 8, 0), u(4, body.length), u(4, text.length), u(2, n.length), u(2, 3), n, Buffer.from('xyz'), body]);
+    const extra = big ? Buffer.concat([u(2, 1), u(2, 24), u(8, text.length), u(8, body.length), u(8, pos)]) : Buffer.alloc(0);
+    central.push(Buffer.concat([u(4, 0x02014b50), u(4, 0), u(2, 0), u(2, m), u(8, 0), u(4, big ? max : body.length), u(4, big ? max : text.length), u(2, n.length), u(2, extra.length), u(2, 0), u(8, 0), u(4, big ? max : pos), n, extra]));
+    local.push(l); pos += l.length;
+  };
+  add('Album/a.JPG', 'stored'); add('Album/ü.png', 'deflated '.repeat(50), { deflate: true }); add('b.webp', 'zip64', { big: true });
+  add('Album/a.JPG.json', '{}'); add('__MACOSX/._a.jpg', 'meta'); add('film.mp4', 'video');
+  const dir = Buffer.concat(central), end = (size, at) => Buffer.concat([u(4, 0x06054b50), u(8, 0), u(4, size), u(4, at), u(2, 5), Buffer.from('hello')]);
+  const end64 = Buffer.concat([u(4, 0x06064b50), u(8, 44), Buffer.alloc(28), u(8, dir.length), u(8, pos), u(4, 0x07064b50), u(4, 0), u(8, pos + dir.length), u(4, 1)]);
+  for (const parts of [[...local, dir, end(dir.length, pos)], [...local, dir, end64, end(0xFFFFFFFF, 0xFFFFFFFF)]]) {
+    const list = await listZipImages(new Blob(parts));
+    assert.deepEqual(list.map(f => f.name), ['a.JPG', 'ü.png', 'b.webp']);
+    assert.deepEqual(await Promise.all(list.map(async f => (await f.open()).text())), ['stored', 'deflated '.repeat(50), 'zip64']);
+  }
+  await assert.rejects(listZipImages(new Blob(['nope'])));
+}
+console.log('ok');
