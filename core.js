@@ -235,6 +235,35 @@ export function paintPhoto(ctx, j, p, img, iw, ih, W, H, { bright, colour, tilt 
   }
 }
 
+/** correction() for every field of two RGB mean grids, as RGBA pixels: moves now toward want by strength (0..1). */
+export function traceMaps(now, want, strength) {
+  const n = now.length / 3, mul = new Uint8ClampedArray(n * 4).fill(255), scr = new Uint8ClampedArray(n * 4).fill(255);
+  for (let i = 0; i < n; i++) {
+    const m = [now[i * 3], now[i * 3 + 1], now[i * 3 + 2]], c = correction(m, m.map((v, k) => v + strength * (want[i * 3 + k] - v)), 1, 1);
+    mul.set(c.mul, i * 4); scr.set(c.scr, i * 4);
+  }
+  return { mul, scr };
+}
+
+/**
+ * Let the main picture show through a finished mosaic: a soft correction on SUB x SUB fields per tile, so shapes
+ * finer than a tile appear while the photos keep their detail. want holds the main picture's means on that grid.
+ */
+export function trace(ctx, { cols, rows }, want, strength) {
+  if (!strength) return;
+  const { width: W, height: H } = ctx.canvas, w = cols * SUB, h = rows * SUB;
+  const make = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c.getContext('2d', { willReadFrequently: true }); };
+  const k = Math.min(1, 1800 / Math.max(W, H)), small = make(Math.round(W * k), Math.round(H * k)); // print sizes are too large to read back
+  const { width: sw, height: sh } = small.canvas;
+  small.imageSmoothingQuality = 'high'; small.drawImage(ctx.canvas, 0, 0, sw, sh);
+  const maps = traceMaps(boxMeans(small.getImageData(0, 0, sw, sh).data, sw, sh, { x: 0, y: 0, w: sw, h: sh }, w, h), want, strength);
+  for (const [mode, data] of [['multiply', maps.mul], ['screen', maps.scr]]) {
+    const map = make(w, h); map.putImageData(new ImageData(data, w, h), 0, 0);
+    ctx.globalCompositeOperation = mode; ctx.drawImage(map.canvas, 0, 0, W, H);
+  }
+  ctx.globalCompositeOperation = 'source-over';
+}
+
 /** 16x16 colour thumbnail as fingerprint: survives resizing and recompression. */
 export function fingerprint(data, w, h) {
   const v = boxMeans(data, w, h, { x: 0, y: 0, w, h }, 16, 16);

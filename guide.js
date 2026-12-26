@@ -1,5 +1,5 @@
 // Moving pictures for the guide. They run the real mosaic code on the eye from the empty sheet and on drawn stand-in photos.
-import { SUB, FEAT, boxMeans, layoutBlocks, blockFeatures, matchTiles, meanRGB, pinnedBlocks, coverCrop, cellRect, paintPhoto } from './core.js';
+import { SUB, FEAT, boxMeans, layoutBlocks, blockFeatures, matchTiles, meanRGB, pinnedBlocks, coverCrop, cellRect, paintPhoto, trace } from './core.js';
 import { eyeColor } from './eye.js';
 import { t, iso, num, pct } from './i18n.js';
 
@@ -56,7 +56,7 @@ function mosaic({ cols = 20, sizes = [], share = 0, seed = 1, pins = [] } = {}) 
   const blocks = layoutBlocks(grid, cols, rows, sizes, share, 1, pinnedBlocks(pins, cols, rows)), cellFeat = blockFeatures(grid, cols, blocks);
   const assign = matchTiles(cellFeat, photoFeat, cols, rows, blocks, seed), cells = photos.map(() => []);
   assign.forEach((p, i) => cells[p].push(i));
-  const job = { g: { cols, rows, aspect: 1, blocks }, seed, means, cellFeat, cells, assign };
+  const job = { g: { cols, rows, aspect: 1, blocks }, seed, means, cellFeat, cells, assign, want: grid };
   if (jobs.size > 150) jobs.clear();
   jobs.set(key, job);
   return job;
@@ -66,6 +66,7 @@ function paint(ctx, job, look = {}) {
   const { width: W, height: H } = ctx.canvas;
   photos.forEach((p, i) => paintPhoto(ctx, job, i, p, PHOTO, PHOTO, W, H, { ...LOOK, ...look }));
   ctx.globalCompositeOperation = 'source-over';
+  trace(ctx, job.g, job.want, look.through);
 }
 
 function painted(job, W, H) { const c = canvas(W, H); paint(c.getContext('2d'), job); return c; }
@@ -157,6 +158,7 @@ const DEMOS = {
   tilt: { range: [0, 30, 12], text: v => iso(`${num.format(v)}°`), paint: (ctx, v) => paint(ctx, mosaic({ cols: 16 }), { tilt: v * Math.PI / 180 }) },
   bright: { range: [0, 100, 80], text: v => pct.format(v / 100), paint: (ctx, v) => paint(ctx, mosaic({ cols: 24 }), { bright: v / 100, colour: 0 }) },
   colour: { range: [0, 100, 50], text: v => pct.format(v / 100), paint: (ctx, v) => paint(ctx, mosaic({ cols: 24 }), { colour: v / 100 }) },
+  through: { range: [0, 100, 50], text: v => pct.format(v / 100), paint: (ctx, v) => paint(ctx, mosaic({ cols: 24 }), { through: v / 100 }) },
 
   brush: { pins: [], start(ctx) { // a frame travels to the pupil and leaves a block there
     const spot = { u: 0.5, v: 0.5, s: 4 }, cell = ctx.canvas.width / 20;

@@ -20,6 +20,19 @@ for (const [m, t] of [[[200, 100, 50], [30, 60, 90]], [[20, 40, 60], [220, 200, 
   near(apply(m, c.correction(m, t, 0, 0)), m);
 }
 
+// trace: every field reaches the main picture at full strength, stays as it is at 0, meets halfway at 0.5
+{
+  const now = [200, 100, 50, 20, 40, 60, 0, 0, 0, 255, 255, 255], want = [30, 60, 90, 220, 200, 180, 255, 128, 0, 0, 0, 0];
+  for (const a of [0, 0.5, 1]) {
+    const { mul, scr } = c.traceMaps(Float32Array.from(now), Float32Array.from(want), a);
+    for (let i = 0; i < 4; i++) {
+      const m = now.slice(i * 3, i * 3 + 3), at = d => [...d.slice(i * 4, i * 4 + 3)];
+      near(apply(m, { mul: at(mul), scr: at(scr) }), m.map((v, k) => v + a * (want[i * 3 + k] - v)));
+      assert(mul[i * 4 + 3] === 255 && scr[i * 4 + 3] === 255);
+    }
+  }
+}
+
 // matching: a photo identical to a tile wins, copies keep their distance, any library size works
 const flat = vals => Float32Array.from(vals.flatMap(v => Array(c.FEAT).fill(v)));
 assert.deepEqual([...c.matchTiles(flat([10, 240]), flat([240, 10]), 2, 1, c.layoutBlocks(null, 2, 1, [], 0))], [1, 0]);

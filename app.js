@@ -1,4 +1,4 @@
-import { cellRect, paintPhoto, tiltScale, pinnedBlocks, overlaps, SUB, FEAT, coverCrop, gridFor, boxMeans, layoutBlocks, blockFeatures, meanRGB, fingerprint, isDuplicate, jpegDpiHeader } from './core.js';
+import { cellRect, paintPhoto, trace, tiltScale, pinnedBlocks, overlaps, SUB, FEAT, coverCrop, gridFor, boxMeans, layoutBlocks, blockFeatures, meanRGB, fingerprint, isDuplicate, jpegDpiHeader } from './core.js';
 import { listZipImages } from './zip.js';
 import { eyeColor } from './eye.js';
 import { openGuide } from './guide.js';
@@ -222,7 +222,7 @@ function match() {
     prev.cells.forEach((list, p) => list.forEach(i => old.set(prev.g.blocks[i].join(), p)));
     keep = Int32Array.from(g.blocks, b => old.get(b.join()) ?? -1);
   }
-  const pending = { g, seed, photos: [...photos], cellFeat, photoFeat }, id = ++jobId;
+  const pending = { g, seed, photos: [...photos], want: means, cellFeat, photoFeat }, id = ++jobId;
   worker?.terminate(); // an outdated run would only delay this one
   worker = new Worker(new URL('worker.js', import.meta.url), { type: 'module' });
   worker.onerror = () => say('failed');
@@ -236,7 +236,7 @@ function match() {
   worker.postMessage({ id, cellFeat, photoFeat, cols: g.cols, rows: g.rows, blocks: g.blocks, seed, keep });
 }
 
-const look = () => ({ bright: $('bright').value / 100, colour: $('colour').value / 100, tilt: $('tilt').value * Math.PI / 180 });
+const look = () => ({ bright: $('bright').value / 100, colour: $('colour').value / 100, through: $('through').value / 100, tilt: $('tilt').value * Math.PI / 180 });
 
 function previewContext(g) {
   const c = $('preview'), s = Math.min(1, PREVIEW / Math.max(g.W, g.H));
@@ -246,12 +246,13 @@ function previewContext(g) {
   return ctx;
 }
 
-function repaint() { // brightness/colour/tilt only: same photo in every tile
+function repaint() { // sliders that only change the look: same photo in every tile
   layout(); cancelAnimationFrame(frame);
   frame = requestAnimationFrame(() => {
     if (!job) return;
     const ctx = previewContext(job.g), { width: W, height: H } = ctx.canvas, now = look();
     job.photos.forEach((p, i) => paintPhoto(ctx, job, i, p.mini, p.mini.width, p.mini.height, W, H, now));
+    trace(ctx, job.g, job.want, now.through);
   });
 }
 
@@ -347,6 +348,7 @@ async function save() {
       paintPhoto(ctx, j, i, bmp, bmp.width, bmp.height, g.W, g.H, now); bmp.close();
       if (i % 10 === 0) { say('computing', { p: pct.format(i / j.photos.length) }); await new Promise(r => setTimeout(r)); }
     }
+    trace(ctx, g, j.want, now.through);
     say('writing');
     const raw = await toJpeg(canvas, 0.92).catch(() => { throw { say: ['jpegBad'] }; });
     const { header, skip } = jpegDpiHeader(new Uint8Array(await raw.slice(0, 20).arrayBuffer()), g.dpi);
@@ -373,7 +375,7 @@ $('panel').addEventListener('submit', e => e.preventDefault());
 $('panel').addEventListener('input', e => {
   if (e.target.type === 'file' || e.target.id === 'lang') return;
   if (e.target.name === 'brush') { cursor = null; return showPins(grid()); }
-  if (['bright', 'colour', 'tilt'].includes(e.target.id)) repaint(); else update();
+  if (['bright', 'colour', 'through', 'tilt'].includes(e.target.id)) repaint(); else update();
 });
 $('mainFile').onchange = e => { setMain(e.target.files[0]); e.target.value = ''; };
 $('libFiles').onchange = e => { addPhotos(e.target.files); e.target.value = ''; };
