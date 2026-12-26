@@ -97,6 +97,11 @@
     <label><span><span data-t="through">Image principale en transparence</span> <output for="through"></output></span><input type="range" id="through" min="0" max="100" value="50"></label>
   </fieldset>
 
+  <fieldset id="keepRow">
+    <label class="check"><input type="checkbox" id="keep" aria-describedby="keepHint" disabled><span data-t="keep">Conserver les images sur cet appareil</span></label>
+    <p id="keepHint" data-t="keepHint">Enregistre l’image principale, les photos (réduites) et les réglages dans ce navigateur. La prochaine fois, vous pourrez les réutiliser ou les supprimer. Désactiver l’option les supprime aussitôt.</p>
+  </fieldset>
+
   <footer>
     <button type="button" id="save" disabled data-t="save">Enregistrer la mosaïque</button>
     <button type="button" id="shuffle" disabled data-t="shuffle">Mélanger</button>
@@ -132,6 +137,14 @@
     <details id="dupes" hidden><summary></summary><p data-t="dupesHint">Cliquez sur une photo pour l’ajouter quand même.</p><div id="dupeThumbs"></div></details>
   </section>
 </main>
+
+<dialog id="again" aria-labelledby="againTitle">
+  <form method="dialog">
+    <h2 id="againTitle" data-t="keepAsk">Continuer avec les images de la dernière fois ?</h2>
+    <p id="againInfo"></p>
+    <div class="bar"><button value="use" data-t="keepUse">Réutiliser</button><button value="drop" data-t="keepDrop">Supprimer</button></div>
+  </form>
+</dialog>
 
 <dialog id="guide" aria-labelledby="guideTitle">
   <form method="dialog"><h2 id="guideTitle" data-t="guide">Mode d’emploi</h2><button data-t="close">Fermer</button></form>
@@ -183,7 +196,7 @@
   <p data-t="print">Choisissez le format que vous commanderez au service photo et envoyez-y le JPEG enregistré. Désactivez l’amélioration automatique du service, sinon elle décale les couleurs adaptées. Certains services rognent quelques millimètres au bord.</p>
 
   <h3 data-t="hGood">Bon à savoir</h3>
-  <p data-t="good">Fermer ou recharger la page efface l’image principale et les photos : enregistrez d’abord votre mosaïque. Le nombre de photos et la taille possibles dépendent de la mémoire de votre appareil. Un ordinateur en supporte plus qu’un téléphone.</p>
+  <p data-t="good">Fermer ou recharger la page efface l’image principale et les photos, sauf si « Conserver les images sur cet appareil » est activé. Le nombre de photos et la taille possibles dépendent de la mémoire de votre appareil. Un ordinateur en supporte plus qu’un téléphone.</p>
 </dialog>
 </body>
 </html>

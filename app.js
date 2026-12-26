@@ -2,6 +2,7 @@ import { cellRect, paintPhoto, trace, tiltScale, pinnedBlocks, overlaps, SUB, FE
 import { listZipImages } from './zip.js';
 import { eyeColor } from './eye.js';
 import { openGuide } from './guide.js';
+import { readState, readStoredPhoto, writeSession, forgetSession } from './store.js';
 import { LANGS, FLAGS, setLang, startLang, pageOf, t, iso, rich, num, pct } from './i18n.js';
 
 const $ = id => document.getElementById(id);
@@ -25,8 +26,8 @@ function fillFormats() {
   f.value = value;
 }
 
-let main = null;      // { canvas, data, name }
-let photos = [];      // { file: { name, open() }, blob, mini, w, h, fp }
+let main = null;      // { canvas, data, name, blob? }
+let photos = [];      // { id, file: { name, open() }, blob, mini, w, h, fp }
 let dupes = [];
 let job = null;       // last finished match, everything needed to paint it
 let pins = [];        // hand-placed blocks { u, v, s }
@@ -74,14 +75,26 @@ async function readPhoto(file) {
   const bmp = await createImageBitmap(await file.open()), { width: w, height: h } = bmp, short = Math.min(w, h);
   const mid = scaled(bmp, w, h, Math.min(1, CACHE / short)); bmp.close();
   const mini = scaled(mid, mid.width, mid.height, Math.min(1, MINI / Math.min(mid.width, mid.height)));
-  return { file, w, h, mini, blob: await toJpeg(mid, 0.9), fp: { ...fingerprint(pixels(mini), mini.width, mini.height), aspect: w / h } };
+  return { id: `${Date.now()}-${Math.random()}`, file, w, h, mini, blob: await toJpeg(mid, 0.9), fp: { ...fingerprint(pixels(mini), mini.width, mini.height), aspect: w / h } };
+}
+
+function setImporting(on) {
+  importing = on; $('libFiles').disabled = $('clear').disabled = $('keep').disabled = on;
+  $('progress').hidden = !on; $('progress').removeAttribute('value');
+}
+
+/** Runs work(item, index) for the whole list, four at a time, and moves the progress bar. */
+async function eachPhoto(list, work) {
+  const bar = $('progress'); bar.max = list.length || 1; bar.value = 0;
+  let next = 0;
+  const run = async () => { while (next < list.length) { const i = next++; await work(list[i], i); bar.value++; } };
+  await Promise.all([run(), run(), run(), run()]);
 }
 
 async function addPhotos(files) {
   const picked = [...files];
   if (!picked.length || importing) return;
-  importing = true; $('libFiles').disabled = $('clear').disabled = true;
-  const bar = $('progress'); bar.hidden = false; bar.removeAttribute('value');
+  setImporting(true);
   const notes = []; files = [];
   for (const f of picked) {
     if (!/\.zip$/i.test(f.name)) { files.push({ name: f.name, open: async () => f }); continue; }
@@ -91,23 +104,17 @@ async function addPhotos(files) {
       if (!found.length) notes.push(['zipEmpty', { name: f.name }]);
     } catch { notes.push(['zipBad', { name: f.name }]); }
   }
-  bar.max = files.length || 1; bar.value = 0;
-  let next = 0; const bad = [];
-  const work = async () => {
-    while (next < files.length) {
-      const file = files[next++];
-      try {
-        const p = await readPhoto(file), i = photos.findIndex(q => isDuplicate(p.fp, q.fp));
-        if (i >= 0) { // keep the sharper copy
-          const better = p.w * p.h > photos[i].w * photos[i].h;
-          dupes.push(better ? photos[i] : p); if (better) photos[i] = p;
-        } else photos.push(p);
-      } catch { bad.push(file.name); }
-      bar.value++;
-    }
-  };
-  await Promise.all([work(), work(), work(), work()]);
-  importing = false; $('libFiles').disabled = $('clear').disabled = false; bar.hidden = true;
+  const bad = [];
+  await eachPhoto(files, async file => {
+    try {
+      const p = await readPhoto(file), i = photos.findIndex(q => isDuplicate(p.fp, q.fp));
+      if (i >= 0) { // keep the sharper copy
+        const better = p.w * p.h > photos[i].w * photos[i].h;
+        dupes.push(better ? photos[i] : p); if (better) photos[i] = p;
+      } else photos.push(p);
+    } catch { bad.push(file.name); }
+  });
+  setImporting(false);
   badPhotos = bad; showWarning();
   showLibrary(notes);
 }
@@ -195,7 +202,7 @@ function layout() {
 let worker = null;
 
 function update(keepFrom = null) { // anything that changes which photo goes where
-  prev = keepFrom;
+  prev = keepFrom; remember();
   layout(); job = null; jobId++; buttons(); if (!saving) say();
   clearTimeout(timer); timer = setTimeout(match, 120);
 }
@@ -362,6 +369,79 @@ async function save() {
   saving = false; buttons();
 }
 
+// ---------- keeping the session on this device ----------
+
+let unsaved = true, keepTimer = 0, keepQueue = Promise.resolve(); // one storage job after the other, so a late write can't undo a deletion
+
+const settings = () => [...$('panel').querySelectorAll('input:not([type=file], #keep), select:not(#lang)')];
+const settingKey = el => el.id || el.name + el.value;
+
+function remember() {
+  unsaved = true; clearTimeout(keepTimer);
+  if ($('keep').checked) keepTimer = setTimeout(() => { keepQueue = keepQueue.then(storeSession); }, 400);
+}
+
+async function storeSession() {
+  if (!$('keep').checked) return;
+  unsaved = false; // changes from here on set it again
+  try {
+    const now = main, all = [...photos, ...dupes].map(p => ({ id: p.id, name: p.file.name, blob: p.blob }));
+    const state = {
+      photos: photos.map(p => p.id), dupes: dupes.map(p => p.id), pins, seed,
+      settings: Object.fromEntries(settings().map(el => [settingKey(el), /checkbox|radio/.test(el.type) ? el.checked : el.value])),
+    };
+    if (now) { now.blob ??= await toJpeg(now.canvas, 0.95); state.main = { name: now.name, bytes: await now.blob.arrayBuffer() }; }
+    if (now || all.length) await writeSession(state, all); else await forgetSession();
+  } catch { // storage full or blocked
+    unsaved = true; $('keep').checked = false; say('keepBad');
+    await forgetSession().catch(() => {});
+  }
+}
+
+$('keep').onchange = () => {
+  if ($('keep').checked) return remember();
+  unsaved = true; clearTimeout(keepTimer);
+  keepQueue = keepQueue.then(forgetSession).catch(() => say('saveBad'));
+};
+
+async function restoreSession(state) {
+  setImporting(true);
+  for (const el of settings()) {
+    const v = state.settings[settingKey(el)];
+    if (typeof v === 'boolean') el.checked = v; else if (v !== undefined) el.value = v;
+  }
+  pins = state.pins; seed = state.seed;
+  if (state.main) {
+    const blob = new Blob([state.main.bytes], { type: 'image/jpeg' });
+    await setMain(new File([blob], state.main.name)); if (main) main.blob = blob; // no second JPEG generation
+  }
+  const ids = [...state.photos, ...state.dupes], found = [];
+  await eachPhoto(ids, async (id, i) => {
+    try {
+      const { name, bytes } = await readStoredPhoto(id), blob = new Blob([bytes], { type: 'image/jpeg' });
+      // Size of the reduced copy on purpose: adding the original again then replaces it.
+      found[i] = { ...await readPhoto({ name, open: async () => blob }), id, blob };
+    } catch { /* unreadable copy: go on without it */ }
+  });
+  photos = found.slice(0, state.photos.length).filter(Boolean); dupes = found.slice(state.photos.length).filter(Boolean);
+  setImporting(false); $('keep').checked = true; showLibrary();
+}
+
+/** Browsers allow no question of our own while a page closes, so it comes with the next visit. */
+async function askAboutLastSession() {
+  let state;
+  try { state = await readState(); } catch { $('keepRow').hidden = true; return; } // no storage here
+  $('keep').disabled = false;
+  if (!state) return;
+  $('againInfo').textContent = [state.main && iso(state.main.name), t('count', { n: num.format(state.photos.length) })].filter(Boolean).join(' · ');
+  $('again').returnValue = '';
+  $('again').onclose = () => { // Escape deletes nothing
+    if ($('again').returnValue !== 'drop') return restoreSession(state);
+    keepQueue = keepQueue.then(forgetSession).catch(() => say('saveBad'));
+  };
+  $('again').showModal();
+}
+
 // ---------- wiring ----------
 
 let status = [];
@@ -374,7 +454,8 @@ const buttons = () => {
 
 $('panel').addEventListener('submit', e => e.preventDefault());
 $('panel').addEventListener('input', e => {
-  if (e.target.type === 'file' || e.target.id === 'lang') return;
+  if (e.target.type === 'file' || e.target.id === 'lang' || e.target.id === 'keep') return;
+  remember();
   if (e.target.name === 'brush') { cursor = null; return showPins(grid()); }
   if (['bright', 'colour', 'through', 'tilt'].includes(e.target.id)) repaint(); else update();
 });
@@ -409,7 +490,7 @@ for (const [id, take] of [['mainDrop', f => setMain(f[0])], ['stage', f => setMa
   el.addEventListener('drop', e => { el.classList.remove('over'); take(e.dataTransfer.files); });
 }
 for (const t of ['dragover', 'drop']) addEventListener(t, e => e.preventDefault()); // a missed drop must not navigate away
-addEventListener('beforeunload', e => { if (photos.length) e.preventDefault(); });
+addEventListener('beforeunload', e => { if (photos.length && (unsaved || !$('keep').checked)) e.preventDefault(); });
 
 // ---------- language ----------
 
@@ -432,3 +513,4 @@ $('lang').onchange = async () => {
 $('lang').value = await startLang();
 relabel();
 showLibrary();
+await askAboutLastSession();

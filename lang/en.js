@@ -23,6 +23,8 @@ export default {
   match: "Match to main picture", bright: "Brightness", colour: "Colour", through: "Main picture shows through",
   save: "Save mosaic", shuffle: "Shuffle", preview: "Preview", previewAlt: "Preview of the mosaic", zoomIn: "Enlarge", zoomOut: "Reduce",
   photos: "Photos", add: "Add photos", clear: "Remove all", clearAsk: "Remove all photos from the list? The files themselves are kept.", reading: "Reading photos",
+  keep: "Keep pictures on this device", keepHint: "Stores the main picture, photos (reduced in size) and settings in this browser. Next time you can reuse or delete them. Switching this off deletes them at once.",
+  keepAsk: "Continue with the pictures from last time?", keepUse: "Reuse", keepDrop: "Delete", keepBad: "The pictures could not be kept on this device. They last until you close the page.",
   noPhotos: "No photos yet. Choose pictures or ZIP files, or drag them here.", count: "Photos: {n}", dupes: "Duplicates removed: {n}",
   dupesHint: "Click a photo to add it anyway.", remove: "Remove {name}", restore: "Add {name}",
   zipEmpty: "no pictures in {name}", zipBad: "{name} is not a readable ZIP", unreadable: "Not imported: {n}",
@@ -73,5 +75,5 @@ export default {
   hPrint: "Have it printed",
   print: "Choose the format you will order from the photo service and upload the saved JPEG there. Turn off automatic image enhancement, or it will shift the matched colours. Some services trim a few millimetres at the edge.",
   hGood: "Good to know",
-  good: "Closing or reloading the page removes the main picture and photos, so save your mosaic first. How many photos and how large a format you can use depends on your device's memory. A computer can handle more than a phone.",
+  good: "Closing or reloading the page removes the main picture and photos, unless “{keep}” is on. How many photos and how large a format you can use depends on your device's memory. A computer can handle more than a phone.",
 };

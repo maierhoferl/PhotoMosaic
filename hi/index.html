@@ -97,6 +97,11 @@
     <label><span><span data-t="through">मुख्य तस्वीर झलकाएँ</span> <output for="through"></output></span><input type="range" id="through" min="0" max="100" value="50"></label>
   </fieldset>
 
+  <fieldset id="keepRow">
+    <label class="check"><input type="checkbox" id="keep" aria-describedby="keepHint" disabled><span data-t="keep">तस्वीरें इस डिवाइस पर रखें</span></label>
+    <p id="keepHint" data-t="keepHint">मुख्य तस्वीर, फ़ोटो (छोटे आकार में) और सेटिंग इस ब्राउज़र में रखता है। अगली बार आप इन्हें फिर से इस्तेमाल कर सकते हैं या मिटा सकते हैं। बंद करने पर ये तुरंत मिट जाती हैं।</p>
+  </fieldset>
+
   <footer>
     <button type="button" id="save" disabled data-t="save">मोज़ेक सेव करें</button>
     <button type="button" id="shuffle" disabled data-t="shuffle">फिर से मिलाएँ</button>
@@ -132,6 +137,14 @@
     <details id="dupes" hidden><summary></summary><p data-t="dupesHint">फिर भी जोड़ने के लिए फ़ोटो पर क्लिक करें।</p><div id="dupeThumbs"></div></details>
   </section>
 </main>
+
+<dialog id="again" aria-labelledby="againTitle">
+  <form method="dialog">
+    <h2 id="againTitle" data-t="keepAsk">पिछली बार की तस्वीरों के साथ जारी रखें?</h2>
+    <p id="againInfo"></p>
+    <div class="bar"><button value="use" data-t="keepUse">फिर से इस्तेमाल करें</button><button value="drop" data-t="keepDrop">मिटाएँ</button></div>
+  </form>
+</dialog>
 
 <dialog id="guide" aria-labelledby="guideTitle">
   <form method="dialog"><h2 id="guideTitle" data-t="guide">गाइड</h2><button data-t="close">बंद करें</button></form>
@@ -183,7 +196,7 @@
   <p data-t="print">वही आकार चुनें जो फ़ोटो सेवा से मँगवाना है और सेव किया JPEG वहाँ अपलोड करें। सेवा का अपने-आप होने वाला फ़ोटो सुधार बंद करें, वरना मिलाए गए रंग बदल जाएँगे। कुछ सेवाएँ किनारे से कुछ मिलीमीटर काटती हैं।</p>
 
   <h3 data-t="hGood">जानने योग्य</h3>
-  <p data-t="good">पेज बंद या फिर से लोड करने पर मुख्य तस्वीर और फ़ोटो हट जाती हैं, इसलिए पहले मोज़ेक सेव करें। कितनी फ़ोटो और कितना बड़ा आकार संभव है, यह डिवाइस की मेमोरी पर निर्भर है। कंप्यूटर फ़ोन से ज़्यादा सँभाल सकता है।</p>
+  <p data-t="good">पेज बंद या फिर से लोड करने पर मुख्य तस्वीर और फ़ोटो हट जाती हैं, जब तक “तस्वीरें इस डिवाइस पर रखें” चालू न हो। कितनी फ़ोटो और कितना बड़ा आकार संभव है, यह डिवाइस की मेमोरी पर निर्भर है। कंप्यूटर फ़ोन से ज़्यादा सँभाल सकता है।</p>
 </dialog>
 </body>
 </html>

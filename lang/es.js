@@ -22,6 +22,8 @@ export default {
   match: "Ajuste a la imagen principal", bright: "Brillo", colour: "Color", through: "Transparentar la imagen principal",
   save: "Guardar mosaico", shuffle: "Mezclar", preview: "Vista previa", previewAlt: "Vista previa del mosaico", zoomIn: "Ampliar", zoomOut: "Reducir",
   photos: "Fotos", add: "Añadir fotos", clear: "Quitar todas", clearAsk: "¿Quitar todas las fotos de la lista? Los archivos se conservan.", reading: "Leyendo fotos",
+  keep: "Conservar las imágenes en este dispositivo", keepHint: "Guarda la imagen principal, las fotos (reducidas) y los ajustes en este navegador. La próxima vez podrás reutilizarlos o eliminarlos. Al desactivarlo se eliminan de inmediato.",
+  keepAsk: "¿Continuar con las imágenes de la última vez?", keepUse: "Reutilizar", keepDrop: "Eliminar", keepBad: "No se pudieron conservar las imágenes en este dispositivo. Solo durarán hasta que cierres la página.",
   noPhotos: "Aún no hay fotos. Elige imágenes o archivos ZIP, o arrástralos aquí.", count: "Fotos: {n}", dupes: "Duplicados quitados: {n}",
   dupesHint: "Haz clic en una foto para añadirla igualmente.", remove: "Quitar {name}", restore: "Añadir {name}",
   zipEmpty: "no hay imágenes en {name}", zipBad: "{name} no es un ZIP legible", unreadable: "No importadas: {n}",
@@ -72,5 +74,5 @@ export default {
   hPrint: "Mandar a imprimir",
   print: "Elige el formato que vas a pedir en el servicio de fotos y sube allí el JPEG guardado. Desactiva la mejora automática del servicio, o alterará los colores ajustados. Algunos servicios recortan unos milímetros del borde.",
   hGood: "Conviene saber",
-  good: "Al cerrar o recargar la página se pierden la imagen principal y las fotos; guarda antes tu mosaico. Cuántas fotos y qué tamaño puedes usar depende de la memoria del dispositivo. Un ordenador aguanta más que un móvil.",
+  good: "Al cerrar o recargar la página se pierden la imagen principal y las fotos, salvo que «{keep}» esté activado. Cuántas fotos y qué tamaño puedes usar depende de la memoria del dispositivo. Un ordenador aguanta más que un móvil.",
 };

@@ -22,6 +22,8 @@ export default {
   match: "与主图匹配", bright: "亮度", colour: "颜色", through: "透出主图",
   save: "保存马赛克", shuffle: "重新排列", preview: "预览", previewAlt: "马赛克预览", zoomIn: "放大", zoomOut: "缩小",
   photos: "照片", add: "添加照片", clear: "全部移除", clearAsk: "从列表中移除所有照片？文件本身会保留。", reading: "正在读取照片",
+  keep: "在此设备上保留图片", keepHint: "将主图、照片（缩小版）和设置保存在此浏览器中。下次打开时可以继续使用或删除。关闭此选项会立即删除。",
+  keepAsk: "继续使用上次的图片吗？", keepUse: "继续使用", keepDrop: "删除", keepBad: "无法在此设备上保留图片。关闭页面后图片将消失。",
   noPhotos: "还没有照片。请选择图片或 ZIP 文件，或拖到这里。", count: "照片：{n}", dupes: "已移除重复照片：{n}",
   dupesHint: "点击照片仍可将其加入。", remove: "移除 {name}", restore: "加入 {name}",
   zipEmpty: "{name} 中没有图片", zipBad: "{name} 不是可读取的 ZIP", unreadable: "未导入：{n}",
@@ -72,5 +74,5 @@ export default {
   hPrint: "送去冲印",
   print: "选择您要在冲印服务订购的尺寸，然后上传保存的 JPEG。请关闭该服务的自动图像增强，否则会改变已匹配的颜色。有些服务会在边缘裁掉几毫米。",
   hGood: "注意事项",
-  good: "关闭或重新加载页面后，主图和照片都会消失，请先保存马赛克。可用的照片数量和尺寸取决于设备内存，电脑比手机能处理更多。",
+  good: "关闭或重新加载页面后，主图和照片都会消失，除非已开启“{keep}”。可用的照片数量和尺寸取决于设备内存，电脑比手机能处理更多。",
 };

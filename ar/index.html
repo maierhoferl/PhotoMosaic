@@ -97,6 +97,11 @@
     <label><span><span data-t="through">إظهار الصورة الرئيسية من خلال الصور</span> <output for="through"></output></span><input type="range" id="through" min="0" max="100" value="50"></label>
   </fieldset>
 
+  <fieldset id="keepRow">
+    <label class="check"><input type="checkbox" id="keep" aria-describedby="keepHint" disabled><span data-t="keep">الاحتفاظ بالصور على هذا الجهاز</span></label>
+    <p id="keepHint" data-t="keepHint">يحفظ الصورة الرئيسية والصور (بحجم مصغّر) والإعدادات في هذا المتصفح. في المرة القادمة يمكنك استخدامها مجددًا أو حذفها. إيقاف الخيار يحذفها فورًا.</p>
+  </fieldset>
+
   <footer>
     <button type="button" id="save" disabled data-t="save">حفظ الفسيفساء</button>
     <button type="button" id="shuffle" disabled data-t="shuffle">إعادة الخلط</button>
@@ -132,6 +137,14 @@
     <details id="dupes" hidden><summary></summary><p data-t="dupesHint">انقر على صورة لإضافتها رغم ذلك.</p><div id="dupeThumbs"></div></details>
   </section>
 </main>
+
+<dialog id="again" aria-labelledby="againTitle">
+  <form method="dialog">
+    <h2 id="againTitle" data-t="keepAsk">هل تريد المتابعة بصور المرة السابقة؟</h2>
+    <p id="againInfo"></p>
+    <div class="bar"><button value="use" data-t="keepUse">استخدامها مجددًا</button><button value="drop" data-t="keepDrop">حذف</button></div>
+  </form>
+</dialog>
 
 <dialog id="guide" aria-labelledby="guideTitle">
   <form method="dialog"><h2 id="guideTitle" data-t="guide">الدليل</h2><button data-t="close">إغلاق</button></form>
@@ -183,7 +196,7 @@
   <p data-t="print">اختر المقاس الذي ستطلبه من خدمة الصور وارفع إليها ملف JPEG المحفوظ. أوقف التحسين التلقائي لدى الخدمة وإلا غيّر الألوان المطابقة. تقص بعض الخدمات بضعة مليمترات من الحافة.</p>
 
   <h3 data-t="hGood">من المفيد أن تعرف</h3>
-  <p data-t="good">عند إغلاق الصفحة أو إعادة تحميلها تختفي الصورة الرئيسية والصور، فاحفظ الفسيفساء أولًا. يعتمد عدد الصور وحجم المقاس على ذاكرة جهازك. يتحمل الكمبيوتر أكثر من الهاتف.</p>
+  <p data-t="good">عند إغلاق الصفحة أو إعادة تحميلها تختفي الصورة الرئيسية والصور، ما لم يكن خيار «الاحتفاظ بالصور على هذا الجهاز» مفعّلًا. يعتمد عدد الصور وحجم المقاس على ذاكرة جهازك. يتحمل الكمبيوتر أكثر من الهاتف.</p>
 </dialog>
 </body>
 </html>

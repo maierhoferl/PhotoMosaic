@@ -97,6 +97,11 @@
     <label><span><span data-t="through">透出主图</span> <output for="through"></output></span><input type="range" id="through" min="0" max="100" value="50"></label>
   </fieldset>
 
+  <fieldset id="keepRow">
+    <label class="check"><input type="checkbox" id="keep" aria-describedby="keepHint" disabled><span data-t="keep">在此设备上保留图片</span></label>
+    <p id="keepHint" data-t="keepHint">将主图、照片（缩小版）和设置保存在此浏览器中。下次打开时可以继续使用或删除。关闭此选项会立即删除。</p>
+  </fieldset>
+
   <footer>
     <button type="button" id="save" disabled data-t="save">保存马赛克</button>
     <button type="button" id="shuffle" disabled data-t="shuffle">重新排列</button>
@@ -132,6 +137,14 @@
     <details id="dupes" hidden><summary></summary><p data-t="dupesHint">点击照片仍可将其加入。</p><div id="dupeThumbs"></div></details>
   </section>
 </main>
+
+<dialog id="again" aria-labelledby="againTitle">
+  <form method="dialog">
+    <h2 id="againTitle" data-t="keepAsk">继续使用上次的图片吗？</h2>
+    <p id="againInfo"></p>
+    <div class="bar"><button value="use" data-t="keepUse">继续使用</button><button value="drop" data-t="keepDrop">删除</button></div>
+  </form>
+</dialog>
 
 <dialog id="guide" aria-labelledby="guideTitle">
   <form method="dialog"><h2 id="guideTitle" data-t="guide">使用说明</h2><button data-t="close">关闭</button></form>
@@ -183,7 +196,7 @@
   <p data-t="print">选择您要在冲印服务订购的尺寸，然后上传保存的 JPEG。请关闭该服务的自动图像增强，否则会改变已匹配的颜色。有些服务会在边缘裁掉几毫米。</p>
 
   <h3 data-t="hGood">注意事项</h3>
-  <p data-t="good">关闭或重新加载页面后，主图和照片都会消失，请先保存马赛克。可用的照片数量和尺寸取决于设备内存，电脑比手机能处理更多。</p>
+  <p data-t="good">关闭或重新加载页面后，主图和照片都会消失，除非已开启“在此设备上保留图片”。可用的照片数量和尺寸取决于设备内存，电脑比手机能处理更多。</p>
 </dialog>
 </body>
 </html>

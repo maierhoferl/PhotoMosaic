@@ -22,6 +22,8 @@ export default {
   match: "Anpassung ans Hauptbild", bright: "Helligkeit", colour: "Farbe", through: "Hauptbild durchscheinen",
   save: "Mosaik speichern", shuffle: "Neu mischen", preview: "Vorschau", previewAlt: "Vorschau des Mosaiks", zoomIn: "Vergrößern", zoomOut: "Verkleinern",
   photos: "Fotos", add: "Fotos hinzufügen", clear: "Alle entfernen", clearAsk: "Alle Fotos aus der Liste entfernen? Die Dateien selbst bleiben erhalten.", reading: "Fotos einlesen",
+  keep: "Bilder auf diesem Gerät behalten", keepHint: "Speichert Hauptbild, Fotos (verkleinert) und Einstellungen in diesem Browser. Beim nächsten Öffnen kannst du sie weiterverwenden oder löschen. Ausschalten löscht sie sofort.",
+  keepAsk: "Mit den Bildern vom letzten Mal weitermachen?", keepUse: "Weiterverwenden", keepDrop: "Löschen", keepBad: "Die Bilder konnten nicht auf diesem Gerät gespeichert werden. Sie bleiben nur, bis du die Seite schließt.",
   noPhotos: "Noch keine Fotos. Bilder oder ZIP-Dateien auswählen oder hierher ziehen.", count: "Fotos: {n}", dupes: "Entfernte Duplikate: {n}",
   dupesHint: "Klick auf ein Foto nimmt es trotzdem auf.", remove: "{name} entfernen", restore: "{name} aufnehmen",
   zipEmpty: "keine Bilder in {name}", zipBad: "{name} ist kein lesbares ZIP", unreadable: "Nicht importiert: {n}",
@@ -72,5 +74,5 @@ export default {
   hPrint: "Drucken lassen",
   print: "Wähle das Format, das du beim Fotodienst bestellst, und lade das gespeicherte JPEG dort hoch. Schalte automatische Bildverbesserung beim Dienst aus, sonst verschiebt sie die angepassten Farben. Manche Dienste schneiden am Rand wenige Millimeter ab.",
   hGood: "Gut zu wissen",
-  good: "Nach dem Schließen oder Neuladen der Seite sind Hauptbild und Fotos weg. Speichere dein Mosaik vorher. Wie viele Fotos und wie große Formate möglich sind, hängt vom Speicher deines Geräts ab. Am Computer geht mehr als am Handy.",
+  good: "Nach dem Schließen oder Neuladen der Seite sind Hauptbild und Fotos weg, außer „{keep}“ ist eingeschaltet. Wie viele Fotos und wie große Formate möglich sind, hängt vom Speicher deines Geräts ab. Am Computer geht mehr als am Handy.",
 };

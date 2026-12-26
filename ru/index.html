@@ -97,6 +97,11 @@
     <label><span><span data-t="through">Просвечивание главного изображения</span> <output for="through"></output></span><input type="range" id="through" min="0" max="100" value="50"></label>
   </fieldset>
 
+  <fieldset id="keepRow">
+    <label class="check"><input type="checkbox" id="keep" aria-describedby="keepHint" disabled><span data-t="keep">Хранить изображения на этом устройстве</span></label>
+    <p id="keepHint" data-t="keepHint">Сохраняет главное изображение, фото (уменьшенные) и настройки в этом браузере. В следующий раз их можно использовать снова или удалить. При отключении они сразу удаляются.</p>
+  </fieldset>
+
   <footer>
     <button type="button" id="save" disabled data-t="save">Сохранить мозаику</button>
     <button type="button" id="shuffle" disabled data-t="shuffle">Перемешать</button>
@@ -132,6 +137,14 @@
     <details id="dupes" hidden><summary></summary><p data-t="dupesHint">Щёлкните по фото, чтобы всё же добавить его.</p><div id="dupeThumbs"></div></details>
   </section>
 </main>
+
+<dialog id="again" aria-labelledby="againTitle">
+  <form method="dialog">
+    <h2 id="againTitle" data-t="keepAsk">Продолжить с изображениями с прошлого раза?</h2>
+    <p id="againInfo"></p>
+    <div class="bar"><button value="use" data-t="keepUse">Использовать снова</button><button value="drop" data-t="keepDrop">Удалить</button></div>
+  </form>
+</dialog>
 
 <dialog id="guide" aria-labelledby="guideTitle">
   <form method="dialog"><h2 id="guideTitle" data-t="guide">Инструкция</h2><button data-t="close">Закрыть</button></form>
@@ -183,7 +196,7 @@
   <p data-t="print">Выберите формат, который закажете в фотосервисе, и загрузите туда сохранённый JPEG. Отключите автоулучшение, иначе оно сместит подобранные цвета. Некоторые сервисы обрезают по краям несколько миллиметров.</p>
 
   <h3 data-t="hGood">Полезно знать</h3>
-  <p data-t="good">После закрытия или перезагрузки страницы главное изображение и фото исчезнут, поэтому сначала сохраните мозаику. Число фото и размер формата зависят от памяти устройства. Компьютер справится с большим объёмом, чем телефон.</p>
+  <p data-t="good">После закрытия или перезагрузки страницы главное изображение и фото исчезнут, если не включено «Хранить изображения на этом устройстве». Число фото и размер формата зависят от памяти устройства. Компьютер справится с большим объёмом, чем телефон.</p>
 </dialog>
 </body>
 </html>

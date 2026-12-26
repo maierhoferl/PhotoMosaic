@@ -12,6 +12,7 @@ Baut aus einem Hauptbild und beliebig vielen Fotos ein druckfähiges Mosaik. All
 - Fotos einzeln oder als ZIP (z. B. Export aus Google Fotos oder iCloud), Anleitung in der App
 - Oberfläche in 11 Sprachen (Englisch, Chinesisch, Hindi, Spanisch, Französisch, Arabisch, Bengalisch, Portugiesisch, Russisch, Urdu, Deutsch), Texte in `lang/`. Neue Sprache: Datei dort anlegen, in `i18n.js` eintragen, `node pages.mjs`
 - Suchmaschinen: `node pages.mjs` schreibt Texte und Meta-Angaben in `index.html`, eine Seite je Sprache (`de/`, `fr/` …) und `sitemap.xml`. Nach jeder Änderung an `index.html` oder `lang/` ausführen. Adresse der Website steht oben in `pages.mjs`
+- Auf Wunsch (Schalter in den Einstellungen, standardmäßig aus) bleiben Hauptbild, verkleinerte Fotos und Einstellungen lokal im Browser (IndexedDB). Beim nächsten Öffnen fragt die App: weiterverwenden oder löschen
 - Fotozahl ohne festes Limit, Grenze ist der Arbeitsspeicher
 - Lokal starten: `python3 -m http.server`, dann http://localhost:8000 öffnen (per Doppelklick auf `index.html` laden die Module nicht)
 - Test: `node test.mjs`

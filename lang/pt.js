@@ -22,6 +22,8 @@ export default {
   match: "Ajuste à imagem principal", bright: "Brilho", colour: "Cor", through: "Transparecer a imagem principal",
   save: "Salvar mosaico", shuffle: "Embaralhar", preview: "Prévia", previewAlt: "Prévia do mosaico", zoomIn: "Ampliar", zoomOut: "Reduzir",
   photos: "Fotos", add: "Adicionar fotos", clear: "Remover todas", clearAsk: "Remover todas as fotos da lista? Os arquivos são mantidos.", reading: "Lendo fotos",
+  keep: "Manter as imagens neste dispositivo", keepHint: "Guarda a imagem principal, as fotos (reduzidas) e as configurações neste navegador. Na próxima vez, você pode reutilizá-las ou excluí-las. Desativar exclui tudo na hora.",
+  keepAsk: "Continuar com as imagens da última vez?", keepUse: "Reutilizar", keepDrop: "Excluir", keepBad: "Não foi possível manter as imagens neste dispositivo. Elas duram até você fechar a página.",
   noPhotos: "Ainda não há fotos. Escolha imagens ou arquivos ZIP, ou arraste-os para cá.", count: "Fotos: {n}", dupes: "Duplicatas removidas: {n}",
   dupesHint: "Clique em uma foto para adicioná-la mesmo assim.", remove: "Remover {name}", restore: "Adicionar {name}",
   zipEmpty: "nenhuma imagem em {name}", zipBad: "{name} não é um ZIP legível", unreadable: "Não importadas: {n}",
@@ -72,5 +74,5 @@ export default {
   hPrint: "Mandar imprimir",
   print: "Escolha o formato que vai pedir no serviço de fotos e envie o JPEG salvo. Desative a melhoria automática do serviço, senão ela altera as cores ajustadas. Alguns serviços cortam poucos milímetros na borda.",
   hGood: "Bom saber",
-  good: "Fechar ou recarregar a página apaga a imagem principal e as fotos; salve seu mosaico antes. Quantas fotos e que tamanho são possíveis depende da memória do dispositivo. Um computador aguenta mais que um celular.",
+  good: "Fechar ou recarregar a página apaga a imagem principal e as fotos, a menos que “{keep}” esteja ativado. Quantas fotos e que tamanho são possíveis depende da memória do dispositivo. Um computador aguenta mais que um celular.",
 };

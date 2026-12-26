@@ -97,6 +97,11 @@
     <label><span><span data-t="through">মূল ছবির আভাস</span> <output for="through"></output></span><input type="range" id="through" min="0" max="100" value="50"></label>
   </fieldset>
 
+  <fieldset id="keepRow">
+    <label class="check"><input type="checkbox" id="keep" aria-describedby="keepHint" disabled><span data-t="keep">ছবি এই ডিভাইসে রাখুন</span></label>
+    <p id="keepHint" data-t="keepHint">মূল ছবি, ফটো (ছোট আকারে) ও সেটিংস এই ব্রাউজারে রাখে। পরের বার এগুলো আবার ব্যবহার করতে বা মুছতে পারবেন। বন্ধ করলে সঙ্গে সঙ্গে মুছে যায়।</p>
+  </fieldset>
+
   <footer>
     <button type="button" id="save" disabled data-t="save">মোজাইক সেভ করুন</button>
     <button type="button" id="shuffle" disabled data-t="shuffle">আবার মেশান</button>
@@ -132,6 +137,14 @@
     <details id="dupes" hidden><summary></summary><p data-t="dupesHint">তবুও যোগ করতে ফটোতে ক্লিক করুন।</p><div id="dupeThumbs"></div></details>
   </section>
 </main>
+
+<dialog id="again" aria-labelledby="againTitle">
+  <form method="dialog">
+    <h2 id="againTitle" data-t="keepAsk">গতবারের ছবি দিয়ে চালিয়ে যাবেন?</h2>
+    <p id="againInfo"></p>
+    <div class="bar"><button value="use" data-t="keepUse">আবার ব্যবহার করুন</button><button value="drop" data-t="keepDrop">মুছুন</button></div>
+  </form>
+</dialog>
 
 <dialog id="guide" aria-labelledby="guideTitle">
   <form method="dialog"><h2 id="guideTitle" data-t="guide">নির্দেশিকা</h2><button data-t="close">বন্ধ করুন</button></form>
@@ -183,7 +196,7 @@
   <p data-t="print">ফটো সেবায় যে মাপ অর্ডার করবেন সেটি বেছে নিন এবং সেভ করা JPEG সেখানে আপলোড করুন। সেবার স্বয়ংক্রিয় ছবি উন্নয়ন বন্ধ রাখুন, নইলে মেলানো রং বদলে যাবে। কিছু সেবা কিনারা থেকে কয়েক মিলিমিটার কেটে ফেলে।</p>
 
   <h3 data-t="hGood">জেনে রাখুন</h3>
-  <p data-t="good">পেজ বন্ধ বা আবার লোড করলে মূল ছবি ও ফটো মুছে যায়, তাই আগে মোজাইক সেভ করুন। কত ফটো ও কত বড় মাপ সম্ভব তা ডিভাইসের মেমোরির ওপর নির্ভর করে। ফোনের চেয়ে কম্পিউটার বেশি পারে।</p>
+  <p data-t="good">পেজ বন্ধ বা আবার লোড করলে মূল ছবি ও ফটো মুছে যায়, যদি না “ছবি এই ডিভাইসে রাখুন” চালু থাকে। কত ফটো ও কত বড় মাপ সম্ভব তা ডিভাইসের মেমোরির ওপর নির্ভর করে। ফোনের চেয়ে কম্পিউটার বেশি পারে।</p>
 </dialog>
 </body>
 </html>

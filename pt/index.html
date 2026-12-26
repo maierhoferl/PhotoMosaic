@@ -97,6 +97,11 @@
     <label><span><span data-t="through">Transparecer a imagem principal</span> <output for="through"></output></span><input type="range" id="through" min="0" max="100" value="50"></label>
   </fieldset>
 
+  <fieldset id="keepRow">
+    <label class="check"><input type="checkbox" id="keep" aria-describedby="keepHint" disabled><span data-t="keep">Manter as imagens neste dispositivo</span></label>
+    <p id="keepHint" data-t="keepHint">Guarda a imagem principal, as fotos (reduzidas) e as configurações neste navegador. Na próxima vez, você pode reutilizá-las ou excluí-las. Desativar exclui tudo na hora.</p>
+  </fieldset>
+
   <footer>
     <button type="button" id="save" disabled data-t="save">Salvar mosaico</button>
     <button type="button" id="shuffle" disabled data-t="shuffle">Embaralhar</button>
@@ -132,6 +137,14 @@
     <details id="dupes" hidden><summary></summary><p data-t="dupesHint">Clique em uma foto para adicioná-la mesmo assim.</p><div id="dupeThumbs"></div></details>
   </section>
 </main>
+
+<dialog id="again" aria-labelledby="againTitle">
+  <form method="dialog">
+    <h2 id="againTitle" data-t="keepAsk">Continuar com as imagens da última vez?</h2>
+    <p id="againInfo"></p>
+    <div class="bar"><button value="use" data-t="keepUse">Reutilizar</button><button value="drop" data-t="keepDrop">Excluir</button></div>
+  </form>
+</dialog>
 
 <dialog id="guide" aria-labelledby="guideTitle">
   <form method="dialog"><h2 id="guideTitle" data-t="guide">Guia</h2><button data-t="close">Fechar</button></form>
@@ -183,7 +196,7 @@
   <p data-t="print">Escolha o formato que vai pedir no serviço de fotos e envie o JPEG salvo. Desative a melhoria automática do serviço, senão ela altera as cores ajustadas. Alguns serviços cortam poucos milímetros na borda.</p>
 
   <h3 data-t="hGood">Bom saber</h3>
-  <p data-t="good">Fechar ou recarregar a página apaga a imagem principal e as fotos; salve seu mosaico antes. Quantas fotos e que tamanho são possíveis depende da memória do dispositivo. Um computador aguenta mais que um celular.</p>
+  <p data-t="good">Fechar ou recarregar a página apaga a imagem principal e as fotos, a menos que “Manter as imagens neste dispositivo” esteja ativado. Quantas fotos e que tamanho são possíveis depende da memória do dispositivo. Um computador aguenta mais que um celular.</p>
 </dialog>
 </body>
 </html>

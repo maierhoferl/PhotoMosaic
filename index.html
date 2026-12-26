@@ -97,6 +97,11 @@
     <label><span><span data-t="through">Main picture shows through</span> <output for="through"></output></span><input type="range" id="through" min="0" max="100" value="50"></label>
   </fieldset>
 
+  <fieldset id="keepRow">
+    <label class="check"><input type="checkbox" id="keep" aria-describedby="keepHint" disabled><span data-t="keep">Keep pictures on this device</span></label>
+    <p id="keepHint" data-t="keepHint">Stores the main picture, photos (reduced in size) and settings in this browser. Next time you can reuse or delete them. Switching this off deletes them at once.</p>
+  </fieldset>
+
   <footer>
     <button type="button" id="save" disabled data-t="save">Save mosaic</button>
     <button type="button" id="shuffle" disabled data-t="shuffle">Shuffle</button>
@@ -132,6 +137,14 @@
     <details id="dupes" hidden><summary></summary><p data-t="dupesHint">Click a photo to add it anyway.</p><div id="dupeThumbs"></div></details>
   </section>
 </main>
+
+<dialog id="again" aria-labelledby="againTitle">
+  <form method="dialog">
+    <h2 id="againTitle" data-t="keepAsk">Continue with the pictures from last time?</h2>
+    <p id="againInfo"></p>
+    <div class="bar"><button value="use" data-t="keepUse">Reuse</button><button value="drop" data-t="keepDrop">Delete</button></div>
+  </form>
+</dialog>
 
 <dialog id="guide" aria-labelledby="guideTitle">
   <form method="dialog"><h2 id="guideTitle" data-t="guide">Guide</h2><button data-t="close">Close</button></form>
@@ -183,7 +196,7 @@
   <p data-t="print">Choose the format you will order from the photo service and upload the saved JPEG there. Turn off automatic image enhancement, or it will shift the matched colours. Some services trim a few millimetres at the edge.</p>
 
   <h3 data-t="hGood">Good to know</h3>
-  <p data-t="good">Closing or reloading the page removes the main picture and photos, so save your mosaic first. How many photos and how large a format you can use depends on your device's memory. A computer can handle more than a phone.</p>
+  <p data-t="good">Closing or reloading the page removes the main picture and photos, unless “Keep pictures on this device” is on. How many photos and how large a format you can use depends on your device's memory. A computer can handle more than a phone.</p>
 </dialog>
 </body>
 </html>

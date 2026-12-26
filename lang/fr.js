@@ -22,6 +22,8 @@ export default {
   match: "Adaptation à l’image principale", bright: "Luminosité", colour: "Couleur", through: "Image principale en transparence",
   save: "Enregistrer la mosaïque", shuffle: "Mélanger", preview: "Aperçu", previewAlt: "Aperçu de la mosaïque", zoomIn: "Agrandir", zoomOut: "Réduire",
   photos: "Photos", add: "Ajouter des photos", clear: "Tout retirer", clearAsk: "Retirer toutes les photos de la liste ? Les fichiers eux-mêmes sont conservés.", reading: "Lecture des photos",
+  keep: "Conserver les images sur cet appareil", keepHint: "Enregistre l’image principale, les photos (réduites) et les réglages dans ce navigateur. La prochaine fois, vous pourrez les réutiliser ou les supprimer. Désactiver l’option les supprime aussitôt.",
+  keepAsk: "Continuer avec les images de la dernière fois ?", keepUse: "Réutiliser", keepDrop: "Supprimer", keepBad: "Les images n’ont pas pu être conservées sur cet appareil. Elles restent jusqu’à la fermeture de la page.",
   noPhotos: "Pas encore de photos. Choisissez des images ou des fichiers ZIP, ou glissez-les ici.", count: "Photos : {n}", dupes: "Doublons retirés : {n}",
   dupesHint: "Cliquez sur une photo pour l’ajouter quand même.", remove: "Retirer {name}", restore: "Ajouter {name}",
   zipEmpty: "aucune image dans {name}", zipBad: "{name} n’est pas un ZIP lisible", unreadable: "Non importées : {n}",
@@ -72,5 +74,5 @@ export default {
   hPrint: "Faire imprimer",
   print: "Choisissez le format que vous commanderez au service photo et envoyez-y le JPEG enregistré. Désactivez l’amélioration automatique du service, sinon elle décale les couleurs adaptées. Certains services rognent quelques millimètres au bord.",
   hGood: "Bon à savoir",
-  good: "Fermer ou recharger la page efface l’image principale et les photos : enregistrez d’abord votre mosaïque. Le nombre de photos et la taille possibles dépendent de la mémoire de votre appareil. Un ordinateur en supporte plus qu’un téléphone.",
+  good: "Fermer ou recharger la page efface l’image principale et les photos, sauf si « {keep} » est activé. Le nombre de photos et la taille possibles dépendent de la mémoire de votre appareil. Un ordinateur en supporte plus qu’un téléphone.",
 };

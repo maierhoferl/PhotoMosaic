@@ -97,6 +97,11 @@
     <label><span><span data-t="through">Transparentar la imagen principal</span> <output for="through"></output></span><input type="range" id="through" min="0" max="100" value="50"></label>
   </fieldset>
 
+  <fieldset id="keepRow">
+    <label class="check"><input type="checkbox" id="keep" aria-describedby="keepHint" disabled><span data-t="keep">Conservar las imágenes en este dispositivo</span></label>
+    <p id="keepHint" data-t="keepHint">Guarda la imagen principal, las fotos (reducidas) y los ajustes en este navegador. La próxima vez podrás reutilizarlos o eliminarlos. Al desactivarlo se eliminan de inmediato.</p>
+  </fieldset>
+
   <footer>
     <button type="button" id="save" disabled data-t="save">Guardar mosaico</button>
     <button type="button" id="shuffle" disabled data-t="shuffle">Mezclar</button>
@@ -132,6 +137,14 @@
     <details id="dupes" hidden><summary></summary><p data-t="dupesHint">Haz clic en una foto para añadirla igualmente.</p><div id="dupeThumbs"></div></details>
   </section>
 </main>
+
+<dialog id="again" aria-labelledby="againTitle">
+  <form method="dialog">
+    <h2 id="againTitle" data-t="keepAsk">¿Continuar con las imágenes de la última vez?</h2>
+    <p id="againInfo"></p>
+    <div class="bar"><button value="use" data-t="keepUse">Reutilizar</button><button value="drop" data-t="keepDrop">Eliminar</button></div>
+  </form>
+</dialog>
 
 <dialog id="guide" aria-labelledby="guideTitle">
   <form method="dialog"><h2 id="guideTitle" data-t="guide">Guía</h2><button data-t="close">Cerrar</button></form>
@@ -183,7 +196,7 @@
   <p data-t="print">Elige el formato que vas a pedir en el servicio de fotos y sube allí el JPEG guardado. Desactiva la mejora automática del servicio, o alterará los colores ajustados. Algunos servicios recortan unos milímetros del borde.</p>
 
   <h3 data-t="hGood">Conviene saber</h3>
-  <p data-t="good">Al cerrar o recargar la página se pierden la imagen principal y las fotos; guarda antes tu mosaico. Cuántas fotos y qué tamaño puedes usar depende de la memoria del dispositivo. Un ordenador aguanta más que un móvil.</p>
+  <p data-t="good">Al cerrar o recargar la página se pierden la imagen principal y las fotos, salvo que «Conservar las imágenes en este dispositivo» esté activado. Cuántas fotos y qué tamaño puedes usar depende de la memoria del dispositivo. Un ordenador aguanta más que un móvil.</p>
 </dialog>
 </body>
 </html>

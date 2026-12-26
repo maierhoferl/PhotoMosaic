@@ -97,6 +97,11 @@
     <label><span><span data-t="through">مرکزی تصویر جھلکائیں</span> <output for="through"></output></span><input type="range" id="through" min="0" max="100" value="50"></label>
   </fieldset>
 
+  <fieldset id="keepRow">
+    <label class="check"><input type="checkbox" id="keep" aria-describedby="keepHint" disabled><span data-t="keep">تصاویر اس ڈیوائس پر رکھیں</span></label>
+    <p id="keepHint" data-t="keepHint">مرکزی تصویر، تصاویر (چھوٹے سائز میں) اور ترتیبات اس براؤزر میں رکھتا ہے۔ اگلی بار آپ انہیں دوبارہ استعمال یا حذف کر سکتے ہیں۔ بند کرنے پر یہ فوراً حذف ہو جاتی ہیں۔</p>
+  </fieldset>
+
   <footer>
     <button type="button" id="save" disabled data-t="save">موزیک محفوظ کریں</button>
     <button type="button" id="shuffle" disabled data-t="shuffle">دوبارہ ملائیں</button>
@@ -132,6 +137,14 @@
     <details id="dupes" hidden><summary></summary><p data-t="dupesHint">پھر بھی شامل کرنے کے لیے تصویر پر کلک کریں۔</p><div id="dupeThumbs"></div></details>
   </section>
 </main>
+
+<dialog id="again" aria-labelledby="againTitle">
+  <form method="dialog">
+    <h2 id="againTitle" data-t="keepAsk">پچھلی بار کی تصاویر کے ساتھ جاری رکھیں؟</h2>
+    <p id="againInfo"></p>
+    <div class="bar"><button value="use" data-t="keepUse">دوبارہ استعمال کریں</button><button value="drop" data-t="keepDrop">حذف کریں</button></div>
+  </form>
+</dialog>
 
 <dialog id="guide" aria-labelledby="guideTitle">
   <form method="dialog"><h2 id="guideTitle" data-t="guide">رہنمائی</h2><button data-t="close">بند کریں</button></form>
@@ -183,7 +196,7 @@
   <p data-t="print">وہ سائز منتخب کریں جو فوٹو سروس سے منگوانا ہے اور محفوظ کی ہوئی JPEG وہاں اپ لوڈ کریں۔ سروس کی خودکار بہتری بند کریں، ورنہ ملائے گئے رنگ بدل جائیں گے۔ کچھ سروسز کنارے سے چند ملی میٹر کاٹ دیتی ہیں۔</p>
 
   <h3 data-t="hGood">جاننے کی باتیں</h3>
-  <p data-t="good">صفحہ بند یا دوبارہ لوڈ کرنے پر مرکزی تصویر اور تصاویر ختم ہو جاتی ہیں، اس لیے پہلے موزیک محفوظ کریں۔ کتنی تصاویر اور کتنا بڑا سائز ممکن ہے، یہ ڈیوائس کی میموری پر منحصر ہے۔ کمپیوٹر فون سے زیادہ سنبھال سکتا ہے۔</p>
+  <p data-t="good">صفحہ بند یا دوبارہ لوڈ کرنے پر مرکزی تصویر اور تصاویر ختم ہو جاتی ہیں، سوائے اس کے کہ “تصاویر اس ڈیوائس پر رکھیں” آن ہو۔ کتنی تصاویر اور کتنا بڑا سائز ممکن ہے، یہ ڈیوائس کی میموری پر منحصر ہے۔ کمپیوٹر فون سے زیادہ سنبھال سکتا ہے۔</p>
 </dialog>
 </body>
 </html>
