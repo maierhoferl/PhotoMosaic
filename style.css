@@ -75,6 +75,11 @@ body .placing #preview { cursor: crosshair; touch-action: manipulation; }
 #dimH { right: 100%; top: 50%; writing-mode: vertical-rl; transform: translateY(-50%) rotate(180deg); padding-left: 8px; }
 #zoom { position: absolute; top: 14px; inset-inline-end: 18px; }
 [data-next=main] #zoom { display: none; }
+#busy { position: absolute; z-index: 1; top: 14px; inset-inline-start: 18px; display: flex; align-items: center; gap: 10px; padding: 8px 14px; color: #fff; background: var(--night); border: 1px solid var(--pale); border-radius: 4px; pointer-events: none; animation: appear .15s .3s backwards; } /* quick runs finish before it appears */
+#busy::before { content: ""; width: 16px; height: 16px; border: 2px solid var(--edge); border-top-color: #fff; border-radius: 50%; animation: turn .9s linear infinite; }
+@keyframes appear { from { opacity: 0; } }
+@keyframes turn { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { #busy::before { animation: none; } }
 
 /* photos */
 #library { background: var(--shelf); padding: 14px 18px; max-height: 240px; overflow-y: auto; }
@@ -121,5 +126,6 @@ progress { width: 100%; height: 8px; margin-top: 8px; accent-color: var(--lapis)
   main { display: contents; }
   #stage { container-type: normal; order: -1; padding: 60px 34px 32px; } #preview { max-height: 56dvh; } .zoomed#stage { max-height: 80dvh; }
   #library { max-height: 60dvh; } #panel { overflow: visible; } #zoom { top: 8px; inset-inline-end: 8px; }
+  #busy { position: fixed; top: 8px; inset-inline-start: 8px; } /* stays in view while scrolling through the settings */
   #film, #guide dl > div { display: block; } #film canvas { margin: 12px 0; } #guide dd[data-demo] { max-width: 340px; margin-bottom: 8px; }
 }

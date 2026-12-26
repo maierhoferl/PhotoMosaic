@@ -34,6 +34,7 @@ export default {
   failed: "计算失败。请重新加载页面。",
   tooBig: "{size} 像素超出了此浏览器的上限。请选择更小的尺寸或更低的 dpi，或在电脑上使用 Chrome。",
   jpegBad: "浏览器无法写入 JPEG。请选择更小的尺寸。", saveBad: "保存失败。",
+  matching: "正在计算马赛克…",
   computing: "正在计算马赛克，{p}", writing: "正在写入 JPEG", saved: "已保存：{size} px，{mb} MB",
 
   hHow: "如何制作马赛克",

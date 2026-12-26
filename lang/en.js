@@ -35,6 +35,7 @@ export default {
   failed: "Calculation failed. Reload the page.",
   tooBig: "{size} pixels are too large for this browser. Choose a smaller format or fewer dpi, or use Chrome on a computer.",
   jpegBad: "The browser could not write the JPEG. Choose a smaller format.", saveBad: "Saving failed.",
+  matching: "Calculating mosaic…",
   computing: "Calculating mosaic, {p}", writing: "Writing JPEG", saved: "Saved: {size} px, {mb} MB",
 
   hHow: "How to make a mosaic",

@@ -34,6 +34,7 @@ export default {
   failed: "Le calcul a échoué. Rechargez la page.",
   tooBig: "{size} pixels, c’est trop grand pour ce navigateur. Choisissez un format plus petit ou moins de dpi, ou utilisez Chrome sur un ordinateur.",
   jpegBad: "Le navigateur n’a pas pu écrire le JPEG. Choisissez un format plus petit.", saveBad: "L’enregistrement a échoué.",
+  matching: "Calcul de la mosaïque…",
   computing: "Calcul de la mosaïque, {p}", writing: "Écriture du JPEG", saved: "Enregistré : {size} px, {mb} Mo",
 
   hHow: "Créer une mosaïque",

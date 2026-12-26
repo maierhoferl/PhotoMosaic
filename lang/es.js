@@ -34,6 +34,7 @@ export default {
   failed: "El cálculo ha fallado. Recarga la página.",
   tooBig: "{size} píxeles son demasiados para este navegador. Elige un formato más pequeño o menos dpi, o usa Chrome en un ordenador.",
   jpegBad: "El navegador no pudo escribir el JPEG. Elige un formato más pequeño.", saveBad: "No se pudo guardar.",
+  matching: "Calculando mosaico…",
   computing: "Calculando mosaico, {p}", writing: "Escribiendo JPEG", saved: "Guardado: {size} px, {mb} MB",
 
   hHow: "Cómo crear un mosaico",

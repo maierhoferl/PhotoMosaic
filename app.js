@@ -225,7 +225,7 @@ function match() {
   const pending = { g, seed, photos: [...photos], want: means, cellFeat, photoFeat }, id = ++jobId;
   worker?.terminate(); // an outdated run would only delay this one
   worker = new Worker(new URL('worker.js', import.meta.url), { type: 'module' });
-  worker.onerror = () => say('failed');
+  worker.onerror = () => { $('busy').hidden = true; say('failed'); };
   worker.onmessage = ({ data: r }) => {
     if (r.id !== id || id !== jobId) return;
     pending.cells = photos.map(() => []);
@@ -368,6 +368,7 @@ let status = [];
 const say = (...message) => { status = message; $('status').textContent = message.length ? t(...message) : ''; };
 const buttons = () => {
   document.body.dataset.next = !main ? 'main' : !photos.length ? 'photos' : 'save'; // gold marks the next step
+  $('busy').hidden = !!job || !main || !photos.length; // matching runs until there is a job
   $('save').disabled = !job || saving; $('shuffle').disabled = !main || !photos.length;
 };
 

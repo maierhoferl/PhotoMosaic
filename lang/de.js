@@ -34,6 +34,7 @@ export default {
   failed: "Berechnung fehlgeschlagen. Lade die Seite neu.",
   tooBig: "{size} Pixel sind zu groß für diesen Browser. Wähle ein kleineres Format oder weniger dpi, oder nimm Chrome am Computer.",
   jpegBad: "Der Browser konnte das JPEG nicht schreiben. Wähle ein kleineres Format.", saveBad: "Speichern fehlgeschlagen.",
+  matching: "Mosaik wird berechnet …",
   computing: "Mosaik wird berechnet, {p}", writing: "JPEG wird geschrieben", saved: "Gespeichert: {size} px, {mb} MB",
 
   hHow: "So entsteht ein Mosaik",
