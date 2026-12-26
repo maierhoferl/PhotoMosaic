@@ -9,6 +9,7 @@ Baut aus einem Hauptbild und beliebig vielen Fotos ein druckfähiges Mosaik. All
 - Kacheln einheitlich oder gemischt mit größeren Blöcken (2 × 2, 3 × 3, 4 × 4), Flächenanteil einstellbar, einzelne Blöcke per Klick in die Vorschau setzbar
 - Fotos auf Wunsch zufällig gedreht und überlappend, wie lose hingelegte Abzüge
 - Hauptbild scheint auf Wunsch durch: feine Konturen erscheinen auch innerhalb der Kacheln, Stärke einstellbar
+- Beliebig viele Textfelder, frei platzierbar, in acht Schriftarten: scharf über dem Mosaik oder aus den Fotos geformt. Genutzt werden Systemschriften, das Aussehen hängt daher leicht vom Gerät ab
 - Fotos einzeln oder als ZIP (z. B. Export aus Google Fotos oder iCloud), Anleitung in der App
 - HEIC-Fotos (iPhone) in jedem Browser: Kann der Browser sie nicht selbst öffnen, lädt die App den Decoder aus `libheif/` nach (libheif-js 1.23.7, `libheif-bundle.mjs` unverändert, LGPL-3.0, Lizenz liegt daneben)
 - Oberfläche in 11 Sprachen (Englisch, Chinesisch, Hindi, Spanisch, Französisch, Arabisch, Bengalisch, Portugiesisch, Russisch, Urdu, Deutsch), Texte in `lang/`. Neue Sprache: Datei dort anlegen, in `i18n.js` eintragen, `node pages.mjs`

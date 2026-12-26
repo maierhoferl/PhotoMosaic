@@ -17,7 +17,8 @@ p { margin: 0; }
 button, .button { font: inherit; font-weight: 600; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 8px 14px; cursor: pointer; }
 button:hover:enabled, .button:hover { border-color: currentColor; }
 button:disabled { cursor: default; }
-select, input[type=number] { font: inherit; color: inherit; width: 100%; min-height: 38px; padding: 0 8px; background: var(--field); border: 1px solid var(--edge); border-radius: 4px; }
+select, textarea, input[type=number], input[type=color] { font: inherit; color: inherit; width: 100%; min-height: 38px; padding: 0 8px; background: var(--field); border: 1px solid var(--edge); border-radius: 4px; }
+textarea { display: block; padding: 8px; resize: vertical; } input[type=color] { padding: 4px; cursor: pointer; }
 input[type=range] { width: 100%; margin: 4px 0; }
 label:has(input[type=range]:disabled) { opacity: .45; }
 input[type=file] { position: absolute; opacity: 0; width: 1px; height: 1px; }
@@ -33,7 +34,7 @@ h1 { margin: 0; display: grid; gap: 14px; font: 600 19px/1.25 var(--display); }
 :lang(ur) h1 { line-height: 1.8; }
 h1 img { height: 60px; width: auto; }
 :lang(ur) h2 { line-height: 1.8; }
-header p, #tileInfo, #brushHint, #keepHint { color: var(--pale); }
+header p, #tileInfo, #brushHint, #keepHint, #textHint, #textInside { color: var(--pale); }
 header { display: grid; gap: 18px; }
 .top { display: flex; justify-content: space-between; align-items: center; gap: 14px; }
 .lang { position: relative; align-self: start; margin: -6px 0; margin-inline-end: -9px; display: grid; place-items: center; width: 40px; height: 36px; border: 1px solid transparent; border-radius: 4px; font-size: 24px; line-height: 1; }
@@ -45,6 +46,7 @@ legend { font-weight: 600; font-size: 21px; padding: 0; margin-bottom: 10px; }
 fieldset label:not(.chip, .check) { display: grid; gap: 4px; min-width: 0; align-content: end; }
 label > span:has(output) { display: flex; justify-content: space-between; gap: 12px; }
 .row { display: flex; gap: 10px; } .row > * { flex: 1; min-width: 0; }
+#textEdit { display: grid; gap: 14px; } #textEdit #textColorRow { flex: 0 0 72px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; } .chips > span { flex-basis: 100%; }
 .chip { position: relative; padding: 5px 9px; border: 1px solid var(--edge); border-radius: 4px; cursor: pointer; }
 .chip input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
@@ -70,6 +72,8 @@ main { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) aut
 [data-next=photos] #preview, [data-next=save] #preview { cursor: zoom-in; }
 .zoomed #sheet { flex-shrink: 0; } body .zoomed #preview { max-width: none; max-height: none; cursor: zoom-out; }
 body .placing #preview { cursor: crosshair; touch-action: manipulation; }
+#textLayer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#textFrame { position: absolute; pointer-events: none; outline: 2px dashed #fff; box-shadow: 0 0 0 3px #0009; }
 #marks div, #ghost { position: absolute; pointer-events: none; border: 2px solid var(--gold); box-shadow: 0 0 0 1px #000, inset 0 0 0 1px #000; }
 #ghost { background: #fff6; border-color: #fff; } #ghost.remove { background: #c0202099; }
 #dimW, #dimH { position: absolute; white-space: nowrap; font-variant-numeric: tabular-nums; }

@@ -245,18 +245,59 @@ export function traceMaps(now, want, strength) {
   return { mul, scr };
 }
 
+/** How many fields per tile the main picture shows through on: at least SUB, about 400 along the long side however few tiles there are. */
+export const traceSub = (cols, rows) => SUB * Math.max(1, Math.round(400 / SUB / Math.max(cols, rows)));
+
+/** Local contrast on a w x h RGB mean grid: pushes each field away from the brightness around it, so eyes and mouths stand out. */
+export function boostDetail(means, w, h, amount = 0.4) {
+  const R = Math.max(1, Math.round(Math.max(w, h) / 20)), sum = new Float64Array((w + 1) * (h + 1)), out = new Float32Array(means.length);
+  const l = (x, y) => { const p = (y * w + x) * 3; return luma(means[p], means[p + 1], means[p + 2]); };
+  for (let y = 0; y < h; y++) for (let x = 0, row = 0; x < w; x++) {
+    row += l(x, y); sum[(y + 1) * (w + 1) + x + 1] = sum[y * (w + 1) + x + 1] + row;
+  }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const x0 = Math.max(0, x - R), x1 = Math.min(w, x + R + 1), y0 = Math.max(0, y - R) * (w + 1), y1 = Math.min(h, y + R + 1) * (w + 1);
+    const around = (sum[y1 + x1] - sum[y0 + x1] - sum[y1 + x0] + sum[y0 + x0]) / ((x1 - x0) * (y1 - y0) / (w + 1));
+    for (let c = 0, p = (y * w + x) * 3; c < 3; c++) out[p + c] = clamp(means[p + c] + amount * (l(x, y) - around));
+  }
+  return out;
+}
+
+/** Average k x k fields of a w x h RGB mean grid into one. */
+export function shrinkMeans(means, w, h, k) {
+  const out = new Float32Array(means.length / (k * k));
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let c = 0; c < 3; c++)
+    out[(Math.floor(y / k) * (w / k) + Math.floor(x / k)) * 3 + c] += means[(y * w + x) * 3 + c] / (k * k);
+  return out;
+}
+
 /**
- * Let the main picture show through a finished mosaic: a soft correction on SUB x SUB fields per tile, so shapes
- * finer than a tile appear while the photos keep their detail. want holds the main picture's means on that grid.
+ * Let the main picture show through a finished mosaic: a soft correction, so shapes finer than a tile appear while the
+ * photos keep their detail. want holds the main picture's means on any whole number of fields per tile. Only the mosaic's
+ * coarse tones (SUB x SUB per tile) are replaced; what is finer in the photos stays and the main picture's detail is added.
  */
 export function trace(ctx, { cols, rows }, want, strength) {
   if (!strength) return;
-  const { width: W, height: H } = ctx.canvas, w = cols * SUB, h = rows * SUB;
+  const { width: W, height: H } = ctx.canvas, sub = Math.sqrt(want.length / 3 / (cols * rows)), w = cols * sub, h = rows * sub, cw = cols * SUB, ch = rows * SUB;
   const make = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c.getContext('2d', { willReadFrequently: true }); };
   const k = Math.min(1, 1800 / Math.max(W, H)), small = make(Math.round(W * k), Math.round(H * k)); // print sizes are too large to read back
   const { width: sw, height: sh } = small.canvas;
   small.imageSmoothingQuality = 'high'; small.drawImage(ctx.canvas, 0, 0, sw, sh);
-  const maps = traceMaps(boxMeans(small.getImageData(0, 0, sw, sh).data, sw, sh, { x: 0, y: 0, w: sw, h: sh }, w, h), want, strength);
+  const { data } = small.getImageData(0, 0, sw, sh), rect = { x: 0, y: 0, w: sw, h: sh };
+  const now = boxMeans(data, sw, sh, rect, w, h);
+  let goal = want, force = strength;
+  if (sub > SUB) {
+    const soft = grid => { // the same grid with everything finer than SUB fields per tile smoothed away
+      const tones = shrinkMeans(grid, w, h, sub / SUB), px = new Uint8ClampedArray(cw * ch * 4).fill(255), map = make(cw, ch), wide = make(w, h);
+      for (let i = 0; i < cw * ch; i++) for (let c = 0; c < 3; c++) px[i * 4 + c] = tones[i * 3 + c];
+      map.putImageData(new ImageData(px, cw, ch), 0, 0); wide.drawImage(map.canvas, 0, 0, w, h);
+      return wide.getImageData(0, 0, w, h).data;
+    };
+    const has = soft(now), needs = soft(want), fine = Math.sqrt(strength); // eyes and mouths need more force than the tones
+    goal = now.map((v, i) => { const p = Math.floor(i / 3) * 4 + i % 3; return v + strength * (needs[p] - has[p]) + fine * (want[i] - needs[p]); });
+    force = 1;
+  }
+  const maps = traceMaps(now, goal, force);
   for (const [mode, data] of [['multiply', maps.mul], ['screen', maps.scr]]) {
     const map = make(w, h); map.putImageData(new ImageData(data, w, h), 0, 0);
     ctx.globalCompositeOperation = mode; ctx.drawImage(map.canvas, 0, 0, W, H);

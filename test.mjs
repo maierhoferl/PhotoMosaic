@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { deflateRawSync } from 'node:zlib';
 import * as c from './core.js';
 import { readFileSync } from 'node:fs';
+import { FONTS, hitsText, measureText, outlineFor } from './text.js';
 import { listZipImages } from './zip.js';
 import { pages } from './pages.mjs';
 import libheif from './libheif/libheif.mjs';
@@ -115,6 +116,20 @@ assert(c.layoutBlocks(null, 3, 2, [4, 3], 1).every(b => b[2] === 1));
   for (const [, k] of (read('app.js') + read('guide.js')).matchAll(/\b(?:t|say)\('(\w+)'/g)) assert(k in en, k);
 }
 
+// text boxes: same place on every sheet size, turned boxes are hit where they are seen
+{
+  const ctx = { measureText: l => ({ width: l.length * parseFloat(ctx.font.split(' ')[1]) / 2 }) };
+  const box = { text: 'wide text', font: 'serif', color: '#ffffff', size: 10, angle: 90, inside: false, x: 0.5, y: 0.25 };
+  const a = measureText(ctx, box, 1000, 2000), b = measureText(ctx, box, 100, 200);
+  near([a.x, a.y, a.w, a.h], [b.x, b.y, b.w, b.h].map(v => v * 10), 1e-6);
+  assert(hitsText(a, 500, 500 + a.w / 2 - 1)); assert(!hitsText(a, 500 + a.w / 2 - 1, 500));
+  assert(measureText(ctx, { ...box, text: '' }, 1000, 2000).w > 0, 'an emptied box can still be grabbed');
+  assert(measureText(ctx, { ...box, text: 'a\nb' }, 1000, 2000).h > a.h);
+  assert.deepEqual([outlineFor('#ffffff'), outlineFor('#102030')], ['#000000', '#ffffff']);
+  const en = (await import('./lang/en.js')).default;
+  for (const f in FONTS) assert(en[`font_${f}`], f);
+}
+
 // duplicates
 const img = (f, w = 96, h = 72) => { const d = new Uint8ClampedArray(w * h * 4); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) d.set([...f(x / w, y / h), 255], (y * w + x) * 4); return c.fingerprint(d, w, h); };
 const scene = (x, y) => [255 * x, 255 * y, 128 + 100 * Math.sin(9 * x)];
@@ -127,6 +142,17 @@ assert(!c.isDuplicate(img(() => [120, 160, 220]), img(() => [123, 163, 223])), '
 for (const head of [[0xFF, 0xD8, 0xFF, 0xE0, 0, 16, 0x4A, 0x46, 0x49, 0x46, 0, 1, 1, 0, 0, 1, 0, 1, 0, 0], [0xFF, 0xD8, 0xFF, 0xDB, ...Array(16).fill(0)]]) {
   const { header } = c.jpegDpiHeader(Uint8Array.from(head), 300);
   assert.deepEqual([...header.slice(13, 18)], [1, 1, 44, 1, 44]);
+}
+
+// finer show-through: whole multiple of SUB, about 400 fields; boost keeps flat areas, widens an edge, stays in range
+{
+  for (const [cols, rows] of [[20, 15], [10, 40], [50, 30], [150, 100]]) assert.equal(c.traceSub(cols, rows) % c.SUB, 0);
+  assert.equal(c.traceSub(20, 15), 20); assert.equal(c.traceSub(150, 100), c.SUB);
+  const flat = new Float32Array(40 * 20 * 3).fill(90); near([...c.boostDetail(flat, 40, 20)], [...flat], 0.01);
+  const edge = flat.map((_, i) => Math.floor(i / 3) % 40 < 20 ? 100 : 150), out = c.boostDetail(edge, 40, 20);
+  assert(out[19 * 3] < 100 && out[20 * 3] > 150); near([out[0], out[39 * 3]], [100, 150], 0.01);
+  assert(c.boostDetail(edge, 40, 20, 50).every(v => v >= 0 && v <= 255));
+  near([...c.shrinkMeans(Float32Array.from([0, 0, 0, 4, 4, 4, 8, 8, 8, 12, 12, 12]), 2, 2, 2)], [6, 6, 6], 0.01);
 }
 
 // ZIP: stored, deflated and ZIP64 entries; skips metadata, rejects garbage
