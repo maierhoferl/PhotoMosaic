@@ -15,7 +15,7 @@ export default {
   output: "Ausgabe", format: "Format", width: "Breite", height: "Höhe", unit: "Einheit", cm: "cm", longSide: "Lange Seite in cm",
   orient: "Ausrichtung", orientAuto: "Wie Hauptbild", landscape: "Quer", portrait: "Hoch", dpi: "Auflösung", pos: "Ausschnitt verschieben",
   fmtMain: "Seitenverhältnis des Hauptbilds", fmtCustom: "Eigenes Maß", fmtPrint: "Fotoabzug und Poster", fmtScreen: "Bildschirm", square: "Quadrat",
-  tiles: "Kacheln", cols: "Kacheln pro Reihe", shape: "Form", mix: "Größere Blöcke einmischen", share: "Flächenanteil großer Blöcke", tilt: "Fotos drehen",
+  tiles: "Kacheln", cols: "Kacheln pro Reihe", shape: "Form", blocks: "Blöcke", mix: "Größere Blöcke einmischen", share: "Flächenanteil großer Blöcke", tilt: "Fotos drehen",
   brush: "Blöcke per Klick setzen", off: "Aus",
   brushHint: "Klick in die Vorschau setzt einen Block. Klick auf einen gesetzten Block gleicher Größe entfernt ihn.",
   unpin: "Gesetzte Blöcke entfernen ({n})", infoEach: "Kacheln: {n}, je {a}", infoRange: "Kacheln: {n}, von {a} bis {b}",

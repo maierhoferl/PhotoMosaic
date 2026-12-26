@@ -75,19 +75,23 @@
     <legend data-t="tiles">Peças</legend>
     <label><span><span data-t="cols">Peças por linha</span> <output for="cols"></output></span><input type="range" id="cols" min="10" max="150" value="20"></label>
     <label><span data-t="shape">Forma</span><select id="aspect"><option value="1" data-shape="square 1:1"></option><option value="1.5" data-shape="landscape 3:2"></option><option value="1.3333" data-shape="landscape 4:3"></option><option value="0.75" data-shape="portrait 3:4"></option><option value="0.6667" data-shape="portrait 2:3"></option></select></label>
+    <label><span><span data-t="tilt">Girar fotos</span> <output for="tilt"></output></span><input type="range" id="tilt" min="0" max="30" value="0"></label>
+    <p id="tileInfo"></p>
+  </fieldset>
+
+  <fieldset>
+    <legend data-t="blocks">Blocos</legend>
     <div class="chips" role="group" aria-labelledby="sizesLabel">
       <span id="sizesLabel" data-t="mix">Misturar blocos maiores</span>
       <label class="chip"><input type="checkbox" name="size" value="2"><span>2 × 2</span></label><label class="chip"><input type="checkbox" name="size" value="3"><span>3 × 3</span></label><label class="chip"><input type="checkbox" name="size" value="4"><span>4 × 4</span></label>
     </div>
     <label id="shareRow" hidden><span><span data-t="share">Área dos blocos grandes</span> <output for="share"></output></span><input type="range" id="share" min="5" max="100" value="50"></label>
-    <label><span><span data-t="tilt">Girar fotos</span> <output for="tilt"></output></span><input type="range" id="tilt" min="0" max="30" value="0"></label>
     <div class="chips" role="radiogroup" aria-labelledby="brushLabel">
       <span id="brushLabel" data-t="brush">Colocar blocos com um clique</span>
       <label class="chip"><input type="radio" name="brush" value="0" checked><span data-t="off">Não</span></label><label class="chip"><input type="radio" name="brush" value="1"><span>1 × 1</span></label><label class="chip"><input type="radio" name="brush" value="2"><span>2 × 2</span></label><label class="chip"><input type="radio" name="brush" value="3"><span>3 × 3</span></label><label class="chip"><input type="radio" name="brush" value="4"><span>4 × 4</span></label>
     </div>
     <p id="brushHint" hidden data-t="brushHint">Clique na prévia para colocar um bloco. Clique em um bloco colocado do mesmo tamanho para removê-lo.</p>
     <button type="button" id="unpin" hidden></button>
-    <p id="tileInfo"></p>
   </fieldset>
 
   <fieldset>

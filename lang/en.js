@@ -16,7 +16,7 @@ export default {
   output: "Output", format: "Format", width: "Width", height: "Height", unit: "Unit", cm: "cm", longSide: "Long side in cm",
   orient: "Orientation", orientAuto: "Like picture", landscape: "Landscape", portrait: "Portrait", dpi: "Resolution", pos: "Shift the crop",
   fmtMain: "Proportions of the main picture", fmtCustom: "Custom size", fmtPrint: "Photo print and poster", fmtScreen: "Screen", square: "Square",
-  tiles: "Tiles", cols: "Tiles per row", shape: "Shape", mix: "Mix in larger blocks", share: "Area of large blocks", tilt: "Tilt photos",
+  tiles: "Tiles", cols: "Tiles per row", shape: "Shape", blocks: "Blocks", mix: "Mix in larger blocks", share: "Area of large blocks", tilt: "Tilt photos",
   brush: "Place blocks by click", off: "Off",
   brushHint: "Click the preview to place a block. Click a placed block of the same size to remove it.",
   unpin: "Remove placed blocks ({n})", infoEach: "Tiles: {n}, each {a}", infoRange: "Tiles: {n}, from {a} to {b}",

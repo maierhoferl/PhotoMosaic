@@ -1,7 +1,7 @@
 /* Lapis and gold as in the mosaics of Ravenna. Everything around the picture stays neutral grey:
    a tinted surround would skew colour judgement. Apart from the logo, gold fills mark the next step, nothing else does. */
 :root {
-  --lapis: #16245c; --field: #26377c; --edge: #5b6db4; --pale: #c3cdf2; --gold: #e9b52f; --night: #0f1840;
+  --lapis: #16245c; --card: #1d2e6c; --field: #26377c; --edge: #5b6db4; --pale: #c3cdf2; --gold: #e9b52f; --night: #0f1840;
   --wall: #cdcdcd; --shelf: #e3e3e3; --paper: #fff; --ink: #1b1b1b; --line: #a8a8a8;
   --display: Optima, Candara, "Noto Sans", "Avenir Next", sans-serif;
   font: 15px/1.45 "Avenir Next", Avenir, "Segoe UI Variable Text", "Segoe UI", Ubuntu, system-ui, sans-serif;
@@ -25,24 +25,26 @@ input[type=file] { position: absolute; opacity: 0; width: 1px; height: 1px; }
 output { font-variant-numeric: tabular-nums; }
 
 /* settings */
-#panel { color-scheme: dark; accent-color: var(--gold); color: #fff; background: var(--lapis); overflow-y: auto; padding: 24px 22px 0; display: flex; flex-direction: column; gap: 28px; }
+#panel { color-scheme: dark; accent-color: var(--gold); color: #fff; background: var(--lapis); overflow-y: auto; padding: 24px 14px 0; display: flex; flex-direction: column; gap: 14px; }
 #panel :focus-visible, #panel label:has(input[type=file]:focus-visible), #panel .chip:has(:focus-visible) { outline-color: #fff; }
 #panel button { color: #fff; background: var(--field); border-color: var(--edge); }
 #panel button:disabled { color: #a3afdc; background: none; }
 h2, h3, legend { font-family: var(--display); }
-h1 { margin: 0; display: grid; gap: 14px; font: 600 19px/1.25 var(--display); }
+h1 { margin: 0; display: grid; gap: 14px; font: 600 18px/1.25 var(--display); }
 :lang(ur) h1 { line-height: 1.8; }
 h1 img { height: 60px; width: auto; }
 :lang(ur) h2 { line-height: 1.8; }
 header p, #tileInfo, #brushHint, #keepHint, #textHint, #textInside, #sheetsHint { color: var(--pale); }
-header { display: grid; gap: 18px; }
+header { display: grid; gap: 18px; padding: 0 14px 10px; }
 .top { display: flex; justify-content: space-between; align-items: center; gap: 14px; }
 .lang { position: relative; align-self: start; margin: -6px 0; margin-inline-end: -9px; display: grid; place-items: center; width: 40px; height: 36px; border: 1px solid transparent; border-radius: 4px; font-size: 24px; line-height: 1; }
 .lang:hover { border-color: var(--edge); } .lang:has(:focus-visible) { outline: 3px solid #fff; outline-offset: 2px; }
 .lang select { position: absolute; inset: 0; height: 100%; min-height: 0; opacity: 0; cursor: pointer; font-size: 15px; } /* invisible, on top of the flag */
  .top button { flex-shrink: 0; }
-fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 14px; min-width: 0; }
-legend { font-weight: 600; font-size: 21px; padding: 0; margin-bottom: 10px; }
+/* one card per function */
+fieldset { flex-shrink: 0; border: 1px solid #34468c; border-radius: 6px; padding: 14px 13px 16px; margin: 0; background: var(--card); display: grid; gap: 14px; min-width: 0; }
+legend { float: inline-start; width: 100%; font-weight: 600; font-size: 21px; line-height: 1.25; padding: 0; } /* floated, it sits inside the card instead of on its border */
+:lang(ur) legend { line-height: 1.8; }
 fieldset label:not(.chip, .check) { display: grid; gap: 4px; min-width: 0; align-content: end; }
 label > span:has(output) { display: flex; justify-content: space-between; gap: 12px; }
 .row { display: flex; gap: 10px; } .row > * { flex: 1; min-width: 0; }
@@ -60,7 +62,7 @@ label > span:has(output) { display: flex; justify-content: space-between; gap: 1
 [data-next=main] #mainDrop, [data-next=photos] #add, [data-next=save] #panel #save:enabled { background: var(--gold); border-color: var(--gold); color: var(--night); }
 [data-next=main] #mainDrop.over { outline-color: var(--night); }
 
-footer { position: sticky; bottom: 0; margin: auto -22px 0; padding: 14px 22px; background: var(--night); display: flex; flex-wrap: wrap; gap: 10px; }
+footer { position: sticky; bottom: 0; margin: auto -14px 0; padding: 14px 28px; background: var(--night); display: flex; flex-wrap: wrap; gap: 10px; }
 #save { flex: 1; }
 #kindRow { flex-basis: 100%; display: grid; gap: 4px; min-width: 0; }
 #sheetsHint { flex-basis: 100%; } footer:not(:has([value=sheets]:checked)) #sheetsHint { display: none; }

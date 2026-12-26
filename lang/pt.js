@@ -15,7 +15,7 @@ export default {
   output: "Saída", format: "Formato", width: "Largura", height: "Altura", unit: "Unidade", cm: "cm", longSide: "Lado maior em cm",
   orient: "Orientação", orientAuto: "Como a imagem", landscape: "Paisagem", portrait: "Retrato", dpi: "Resolução", pos: "Deslocar o recorte",
   fmtMain: "Proporção da imagem principal", fmtCustom: "Tamanho próprio", fmtPrint: "Foto impressa e pôster", fmtScreen: "Tela", square: "Quadrado",
-  tiles: "Peças", cols: "Peças por linha", shape: "Forma", mix: "Misturar blocos maiores", share: "Área dos blocos grandes", tilt: "Girar fotos",
+  tiles: "Peças", cols: "Peças por linha", shape: "Forma", blocks: "Blocos", mix: "Misturar blocos maiores", share: "Área dos blocos grandes", tilt: "Girar fotos",
   brush: "Colocar blocos com um clique", off: "Não",
   brushHint: "Clique na prévia para colocar um bloco. Clique em um bloco colocado do mesmo tamanho para removê-lo.",
   unpin: "Remover blocos colocados ({n})", infoEach: "Peças: {n}, cada uma {a}", infoRange: "Peças: {n}, de {a} a {b}",

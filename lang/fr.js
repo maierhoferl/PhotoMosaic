@@ -15,7 +15,7 @@ export default {
   output: "Sortie", format: "Format", width: "Largeur", height: "Hauteur", unit: "Unité", cm: "cm", longSide: "Grand côté en cm",
   orient: "Orientation", orientAuto: "Comme l’image", landscape: "Paysage", portrait: "Portrait", dpi: "Résolution", pos: "Déplacer le cadrage",
   fmtMain: "Proportions de l’image principale", fmtCustom: "Taille personnalisée", fmtPrint: "Tirage photo et poster", fmtScreen: "Écran", square: "Carré",
-  tiles: "Tuiles", cols: "Tuiles par rangée", shape: "Forme", mix: "Mélanger de plus grands blocs", share: "Surface des grands blocs", tilt: "Incliner les photos",
+  tiles: "Tuiles", cols: "Tuiles par rangée", shape: "Forme", blocks: "Blocs", mix: "Mélanger de plus grands blocs", share: "Surface des grands blocs", tilt: "Incliner les photos",
   brush: "Placer des blocs d’un clic", off: "Non",
   brushHint: "Cliquez dans l’aperçu pour placer un bloc. Cliquez sur un bloc placé de même taille pour le retirer.",
   unpin: "Retirer les blocs placés ({n})", infoEach: "Tuiles : {n}, chacune {a}", infoRange: "Tuiles : {n}, de {a} à {b}",

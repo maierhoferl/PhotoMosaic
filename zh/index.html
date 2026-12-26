@@ -75,19 +75,23 @@
     <legend data-t="tiles">拼块</legend>
     <label><span><span data-t="cols">每行拼块数</span> <output for="cols"></output></span><input type="range" id="cols" min="10" max="150" value="20"></label>
     <label><span data-t="shape">形状</span><select id="aspect"><option value="1" data-shape="square 1:1"></option><option value="1.5" data-shape="landscape 3:2"></option><option value="1.3333" data-shape="landscape 4:3"></option><option value="0.75" data-shape="portrait 3:4"></option><option value="0.6667" data-shape="portrait 2:3"></option></select></label>
+    <label><span><span data-t="tilt">旋转照片</span> <output for="tilt"></output></span><input type="range" id="tilt" min="0" max="30" value="0"></label>
+    <p id="tileInfo"></p>
+  </fieldset>
+
+  <fieldset>
+    <legend data-t="blocks">大拼块</legend>
     <div class="chips" role="group" aria-labelledby="sizesLabel">
       <span id="sizesLabel" data-t="mix">混入更大的拼块</span>
       <label class="chip"><input type="checkbox" name="size" value="2"><span>2 × 2</span></label><label class="chip"><input type="checkbox" name="size" value="3"><span>3 × 3</span></label><label class="chip"><input type="checkbox" name="size" value="4"><span>4 × 4</span></label>
     </div>
     <label id="shareRow" hidden><span><span data-t="share">大拼块所占面积</span> <output for="share"></output></span><input type="range" id="share" min="5" max="100" value="50"></label>
-    <label><span><span data-t="tilt">旋转照片</span> <output for="tilt"></output></span><input type="range" id="tilt" min="0" max="30" value="0"></label>
     <div class="chips" role="radiogroup" aria-labelledby="brushLabel">
       <span id="brushLabel" data-t="brush">点击放置拼块</span>
       <label class="chip"><input type="radio" name="brush" value="0" checked><span data-t="off">关</span></label><label class="chip"><input type="radio" name="brush" value="1"><span>1 × 1</span></label><label class="chip"><input type="radio" name="brush" value="2"><span>2 × 2</span></label><label class="chip"><input type="radio" name="brush" value="3"><span>3 × 3</span></label><label class="chip"><input type="radio" name="brush" value="4"><span>4 × 4</span></label>
     </div>
     <p id="brushHint" hidden data-t="brushHint">点击预览可放置拼块。点击已放置的同尺寸拼块可将其移除。</p>
     <button type="button" id="unpin" hidden></button>
-    <p id="tileInfo"></p>
   </fieldset>
 
   <fieldset>

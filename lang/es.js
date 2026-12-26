@@ -15,7 +15,7 @@ export default {
   output: "Salida", format: "Formato", width: "Ancho", height: "Alto", unit: "Unidad", cm: "cm", longSide: "Lado largo en cm",
   orient: "Orientación", orientAuto: "Como la imagen", landscape: "Horizontal", portrait: "Vertical", dpi: "Resolución", pos: "Mover el recorte",
   fmtMain: "Proporción de la imagen principal", fmtCustom: "Tamaño propio", fmtPrint: "Copia fotográfica y póster", fmtScreen: "Pantalla", square: "Cuadrado",
-  tiles: "Teselas", cols: "Teselas por fila", shape: "Forma", mix: "Mezclar bloques más grandes", share: "Superficie de bloques grandes", tilt: "Girar fotos",
+  tiles: "Teselas", cols: "Teselas por fila", shape: "Forma", blocks: "Bloques", mix: "Mezclar bloques más grandes", share: "Superficie de bloques grandes", tilt: "Girar fotos",
   brush: "Colocar bloques con un clic", off: "No",
   brushHint: "Haz clic en la vista previa para colocar un bloque. Haz clic en un bloque colocado del mismo tamaño para quitarlo.",
   unpin: "Quitar bloques colocados ({n})", infoEach: "Teselas: {n}, cada una {a}", infoRange: "Teselas: {n}, de {a} a {b}",
