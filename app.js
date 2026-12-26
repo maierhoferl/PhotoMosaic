@@ -1,6 +1,7 @@
-import { tiltOf, tiltScale, pinnedBlocks, overlaps, SUB, FEAT, coverCrop, gridFor, boxMeans, layoutBlocks, blockFeatures, meanRGB, correction, fingerprint, isDuplicate, jpegDpiHeader } from './core.js';
+import { cellRect, paintPhoto, tiltScale, pinnedBlocks, overlaps, SUB, FEAT, coverCrop, gridFor, boxMeans, layoutBlocks, blockFeatures, meanRGB, fingerprint, isDuplicate, jpegDpiHeader } from './core.js';
 import { listZipImages } from './zip.js';
 import { eyeColor } from './eye.js';
+import { openGuide } from './guide.js';
 import { LANGS, FLAGS, setLang, startLang, t, iso, rich, num, pct } from './i18n.js';
 
 const $ = id => document.getElementById(id);
@@ -223,33 +224,7 @@ function match() {
   worker.postMessage({ id, cellFeat, photoFeat, cols: g.cols, rows: g.rows, blocks: g.blocks, seed, keep });
 }
 
-function cellRect(g, i, W, H) {
-  const [x, y, s] = g.blocks[i], x0 = Math.round(x * W / g.cols), y0 = Math.round(y * H / g.rows);
-  return [x0, y0, Math.round((x + s) * W / g.cols) - x0, Math.round((y + s) * H / g.rows) - y0];
-}
-
 const look = () => ({ bright: $('bright').value / 100, colour: $('colour').value / 100, tilt: $('tilt').value * Math.PI / 180 });
-
-/** Draw every tile that uses photo p. Tilted photos are enlarged to cover their own tile, so no gaps appear. */
-function paintPhoto(ctx, j, p, img, iw, ih, W, H, { bright, colour, tilt }) {
-  const s = coverCrop(iw, ih, j.g.aspect);
-  for (const i of j.cells[p]) {
-    let r = cellRect(j.g, i, W, H);
-    const { mul, scr } = correction(j.means[p], meanRGB(j.cellFeat, i), bright, colour);
-    ctx.globalCompositeOperation = 'source-over';
-    if (tilt) {
-      const [x, y, w, h] = r, angle = tilt * tiltOf(j.g.blocks[i], j.seed), k = tiltScale(angle, w, h);
-      ctx.translate(x + w / 2, y + h / 2); ctx.rotate(angle);
-      r = [-w * k / 2, -h * k / 2, w * k, h * k];
-      ctx.shadowColor = '#0008'; ctx.shadowBlur = W / j.g.cols * 0.12;
-    }
-    ctx.drawImage(img, s.x, s.y, s.w, s.h, ...r);
-    ctx.shadowColor = 'transparent';
-    if (Math.min(...mul) < 255) { ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = `rgb(${mul})`; ctx.fillRect(...r); }
-    if (Math.max(...scr) > 0) { ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = `rgb(${scr})`; ctx.fillRect(...r); }
-    ctx.resetTransform();
-  }
-}
 
 function previewContext(g) {
   const c = $('preview'), s = Math.min(1, PREVIEW / Math.max(g.W, g.H));
@@ -393,7 +368,7 @@ $('libFiles').onchange = e => { addPhotos(e.target.files); e.target.value = ''; 
 $('clear').onclick = () => { if (confirm(t('clearAsk'))) { photos = []; dupes = []; showLibrary(); } };
 $('shuffle').onclick = () => { seed++; update(); };
 $('save').onclick = save;
-$('guideOpen').onclick = () => $('guide').showModal();
+$('guideOpen').onclick = openGuide;
 $('guide').onclick = e => { if (e.target === $('guide')) $('guide').close(); }; // click on the backdrop
 const toggleZoom = $('zoom').onclick = () => {
   const on = $('stage').classList.toggle('zoomed'); $('zoom').ariaPressed = on; $('zoom').textContent = t(on ? 'zoomOut' : 'zoomIn');

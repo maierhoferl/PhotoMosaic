@@ -1,4 +1,4 @@
-// Pure logic, no DOM: used by app.js, worker.js and test.mjs.
+// Pure logic, no DOM: used by app.js, guide.js, worker.js and test.mjs.
 
 export const SUB = 4; // each tile is compared on a SUB x SUB grid
 export const FEAT = SUB * SUB * 3; // RGB means per tile
@@ -206,6 +206,33 @@ export function correction(mean, target, brightness, colour) {
     else if (m < 255) scr[c] = Math.round(255 * (t - m) / (255 - m));
   }
   return { mul, scr };
+}
+
+/** Pixel rect of block i on a W x H canvas. */
+export function cellRect(g, i, W, H) {
+  const [x, y, s] = g.blocks[i], x0 = Math.round(x * W / g.cols), y0 = Math.round(y * H / g.rows);
+  return [x0, y0, Math.round((x + s) * W / g.cols) - x0, Math.round((y + s) * H / g.rows) - y0];
+}
+
+/** Draw every tile that uses photo p. Tilted photos are enlarged to cover their own tile, so no gaps appear. */
+export function paintPhoto(ctx, j, p, img, iw, ih, W, H, { bright, colour, tilt }) {
+  const s = coverCrop(iw, ih, j.g.aspect);
+  for (const i of j.cells[p]) {
+    let r = cellRect(j.g, i, W, H);
+    const { mul, scr } = correction(j.means[p], meanRGB(j.cellFeat, i), bright, colour);
+    ctx.globalCompositeOperation = 'source-over';
+    if (tilt) {
+      const [x, y, w, h] = r, angle = tilt * tiltOf(j.g.blocks[i], j.seed), k = tiltScale(angle, w, h);
+      ctx.translate(x + w / 2, y + h / 2); ctx.rotate(angle);
+      r = [-w * k / 2, -h * k / 2, w * k, h * k];
+      ctx.shadowColor = '#0008'; ctx.shadowBlur = W / j.g.cols * 0.12;
+    }
+    ctx.drawImage(img, s.x, s.y, s.w, s.h, ...r);
+    ctx.shadowColor = 'transparent';
+    if (Math.min(...mul) < 255) { ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = `rgb(${mul})`; ctx.fillRect(...r); }
+    if (Math.max(...scr) > 0) { ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = `rgb(${scr})`; ctx.fillRect(...r); }
+    ctx.resetTransform();
+  }
 }
 
 /** 16x16 colour thumbnail as fingerprint: survives resizing and recompression. */

@@ -87,13 +87,27 @@ progress { width: 100%; height: 8px; margin-top: 8px; accent-color: var(--lapis)
 #dupeThumbs button { padding: 0; border: 0; } details { margin-top: 14px; } summary { cursor: pointer; font-weight: 600; }
 
 /* guide */
-#guide { width: min(700px, calc(100vw - 24px)); max-height: calc(100dvh - 48px); padding: 0 32px 32px; border: 0; border-radius: 6px; background: var(--paper); color: inherit; overflow-y: auto; }
+#guide { width: min(940px, calc(100vw - 24px)); max-height: calc(100dvh - 48px); padding: 0 32px 32px; border: 0; border-radius: 6px; background: var(--paper); color: inherit; overflow-y: auto; }
 #guide::backdrop { background: #0f1840cc; }
 #guide form { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; margin: 0 -32px; padding: 18px 32px; background: var(--lapis); color: #fff; }
 #guide h2 { font-size: 28px; line-height: 1.15; font-weight: 600; margin: 0; }
 #guide h3 { font-size: 21px; font-weight: 600; color: var(--lapis); margin: 32px 0 8px; }
 #guide ol { margin: 6px 0 14px; padding-inline-start: 22px; } #guide li { margin-bottom: 6px; }
-#guide dl { margin: 0; } #guide dt { font-weight: 700; } #guide dd { margin: 0 0 12px; }
+#guide > p, #guide > details { max-width: 700px; }
+#film { display: grid; grid-template: auto 1fr / minmax(0, 1.15fr) minmax(0, 1fr); gap: 14px 28px; margin: 0 -32px; padding: 8px 32px 32px; background: var(--lapis); color: #fff; }
+#guide #film h3 { grid-column: 1 / -1; color: #fff; margin: 0; }
+#film canvas { width: 100%; height: auto; align-self: center; }
+#guide #film ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; align-content: center; } #guide #film li { margin: 0; }
+#film button { width: 100%; padding: 10px 14px; font-weight: 400; text-align: start; color: var(--pale); background: none; border-color: transparent; }
+#film button:hover { border-color: var(--edge); } #film button[aria-current] { color: var(--lapis); background: #fff; }
+#film :focus-visible, #guide form :focus-visible { outline-color: #fff; }
+#guide dl { margin: 18px 0 0; display: grid; gap: 30px; }
+#guide dl > div { display: grid; grid-template: auto 1fr / 280px minmax(0, 1fr); column-gap: 28px; }
+#guide dt { font-weight: 700; font-size: 17px; margin-bottom: 4px; } #guide dd { margin: 0; }
+#guide dd[data-demo] { grid-area: 1 / 1 / 3 / 2; }
+[data-demo] canvas { display: block; width: 100%; height: auto; } [data-demo=brush] canvas { cursor: crosshair; } [data-demo=archive] canvas { cursor: pointer; margin: 14px 0; }
+.dial { display: flex; align-items: center; gap: 12px; margin-top: 6px; min-height: 30px; accent-color: var(--lapis); font-variant-numeric: tabular-nums; }
+.dial input { flex: 1; min-width: 0; } .dial span { min-width: 3em; text-align: end; white-space: nowrap; } .dial button { width: 100%; }
 #guide details { margin: 10px 0; padding: 10px 14px; background: #ececec; border-radius: 4px; } #guide details p { margin-top: 10px; }
 #guide a { color: #2a45b0; }
 
@@ -102,4 +116,5 @@ progress { width: 100%; height: 8px; margin-top: 8px; accent-color: var(--lapis)
   main { display: contents; }
   #stage { container-type: normal; order: -1; padding: 60px 34px 32px; } #preview { max-height: 56dvh; } .zoomed#stage { max-height: 80dvh; }
   #library { max-height: 60dvh; } #panel { overflow: visible; } #zoom { top: 8px; inset-inline-end: 8px; }
+  #film, #guide dl > div { display: block; } #film canvas { margin: 12px 0; } #guide dd[data-demo] { max-width: 340px; margin-bottom: 8px; }
 }

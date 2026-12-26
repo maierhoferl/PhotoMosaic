@@ -95,7 +95,7 @@ assert(c.layoutBlocks(null, 3, 2, [4, 3], 1).every(b => b[2] === 1));
     for (const k in en) { assert(d[k].trim(), `${l}.${k}`); assert.equal(marks(d[k]), marks(en[k]), `${l}.${k}`); }
   }
   for (const [, k] of read('index.html').matchAll(/data-(?:t|aria|shape)="(\w+)/g)) assert(k in en, k);
-  for (const [, k] of read('app.js').matchAll(/\b(?:t|say)\('(\w+)'/g)) assert(k in en, k);
+  for (const [, k] of (read('app.js') + read('guide.js')).matchAll(/\b(?:t|say)\('(\w+)'/g)) assert(k in en, k);
 }
 
 // duplicates
