@@ -1,12 +1,13 @@
-import { cellRect, paintPhoto, trace, traceSub, boostDetail, shrinkMeans, tiltScale, pinnedBlocks, overlaps, SUB, FEAT, coverCrop, gridFor, boxMeans, layoutBlocks, blockFeatures, meanRGB, fingerprint, isDuplicate, jpegDpiHeader, pngDpiChunk } from './core.js?v=6de00b11';
-import { listZipImages } from './zip.js?v=6de00b11';
-import { openImage } from './heic.js?v=6de00b11';
-import { FONTS, drawTexts, hitsText, measureText } from './text.js?v=6de00b11';
-import { a4Sheets, buildPdf, onePage } from './pdf.js?v=6de00b11';
-import { eyeColor } from './eye.js?v=6de00b11';
-import { openGuide } from './guide.js?v=6de00b11';
-import { readState, readStoredPhoto, writeSession, forgetSession } from './store.js?v=6de00b11';
-import { LANGS, FLAGS, setLang, startLang, pageOf, t, iso, rich, num, pct } from './i18n.js?v=6de00b11';
+import { cellRect, paintPhoto, trace, traceSub, boostDetail, shrinkMeans, tiltScale, pinnedBlocks, placePins, releasePin, rankPhotos, tiltOf, correction, overlaps, SUB, FEAT, coverCrop, gridFor, boxMeans, layoutBlocks, blockFeatures, meanRGB, fingerprint, isDuplicate, jpegDpiHeader, pngDpiChunk } from './core.js?v=a519a446';
+import { listZipImages } from './zip.js?v=a519a446';
+import { openImage } from './heic.js?v=a519a446';
+import { FONTS, drawTexts, hitsText, measureText } from './text.js?v=a519a446';
+import { a4Sheets, buildPdf, onePage } from './pdf.js?v=a519a446';
+import { photoSide, viewerPage } from './viewer.js?v=a519a446';
+import { eyeColor } from './eye.js?v=a519a446';
+import { openGuide } from './guide.js?v=a519a446';
+import { readState, readStoredPhoto, writeSession, forgetSession } from './store.js?v=a519a446';
+import { LANGS, FLAGS, RTL, setLang, startLang, pageOf, t, iso, rich, num, pct } from './i18n.js?v=a519a446';
 
 const $ = id => document.getElementById(id);
 const MINI = 96, CACHE = 512, MAIN = 1600, PREVIEW = 1800;
@@ -34,10 +35,11 @@ let photos = [];      // { id, file: { name, open() }, blob, mini, w, h, fp }
 let dupes = [];
 let job = null;       // last finished match, everything needed to paint it
 let crop = { x: 0.5, y: 0.5 }; // centre of the part of the main picture in use, the zoom is in its slider
-let pins = [];        // hand-placed blocks { u, v, s }
+let pins = [];        // hand-placed blocks and kept photos { u, v, s, photo?, auto? }, see placePins
 let texts = [];       // text boxes, see text.js
 let picked = null;    // the text box being edited
 let prev = null;      // match whose photos stay put while only pins change
+let loose = new Set(); // blocks of prev that get a new photo all the same
 let seed = 1, jobId = 0, timer = 0, frame = 0, saving = false, importing = false;
 
 // ---------- images ----------
@@ -159,7 +161,8 @@ async function addPhotos(files) {
       const p = await readPhoto(file), i = photos.findIndex(q => isDuplicate(p.fp, q.fp));
       if (i >= 0) { // keep the sharper copy
         const better = p.w * p.h > photos[i].w * photos[i].h;
-        dupes.push(better ? photos[i] : p); if (better) photos[i] = p;
+        dupes.push(better ? photos[i] : p);
+        if (better) { for (const pin of pins) if (pin.photo === photos[i].id) pin.photo = p.id; photos[i] = p; }
       } else photos.push(p);
     } catch { bad.push(file.name); }
   });
@@ -180,7 +183,11 @@ function showWarning() {
 
 let libNotes = [];
 
-function showLibrary(notes = []) { libNotes = notes; renderLibrary(); update(); }
+function showLibrary(notes = []) {
+  const ids = new Set(photos.map(p => p.id));
+  pins = pins.flatMap(p => ids.has(p.photo) ? [p] : releasePin(p)); // a removed photo can't stay in its tile
+  libNotes = notes; renderLibrary(); update();
+}
 
 function renderLibrary() {
   const removed = t('dupes', { n: dupes.length });
@@ -217,6 +224,7 @@ function output() {
   return { w, h, unit, dpi, W: Math.round(w * k), H: Math.round(h * k), mainAspect };
 }
 
+const limits = () => ({ gap: +$('gap').value < 0 ? null : +$('gap').value, max: +$('max').value || null });
 const blockSizes = () => [...document.querySelectorAll('[name=size]:checked')].map(c => +c.value);
 
 let shown = null; // grid described below the settings
@@ -225,6 +233,9 @@ function describe(g) {
   shown = g;
   const size = s => measure(g.w / g.cols * s, g.h / g.rows * s, g.unit), top = g.blocks.reduce((m, b) => Math.max(m, b[2]), 1);
   $('tileInfo').textContent = t(top > 1 ? 'infoRange' : 'infoEach', { n: num.format(g.blocks.length), a: size(1), b: size(top) });
+  const { max } = limits(), need = Math.ceil(g.blocks.length / max);
+  $('repeatInfo').hidden = !max || !photos.length || photos.length >= need;
+  $('repeatInfo').textContent = t('needPhotos', { n: num.format(need) });
 }
 
 function grid() {
@@ -241,7 +252,11 @@ function layout() {
   const unit = o.unit === 'cm' ? t('cm') : o.unit;
   $('dimW').textContent = `${num.format(o.w)} ${unit}`; $('dimH').textContent = `${num.format(o.h)} ${unit}`;
   showPins(g);
-  for (const out of document.querySelectorAll('output')) { const v = +$(out.htmlFor.value).value; out.textContent = out.htmlFor.value === 'cols' ? num.format(v) : ['tilt', 'textAngle'].includes(out.htmlFor.value) ? iso(`${num.format(v)}°`) : pct.format(v / 100); }
+  for (const out of document.querySelectorAll('output')) {
+    const id = out.htmlFor.value, input = $(id), v = +input.value;
+    out.textContent = v < 1 && id === 'max' || v < 0 && id === 'gap' ? t('auto') : ['cols', 'gap', 'max'].includes(id) ? num.format(v) : ['tilt', 'textAngle'].includes(id) ? iso(`${num.format(v)}°`) : pct.format(v / 100);
+    input.ariaValueText = out.textContent;
+  }
   return g;
 }
 
@@ -250,15 +265,16 @@ function layout() {
 let worker = null;
 
 function update(keepFrom = null) { // anything that changes which photo goes where
-  prev = keepFrom; remember();
+  prev = keepFrom; if (!prev) loose.clear(); remember();
   layout(); job = null; jobId++; buttons(); if (!saving) say();
   clearTimeout(timer); timer = setTimeout(match, 120);
 }
 
 function match() {
   const g = layout();
-  const sizes = blockSizes(), share = $('share').value / 100, pinned = pinnedBlocks(pins, g.cols, g.rows);
-  if (!main) { g.blocks = layoutBlocks(null, g.cols, g.rows, sizes, share, seed, pinned); describe(g); return paintEmpty(g); }
+  const sizes = blockSizes(), share = $('share').value / 100, placed = placePins(pins, g.cols, g.rows);
+  const [pinned, locked] = [false, true].map(auto => placed.filter(p => !!p.pin.auto === auto).map(p => p.block));
+  if (!main) { g.blocks = layoutBlocks(null, g.cols, g.rows, sizes, share, seed, pinned, locked); describe(g); return paintEmpty(g); }
   const { canvas: c, data } = main, inside = texts.filter(b => b.inside);
   const part = mainCrop(g);
   const sub = traceSub(g.cols, g.rows), fw = g.cols * sub, fh = g.rows * sub;
@@ -270,7 +286,7 @@ function match() {
   } else want = boxMeans(data, c.width, c.height, part, fw, fh);
   want = boostDetail(want, fw, fh);
   const means = shrinkMeans(want, fw, fh, sub / SUB);
-  g.blocks = layoutBlocks(means, g.cols, g.rows, sizes, share, seed, pinned); describe(g);
+  g.blocks = layoutBlocks(means, g.cols, g.rows, sizes, share, seed, pinned, locked); describe(g);
   if (!photos.length) return paintEmpty(g);
   const cellFeat = blockFeatures(means, g.cols, g.blocks);
   const photoFeat = new Float32Array(photos.length * FEAT);
@@ -279,24 +295,23 @@ function match() {
     if (p.aspect !== aspect) { p.aspect = aspect; p.feat = boxMeans(pixels(p.mini), p.mini.width, p.mini.height, coverCrop(p.mini.width, p.mini.height, aspect), SUB, SUB); }
     photoFeat.set(p.feat, i * FEAT);
   });
-  let keep = null;
-  if (prev) {
-    const old = new Map();
-    prev.cells.forEach((list, p) => list.forEach(i => old.set(prev.g.blocks[i].join(), p)));
-    keep = Int32Array.from(g.blocks, b => old.get(b.join()) ?? -1);
-  }
+  const old = new Map(), index = new Map(photos.map((p, i) => [p.id, i]));
+  prev?.cells.forEach((list, p) => list.forEach(i => old.set(prev.g.blocks[i].join(), p)));
+  for (const b of loose) old.delete(b);
+  for (const { block, pin } of placed) if (index.has(pin.photo)) old.set(block.join(), index.get(pin.photo));
+  const keep = old.size ? Int32Array.from(g.blocks, b => old.get(b.join()) ?? -1) : null;
   const pending = { g, seed, photos: [...photos], want, cellFeat, photoFeat }, id = ++jobId;
   worker?.terminate(); // an outdated run would only delay this one
-  worker = new Worker(new URL('worker.js?v=6de00b11', import.meta.url), { type: 'module' });
+  worker = new Worker(new URL('worker.js?v=a519a446', import.meta.url), { type: 'module' });
   worker.onerror = () => { $('busy').hidden = true; say('failed'); };
   worker.onmessage = ({ data: r }) => {
     if (r.id !== id || id !== jobId) return;
     pending.cells = photos.map(() => []);
     r.assign.forEach((p, i) => pending.cells[p].push(i));
     pending.means = photos.map((_, i) => meanRGB(photoFeat, i));
-    job = pending; buttons(); repaint();
+    job = pending; loose.clear(); buttons(); repaint();
   };
-  worker.postMessage({ id, cellFeat, photoFeat, cols: g.cols, rows: g.rows, blocks: g.blocks, seed, keep });
+  worker.postMessage({ id, cellFeat, photoFeat, cols: g.cols, rows: g.rows, blocks: g.blocks, seed, keep, limits: limits() });
 }
 
 const look = () => ({ bright: $('bright').value / 100, colour: $('colour').value / 100, through: $('through').value / 100, tilt: $('tilt').value * Math.PI / 180 });
@@ -354,17 +369,21 @@ $('stage').onpointermove = e => {
 
 let cursor = null; // block under the pointer or keyboard cursor
 const brush = () => +document.querySelector('[name=brush]:checked').value;
+let swapping = false; // clicks on the preview pick a tile whose photo is to change
+const tiling = () => swapping || brush() > 0; // clicks are about tiles, not about texts or zoom
 
 function place(el, [x, y, s], g) {
   Object.assign(el.style, { left: `${100 * x / g.cols}%`, top: `${100 * y / g.rows}%`, width: `${100 * s / g.cols}%`, height: `${100 * s / g.rows}%` });
 }
 
 function showPins(g) {
-  const on = brush() > 0;
+  const on = tiling(), byHand = pins.filter(p => !p.auto).length, kept = pins.filter(p => p.photo).length;
   $('stage').classList.toggle('placing', on); $('preview').tabIndex = on || picked ? 0 : -1;
-  $('marks').replaceChildren(...(on ? pinnedBlocks(pins, g.cols, g.rows) : []).map(b => { const d = document.createElement('div'); place(d, b, g); return d; }));
-  $('unpin').hidden = !pins.length; $('unpin').textContent = t('unpin', { n: pins.length });
-  $('brushHint').hidden = !on;
+  const marked = on ? placePins(pins, g.cols, g.rows).filter(p => !swapping || p.pin.photo) : [];
+  $('marks').replaceChildren(...marked.map(p => { const d = document.createElement('div'); place(d, p.block, g); return d; }));
+  $('unpin').hidden = !byHand; $('unpin').textContent = t('unpin', { n: byHand });
+  $('unlock').hidden = !kept; $('unlock').textContent = t('unlock', { n: kept });
+  $('brushHint').hidden = !brush();
   if (!on || (cursor && (cursor[0] + cursor[2] > g.cols || cursor[1] + cursor[2] > g.rows))) cursor = null;
   showCursor(g);
 }
@@ -373,12 +392,13 @@ const samePin = (b, g) => pinnedBlocks(pins, g.cols, g.rows).find(p => p.join() 
 
 function showCursor(g) {
   $('ghost').hidden = !cursor;
-  if (cursor) { place($('ghost'), cursor, g); $('ghost').classList.toggle('remove', !!samePin(cursor, g)); }
+  if (cursor) { place($('ghost'), cursor, g); $('ghost').classList.toggle('remove', !swapping && !!samePin(cursor, g)); }
 }
 
 function aim(e) { // block centred on the pointer, or the placed block of that size it points at
   const r = $('preview').getBoundingClientRect(), g = grid(), s = Math.min(brush(), g.cols, g.rows);
   const x = (e.clientX - r.left) / r.width * g.cols, y = (e.clientY - r.top) / r.height * g.rows;
+  if (swapping) { cursor = tileAt(x, y); return showCursor(g); }
   const at = (v, n) => Math.min(n - s, Math.max(0, Math.round(v - s / 2)));
   cursor = pinnedBlocks(pins, g.cols, g.rows).find(b => b[2] === s && x >= b[0] && x < b[0] + s && y >= b[1] && y < b[1] + s) ?? [at(x, g.cols), at(y, g.rows), s];
   showCursor(g);
@@ -390,6 +410,49 @@ function togglePin() {
   if (!hit) pins.push({ u: (cursor[0] + cursor[2] / 2) / g.cols, v: (cursor[1] + cursor[2] / 2) / g.rows, s: cursor[2] });
   update(job ?? prev);
 }
+
+// ---------- swapping photos ----------
+
+const tileAt = (x, y) => job?.g.blocks.find(b => x >= b[0] && x < b[0] + b[2] && y >= b[1] && y < b[1] + b[2]) ?? null;
+
+function setSwapping(on) {
+  swapping = on; cursor = null; $('swap').ariaPressed = on;
+  if (on) { document.querySelector('[name=brush][value="0"]').checked = true; picked = null; showTexts(); }
+  showPins(grid()); paintTexts();
+}
+
+/** Puts a photo into a tile for good, or with null leaves the choice to the program again. */
+function setPhoto(block, id) {
+  const g = job.g, [x, y, s] = block, at = p => pinnedBlocks([p], g.cols, g.rows)[0];
+  const here = pins.findLast(p => at(p)?.join() === block.join()), spot = { u: (x + s / 2) / g.cols, v: (y + s / 2) / g.rows, s };
+  pins = pins.filter(p => { const b = at(p); return !b || !overlaps(b, block); });
+  if (id) pins.push({ ...spot, photo: id, ...(here && !here.auto ? {} : { auto: true }) });
+  else { loose.add(block.join()); if (here) pins.push(...releasePin(here)); }
+  update(job);
+}
+
+function openSwap() {
+  if (!cursor || !job) return;
+  const j = job, block = cursor, i = j.g.blocks.findIndex(b => b.join() === block.join());
+  if (i < 0) return;
+  const now = j.photos[j.cells.findIndex(list => list.includes(i))], kept = pinIn(block, j.g)?.photo === now.id;
+  const url = URL.createObjectURL(now.blob), list = $('swapList'), ranked = rankPhotos(j.cellFeat, j.photoFeat, i).map(p => j.photos[p]).filter(p => p !== now);
+  const choose = id => { $('swapBox').close(); setPhoto(block, id); };
+  $('swapNow').src = url; $('swapNow').alt = now.file.name;
+  $('swapKeep').hidden = kept; $('swapAuto').hidden = !kept;
+  $('swapKeep').onclick = () => choose(now.id); $('swapAuto').onclick = () => choose(null);
+  const more = () => { // a few rows at a time, a library can hold thousands
+    while (ranked.length && list.scrollHeight < list.scrollTop + list.clientHeight + 400) list.append(...ranked.splice(0, 40).map(p => {
+      const b = document.createElement('button'), c = document.createElement('canvas');
+      c.width = p.mini.width; c.height = p.mini.height; c.getContext('2d').drawImage(p.mini, 0, 0);
+      b.type = 'button'; b.ariaLabel = b.title = p.file.name; b.append(c); b.onclick = () => choose(p.id); return b;
+    }));
+  };
+  list.replaceChildren(); list.onscroll = more;
+  $('swapBox').onclose = () => { URL.revokeObjectURL(url); list.replaceChildren(); $('preview').focus({ preventScroll: true }); };
+  $('swapBox').showModal(); list.scrollTop = 0; more();
+}
+const pinIn = (block, g) => placePins(pins, g.cols, g.rows).find(p => p.block.join() === block.join())?.pin;
 
 // ---------- text ----------
 
@@ -403,7 +466,7 @@ function paintTexts() {
   const ctx = c.getContext('2d'); ctx.clearRect(0, 0, W, H);
   // Text in the mosaic only shows here until the photos form it.
   drawTexts(ctx, texts.filter(b => !b.inside || !job || drag?.box === b), W, H);
-  $('textFrame').hidden = !picked || brush() > 0;
+  $('textFrame').hidden = !picked || tiling();
   if (!picked) return;
   const m = measureText(ctx, picked, W, H);
   Object.assign($('textFrame').style, { left: `${100 * (m.x - m.w / 2) / W}%`, top: `${100 * (m.y - m.h / 2) / H}%`, width: `${100 * m.w / W}%`, height: `${100 * m.h / H}%`, transform: `rotate(${m.angle}rad)` });
@@ -441,7 +504,7 @@ function editText(target) {
 
 $('textAdd').onclick = () => {
   const box = { text: t('text'), font: 'sans', color: '#ffffff', size: 14, angle: 0, inside: false, x: 0.5, y: 0.5 + 0.12 * (texts.length % 4) };
-  document.querySelector('[name=brush][value="0"]').checked = true; // placing blocks would take the clicks
+  document.querySelector('[name=brush][value="0"]').checked = true; if (swapping) setSwapping(false); // both would take the clicks
   texts.push(box); pickText(box); remember();
   $('textValue').focus(); $('textValue').select();
 };
@@ -453,14 +516,14 @@ $('textDrop').onclick = () => {
 const onSheet = e => { const r = $('preview').getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
 function textAt(e) { // the topmost one
   const { width: W, height: H } = $('preview'), ctx = $('textLayer').getContext('2d'), [x, y] = onSheet(e);
-  return brush() ? undefined : texts.findLast(b => hitsText(measureText(ctx, b, W, H), x * W, y * H));
+  return tiling() ? undefined : texts.findLast(b => hitsText(measureText(ctx, b, W, H), x * W, y * H));
 }
 const moveText = (box, x, y) => { box.x = Math.min(1, Math.max(0, x)); box.y = Math.min(1, Math.max(0, y)); }; // the centre stays on the sheet
 
 $('preview').addEventListener('pointerdown', e => {
   if (!e.isPrimary || e.button) return;
   const box = textAt(e), [x, y] = onSheet(e);
-  pressed = !brush() && !!(box || picked); // a click beside the text only ends editing
+  pressed = !tiling() && !!(box || picked); // a click beside the text only ends editing
   if (!pressed) return;
   if (box !== picked) pickText(box ?? null);
   if (box) { drag = { box, dx: box.x - x, dy: box.y - y, moved: false }; $('preview').setPointerCapture(e.pointerId); }
@@ -481,7 +544,7 @@ $('preview').addEventListener('touchstart', e => { if (drag) e.preventDefault();
 // ---------- export ----------
 
 const KINDS = { // [name, file ending]
-  jpeg: ['JPEG', '.jpg'], png: ['PNG', '.png'], webp: ['WebP', '.webp'], pdf: ['PDF', '.pdf'], sheets: ['PDF', '-A4.pdf'],
+  jpeg: ['JPEG', '.jpg'], png: ['PNG', '.png'], webp: ['WebP', '.webp'], pdf: ['PDF', '.pdf'], sheets: ['PDF', '-A4.pdf'], html: ['HTML', '.html'],
 };
 
 /** The finished canvas as a file. All but WebP carry the print size. */
@@ -496,32 +559,61 @@ async function writeFile(canvas, kind, { W, H, dpi }) {
   return kind === 'jpeg' ? jpeg : buildPdf(jpeg, W, H, kind === 'pdf' ? onePage(...size) : a4Sheets(...size));
 }
 
+const OVERVIEW = 4096; // longest side of the picture in the HTML file, what phones can still show
+
+/** The zoomable file: overview canvas, the photos in use as data addresses by index, what trace() laid on top, texts. */
+function writeViewer(canvas, j, pictures, layers, over, now) {
+  const { width: W, height: H } = canvas, { cols, rows, aspect, blocks } = j.g, order = [], tiles = [];
+  const css = (rgb, idle) => rgb.every(v => v === idle) ? 0 : `rgb(${rgb})`, round = v => Math.round(v * 1e4) / 1e4;
+  j.cells.forEach((list, p) => {
+    if (list.length) order.push(pictures[p]);
+    for (const i of list) {
+      const [x, y, s] = blocks[i], w = s * W / cols, h = s * H / rows, angle = now.tilt && now.tilt * tiltOf(blocks[i], j.seed);
+      const { mul, scr } = correction(j.means[p], meanRGB(j.cellFeat, i), now.bright, now.colour);
+      tiles.push([...[x * W / cols, y * H / rows, w, h].map(round), order.length - 1, round(angle), round(tiltScale(angle, w, h)), css(mul, 255), css(scr, 0)]);
+    }
+  });
+  let text = null;
+  if (over.length) {
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    drawTexts(c.getContext('2d'), over, W, H); text = c.toDataURL('image/png');
+  }
+  const words = { title: t('viewTitle'), hint: t('viewHint'), all: t('viewAll'), zoomIn: t('zoomIn'), zoomOut: t('zoomOut'), close: t('close') };
+  const lang = document.documentElement.lang, base = canvas.toDataURL('image/jpeg', 0.9);
+  if (!base.startsWith('data:image/jpeg')) throw new Error('encode');
+  return viewerPage({ base, w: W, h: H, tile: W / cols, aspect, tiles, photos: order, text, layers: layers.map(([mode, c]) => [mode, c.toDataURL('image/png')]) }, words, lang, RTL.includes(lang) ? 'rtl' : 'ltr');
+}
+
 async function save() {
   const j = job, { g } = j, kind = $('kind').value, [name, ending] = KINDS[kind], now = look(), over = structuredClone(texts.filter(b => !b.inside));
   saving = true; buttons();
+  const zoomable = kind === 'html', k = zoomable ? Math.min(1, OVERVIEW / Math.max(g.W, g.H)) : 1, W = Math.round(g.W * k), H = Math.round(g.H * k);
+  const side = photoSide(j.cells.filter(c => c.length).length), pictures = [];
   let canvas;
   try {
     let ctx;
     try {
-      [canvas, ctx] = makeCanvas(g.W, g.H);
+      [canvas, ctx] = makeCanvas(W, H);
       // Oversized canvases fail silently: the far corner then stays empty.
-      if (ctx.getImageData(g.W - 1, g.H - 1, 1, 1).data[0] !== 255) throw 0;
-    } catch { throw { say: ['tooBig', { size: `${g.W} × ${g.H}` }] }; }
-    const base = Math.max(g.W / g.cols, g.H / g.rows) * tiltScale(now.tilt, g.aspect, 1);
+      if (ctx.getImageData(W - 1, H - 1, 1, 1).data[0] !== 255) throw 0;
+    } catch { throw { say: ['tooBig', { size: `${W} × ${H}` }] }; }
+    const base = Math.max(W / g.cols, H / g.rows) * tiltScale(now.tilt, g.aspect, 1);
     for (let i = 0; i < j.photos.length; i++) {
       if (!j.cells[i].length) continue;
       const p = j.photos[i], big = base * j.cells[i].reduce((m, b) => Math.max(m, g.blocks[b][2]), 1) > CACHE;
       const bmp = await (big ? p.file.open().then(openImage).catch(() => createImageBitmap(p.blob)) : createImageBitmap(p.blob));
-      paintPhoto(ctx, j, i, bmp, bmp.width, bmp.height, g.W, g.H, now); bmp.close();
+      paintPhoto(ctx, j, i, bmp, bmp.width, bmp.height, W, H, now);
+      if (zoomable) pictures[i] = scaled(bmp, bmp.width, bmp.height, Math.min(1, side / Math.min(bmp.width, bmp.height))).toDataURL('image/jpeg', 0.8);
+      bmp.close();
       if (i % 10 === 0) { say('computing', { p: pct.format(i / j.photos.length) }); await new Promise(r => setTimeout(r)); }
     }
-    trace(ctx, g, j.want, now.through); drawTexts(ctx, over, g.W, g.H);
+    const layers = trace(ctx, g, j.want, now.through); drawTexts(ctx, over, W, H);
     say('writing', { kind: name });
-    const blob = await writeFile(canvas, kind, g).catch(() => { throw { say: ['writeBad', { kind: name }] }; });
+    const blob = await (async () => zoomable ? writeViewer(canvas, j, pictures, layers, over, now) : writeFile(canvas, kind, g))().catch(() => { throw { say: ['writeBad', { kind: name }] }; });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
     a.download = `mosaik-${+g.w.toFixed(1)}x${+g.h.toFixed(1)}${g.unit}-${new Date().toTimeString().slice(0, 8).replaceAll(':', '')}${ending}`;
     a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-    say('saved', { size: `${g.W} × ${g.H}`, mb: num.format(blob.size / 1e6) });
+    say('saved', { size: `${W} × ${H}`, mb: num.format(blob.size / 1e6) });
   } catch (e) { say(...(e?.say ?? ['saveBad'])); }
   if (canvas) canvas.width = canvas.height = 0; // free the memory now, not at GC
   saving = false; buttons();
@@ -614,6 +706,7 @@ const buttons = () => {
   document.body.dataset.next = !main ? 'main' : !photos.length ? 'photos' : 'save'; // gold marks the next step
   $('busy').hidden = !!job || !main || !photos.length; // matching runs until there is a job
   $('save').disabled = !job || saving; $('shuffle').disabled = !main || !photos.length;
+  $('swap').hidden = !main || !photos.length; if ($('swap').hidden && swapping) setSwapping(false);
   for (const id of ['bright', 'colour', 'through', 'tilt']) $(id).disabled = !job; // they only act on a finished mosaic
 };
 
@@ -623,7 +716,7 @@ $('panel').addEventListener('input', e => {
   if (e.target.closest('#textSet')) return editText(e.target);
   remember();
   if (e.target.id === 'kind') return; // only matters when saving
-  if (e.target.name === 'brush') { cursor = null; showPins(grid()); return paintTexts(); }
+  if (e.target.name === 'brush') { cursor = null; swapping = false; $('swap').ariaPressed = false; showPins(grid()); return paintTexts(); }
   if (['bright', 'colour', 'through', 'tilt'].includes(e.target.id)) repaint(); else update();
 });
 $('mainFile').onchange = e => { setMain(e.target.files[0]); e.target.value = ''; };
@@ -637,24 +730,37 @@ $('guide').onclick = e => { if (e.target === $('guide')) $('guide').close(); }; 
 const toggleZoom = $('zoom').onclick = () => {
   const on = $('stage').classList.toggle('zoomed'); $('zoom').ariaPressed = on; $('zoom').textContent = t(on ? 'zoomOut' : 'zoomIn');
 };
-$('preview').onclick = e => { if (pressed) return; if (!brush()) return main || photos.length ? toggleZoom() : $('mainFile').click(); aim(e); togglePin(); };
-$('preview').onpointermove = e => { if (brush() && e.pointerType !== 'touch') aim(e); };
+$('preview').onclick = e => { if (pressed) return; if (swapping) { aim(e); return openSwap(); } if (!brush()) return main || photos.length ? toggleZoom() : $('mainFile').click(); aim(e); togglePin(); };
+$('preview').onpointermove = e => { if (tiling() && e.pointerType !== 'touch') aim(e); };
 $('preview').onpointerleave = () => { cursor = null; showCursor(); };
 $('preview').onkeydown = e => {
   const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], Enter: [0, 0], ' ': [0, 0] }[e.key];
   if (!step) return;
-  if (!brush() && picked && (step[0] || step[1])) {
+  if (!tiling() && picked && (step[0] || step[1])) {
     e.preventDefault(); const by = e.shiftKey ? 0.05 : 0.005;
     moveText(picked, picked.x + step[0] * by, picked.y + step[1] * by); return textChanged(picked.inside);
   }
-  if (!brush()) return;
+  if (!tiling()) return;
   e.preventDefault();
+  if (swapping) { // from the edge of the current tile to the next one, whatever its size
+    if (!cursor || !job) cursor = tileAt(...(({ cols, rows }) => [cols / 2, rows / 2])(grid()));
+    else if (!step[0] && !step[1]) return openSwap();
+    else { const [x, y, s] = cursor, to = d => d > 0 ? s : d < 0 ? -1 : 0; cursor = tileAt(x + to(step[0]), y + to(step[1])) ?? cursor; }
+    return showCursor(grid());
+  }
   const g = grid(), s = Math.min(brush(), g.cols, g.rows), [x, y] = cursor ?? [Math.floor((g.cols - s) / 2), Math.floor((g.rows - s) / 2)];
   const had = cursor, to = (v, n) => Math.min(n - s, Math.max(0, v));
   cursor = [to(x + step[0], g.cols), to(y + step[1], g.rows), s]; showCursor(g);
   if (had && !step[0] && !step[1]) togglePin();
 };
-$('unpin').onclick = () => { pins = []; update(job ?? prev); };
+$('unpin').onclick = () => { pins = pins.flatMap(p => p.photo ? [{ ...p, auto: true }] : []); update(job ?? prev); };
+$('unlock').onclick = () => {
+  const g = job?.g ?? grid(); for (const { block, pin } of placePins(pins, g.cols, g.rows)) if (pin.photo) loose.add(block.join());
+  pins = pins.flatMap(releasePin); update(job ?? prev);
+};
+$('swapClose').onclick = () => $('swapBox').close();
+$('swapBox').onclick = e => { if (e.target === $('swapBox')) $('swapBox').close(); };
+$('swap').onclick = () => setSwapping(!swapping);
 for (const [id, take] of [['mainDrop', f => setMain(f[0])], ['stage', f => setMain(f[0])], ['library', addPhotos]]) {
   const el = $(id);
   el.addEventListener('dragover', () => el.classList.add('over'));

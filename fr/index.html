@@ -32,15 +32,15 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/fr/","description":"Transformez vos photos en une grande image, prête à imprimer jusqu’au A0. Gratuit, sans publicité, sans envoi ni compte. Tout reste dans votre navigateur.","inLanguage":"fr","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["Sans publicité. Pas de bannières, pas de traceurs, pas de filigrane. Vous voyez vos images et rien d’autre.","Local. Votre propre appareil fait tous les calculs, dans le navigateur. Rien à installer.","Privé. Vos images ne sont jamais envoyées. La page demande même au navigateur de bloquer tout transfert.","Puissant. Des centaines de photos, des archives ZIP entières, des blocs de tailles variées, des photos inclinées. Seule la mémoire de votre appareil fixe la limite.","Prêt à imprimer. Du tirage 10 × 15 cm au poster A0, jusqu’à 300 dpi.","Gratuit. Pas de compte, pas de période d’essai, pas de version payante."]}</script>
 <!-- /seo -->
-<link rel="icon" href="../icon.svg?v=6de00b11">
-<link rel="stylesheet" href="../style.css?v=6de00b11">
-<script type="module" src="../app.js?v=6de00b11"></script>
+<link rel="icon" href="../icon.svg?v=a519a446">
+<link rel="stylesheet" href="../style.css?v=a519a446">
+<script type="module" src="../app.js?v=a519a446"></script>
 </head>
 <body>
 <form id="panel" autocomplete="off">
   <header>
     <div class="top">
-      <h1><img src="../logo.svg?v=6de00b11" alt="PhotoMosaic"> <span data-t="h1">Créer une mosaïque photo gratuite</span></h1>
+      <h1><img src="../logo.svg?v=a519a446" alt="PhotoMosaic"> <span data-t="h1">Créer une mosaïque photo gratuite</span></h1>
       <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
     </div>
     <div class="top">
@@ -102,6 +102,14 @@
   </fieldset>
 
   <fieldset>
+    <legend data-t="repeats">Répétitions</legend>
+    <label><span><span data-t="gap">Tuiles libres entre photos identiques</span> <output for="gap"></output></span><input type="range" id="gap" min="-1" max="15" value="-1"></label>
+    <label><span><span data-t="max">Utilisations max. par photo</span> <output for="max"></output></span><input type="range" id="max" min="0" max="20" value="0"></label>
+    <p id="repeatInfo" role="status" hidden></p>
+    <button type="button" id="unlock" hidden></button>
+  </fieldset>
+
+  <fieldset>
     <legend data-t="match">Adaptation à l’image principale</legend>
     <label><span><span data-t="bright">Luminosité</span> <output for="bright"></output></span><input type="range" id="bright" min="0" max="100" value="80"></label>
     <label><span><span data-t="colour">Couleur</span> <output for="colour"></output></span><input type="range" id="colour" min="0" max="100" value="0"></label>
@@ -135,8 +143,9 @@
   </fieldset>
 
   <footer>
-    <label id="kindRow"><span data-t="kind">Type de fichier</span><select id="kind"><option value="jpeg" data-t="kindJpeg">JPEG – pour les services photo</option><option value="png" data-t="kindPng">PNG – sans perte, fichier lourd</option><option value="webp" data-t="kindWebp">WebP – léger, pour le web</option><option value="pdf" data-t="kindPdf">PDF – une page en taille réelle</option><option value="sheets" data-t="kindSheets">PDF – poster sur feuilles A4</option></select></label>
+    <label id="kindRow"><span data-t="kind">Type de fichier</span><select id="kind"><option value="jpeg" data-t="kindJpeg">JPEG – pour les services photo</option><option value="png" data-t="kindPng">PNG – sans perte, fichier lourd</option><option value="webp" data-t="kindWebp">WebP – léger, pour le web</option><option value="pdf" data-t="kindPdf">PDF – une page en taille réelle</option><option value="sheets" data-t="kindSheets">PDF – poster sur feuilles A4</option><option value="html" data-t="kindHtml">HTML – pour zoomer et partager</option></select></label>
     <p id="sheetsHint" data-t="sheetsHint">Imprimez à 100 %, sans « ajuster à la page ». Coupez chaque feuille aux repères de gauche et du haut, puis collez-la sur la feuille voisine à ses repères.</p>
+    <p id="htmlHint" data-t="htmlHint">Un seul fichier qui s’ouvre dans tout navigateur, même hors ligne. Toute personne qui le reçoit peut voir et enregistrer chaque photo utilisée.</p>
     <button type="button" id="save" disabled data-t="save">Enregistrer la mosaïque</button>
     <button type="button" id="shuffle" disabled data-t="shuffle">Mélanger</button>
     <p id="status" role="status"></p>
@@ -152,7 +161,7 @@
       <div id="marks" aria-hidden="true"></div><div id="ghost" aria-hidden="true" hidden></div>
     </div>
   </section>
-  <button type="button" id="zoom" aria-pressed="false"></button>
+  <div id="tools"><button type="button" id="swap" aria-pressed="false" hidden data-t="swap">Échanger des photos</button><button type="button" id="zoom" aria-pressed="false"></button></div>
   <p id="busy" role="status" hidden data-t="matching">Calcul de la mosaïque…</p>
 
   <section id="library" data-aria="photos">
@@ -181,6 +190,12 @@
   </form>
 </dialog>
 
+<dialog id="swapBox" aria-labelledby="swapTitle">
+  <div class="bar"><h2 id="swapTitle" data-t="swapTitle">Une autre photo pour cette tuile</h2><button type="button" id="swapClose" data-t="close">Fermer</button></div>
+  <div id="swapHead"><img id="swapNow" alt=""><div><p data-t="swapHint">Les plus adaptées sont en premier. La photo choisie reste ici, même après « Mélanger ».</p><button type="button" id="swapKeep" data-t="swapKeep">Garder cette photo ici</button><button type="button" id="swapAuto" data-t="swapAuto">Choisir automatiquement</button></div></div>
+  <div id="swapList"></div>
+</dialog>
+
 <dialog id="guide" aria-labelledby="guideTitle">
   <form method="dialog"><h2 id="guideTitle" data-t="guide">Mode d’emploi</h2><button data-t="close">Fermer</button></form>
 
@@ -200,6 +215,8 @@
     <div><dt data-t="mix">Mélanger de plus grands blocs</dt><dd data-demo="mix"></dd><dd data-t="dMix">Ajoute des photos au côté deux, trois ou quatre fois plus long. La surface détermine leur quantité. Les grands blocs vont de préférence dans les zones calmes de l’image principale.</dd></div>
     <div><dt data-t="tilt">Incliner les photos</dt><dd data-demo="tilt"></dd><dd data-t="dTilt">Incline chaque photo au hasard jusqu’à cet angle : elles se chevauchent comme des tirages posés en vrac. À 0°, elles restent droites. Une forte inclinaison rend l’image principale moins nette.</dd></div>
     <div><dt data-t="brush">Placer des blocs d’un clic</dt><dd data-demo="brush"></dd><dd data-t="dBrush">Choisissez une taille et cliquez dans l’aperçu pour y fixer un bloc. Un autre clic le retire. Avec 1 × 1, un endroit reste fin, par exemple les yeux. Au clavier, utilisez les flèches et Entrée. Les blocs placés restent après « Mélanger ».</dd></div>
+    <div><dt data-t="swap">Échanger des photos</dt><dd data-demo="swap"></dd><dd data-t="dSwap">Activez « Échanger des photos » au-dessus de l’aperçu et cliquez sur une tuile pour lui donner une autre photo ou garder la sienne. Les autres tuiles ne changent pas. Au clavier, utilisez les flèches et Entrée.</dd></div>
+    <div><dt data-t="repeats">Répétitions</dt><dd data-demo="repeats"></dd><dd data-t="dRepeats">Fixe la distance entre photos identiques et le nombre d’apparitions de chacune. S’il y a trop peu de photos, les identiques sont aussi éloignées que possible. Les photos que vous avez choisies restent toujours.</dd></div>
     <div><dt data-t="bright">Luminosité</dt><dd data-demo="bright"></dd><dd data-t="dBright">Adapte chaque photo à la luminosité de l’image principale. Plus haut, le sujet est plus net ; plus bas, les photos restent plus naturelles.</dd></div>
     <div><dt data-t="colour">Couleur</dt><dd data-demo="colour"></dd><dd data-t="dColour">Teinte les photos aux couleurs de l’image principale. À 0 %, elles gardent leurs propres couleurs.</dd></div>
     <div><dt data-t="through">Image principale en transparence</dt><dd data-demo="through"></dd><dd data-t="dThrough">Laisse transparaître l’image principale, même à l’intérieur d’une tuile : les yeux et les contours deviennent nets. Les photos sont aussi teintées. À 0 %, l’effet est désactivé.</dd></div>

@@ -32,15 +32,15 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/hi/","description":"अपनी फ़ोटो से एक बड़ी तस्वीर बनाएँ, A0 तक प्रिंट के लिए तैयार। मुफ़्त, बिना विज्ञापन, अपलोड या खाते के। सब कुछ आपके ब्राउज़र में चलता है।","inLanguage":"hi","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["बिना विज्ञापन। न बैनर, न ट्रैकर, न वॉटरमार्क। आपको सिर्फ़ अपनी तस्वीरें दिखती हैं।","लोकल। सारी गणना आपका अपना डिवाइस ब्राउज़र में ही करता है। कुछ भी इंस्टॉल नहीं करना पड़ता।","निजी। आपकी तस्वीरें कभी अपलोड नहीं होतीं। पेज ब्राउज़र को हर ट्रांसफ़र रोकने का निर्देश भी देता है।","दमदार। सैकड़ों फ़ोटो, पूरी ZIP फ़ाइलें, अलग-अलग आकार के ब्लॉक, तिरछी फ़ोटो। सीमा सिर्फ़ आपके डिवाइस की मेमोरी है।","प्रिंट के लिए तैयार। 10 × 15 सेमी की फ़ोटो से A0 पोस्टर तक, 300 dpi तक।","मुफ़्त। न खाता, न ट्रायल अवधि, न सशुल्क संस्करण।"]}</script>
 <!-- /seo -->
-<link rel="icon" href="../icon.svg?v=6de00b11">
-<link rel="stylesheet" href="../style.css?v=6de00b11">
-<script type="module" src="../app.js?v=6de00b11"></script>
+<link rel="icon" href="../icon.svg?v=a519a446">
+<link rel="stylesheet" href="../style.css?v=a519a446">
+<script type="module" src="../app.js?v=a519a446"></script>
 </head>
 <body>
 <form id="panel" autocomplete="off">
   <header>
     <div class="top">
-      <h1><img src="../logo.svg?v=6de00b11" alt="PhotoMosaic"> <span data-t="h1">मुफ़्त फ़ोटो मोज़ेक बनाएँ</span></h1>
+      <h1><img src="../logo.svg?v=a519a446" alt="PhotoMosaic"> <span data-t="h1">मुफ़्त फ़ोटो मोज़ेक बनाएँ</span></h1>
       <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
     </div>
     <div class="top">
@@ -102,6 +102,14 @@
   </fieldset>
 
   <fieldset>
+    <legend data-t="repeats">दोहराव</legend>
+    <label><span><span data-t="gap">एक जैसी फ़ोटो के बीच खाली टाइलें</span> <output for="gap"></output></span><input type="range" id="gap" min="-1" max="15" value="-1"></label>
+    <label><span><span data-t="max">हर फ़ोटो अधिकतम कितनी बार</span> <output for="max"></output></span><input type="range" id="max" min="0" max="20" value="0"></label>
+    <p id="repeatInfo" role="status" hidden></p>
+    <button type="button" id="unlock" hidden></button>
+  </fieldset>
+
+  <fieldset>
     <legend data-t="match">मुख्य तस्वीर से मिलान</legend>
     <label><span><span data-t="bright">चमक</span> <output for="bright"></output></span><input type="range" id="bright" min="0" max="100" value="80"></label>
     <label><span><span data-t="colour">रंग</span> <output for="colour"></output></span><input type="range" id="colour" min="0" max="100" value="0"></label>
@@ -135,8 +143,9 @@
   </fieldset>
 
   <footer>
-    <label id="kindRow"><span data-t="kind">फ़ाइल का प्रकार</span><select id="kind"><option value="jpeg" data-t="kindJpeg">JPEG – फ़ोटो सेवाओं के लिए</option><option value="png" data-t="kindPng">PNG – बिना गुणवत्ता खोए, बड़ी फ़ाइल</option><option value="webp" data-t="kindWebp">WebP – छोटी, वेब के लिए</option><option value="pdf" data-t="kindPdf">PDF – असली आकार में एक पेज</option><option value="sheets" data-t="kindSheets">PDF – A4 पन्नों पर पोस्टर</option></select></label>
+    <label id="kindRow"><span data-t="kind">फ़ाइल का प्रकार</span><select id="kind"><option value="jpeg" data-t="kindJpeg">JPEG – फ़ोटो सेवाओं के लिए</option><option value="png" data-t="kindPng">PNG – बिना गुणवत्ता खोए, बड़ी फ़ाइल</option><option value="webp" data-t="kindWebp">WebP – छोटी, वेब के लिए</option><option value="pdf" data-t="kindPdf">PDF – असली आकार में एक पेज</option><option value="sheets" data-t="kindSheets">PDF – A4 पन्नों पर पोस्टर</option><option value="html" data-t="kindHtml">HTML – ज़ूम और शेयर करने के लिए</option></select></label>
     <p id="sheetsHint" data-t="sheetsHint">100 % पर प्रिंट करें, “पेज में फ़िट करें” न चुनें। हर पन्ने को बाईं और ऊपर की निशानियों पर काटें और पास वाले पन्ने पर उसकी निशानियों से मिलाकर चिपकाएँ।</p>
+    <p id="htmlHint" data-t="htmlHint">एक फ़ाइल जो हर ब्राउज़र में खुलती है, ऑफ़लाइन भी। जिसे यह मिले, वह इसमें लगी हर फ़ोटो देख और सेव कर सकता है।</p>
     <button type="button" id="save" disabled data-t="save">मोज़ेक सेव करें</button>
     <button type="button" id="shuffle" disabled data-t="shuffle">फिर से मिलाएँ</button>
     <p id="status" role="status"></p>
@@ -152,7 +161,7 @@
       <div id="marks" aria-hidden="true"></div><div id="ghost" aria-hidden="true" hidden></div>
     </div>
   </section>
-  <button type="button" id="zoom" aria-pressed="false"></button>
+  <div id="tools"><button type="button" id="swap" aria-pressed="false" hidden data-t="swap">फ़ोटो बदलें</button><button type="button" id="zoom" aria-pressed="false"></button></div>
   <p id="busy" role="status" hidden data-t="matching">मोज़ेक की गणना हो रही है…</p>
 
   <section id="library" data-aria="photos">
@@ -181,6 +190,12 @@
   </form>
 </dialog>
 
+<dialog id="swapBox" aria-labelledby="swapTitle">
+  <div class="bar"><h2 id="swapTitle" data-t="swapTitle">इस टाइल के लिए दूसरी फ़ोटो</h2><button type="button" id="swapClose" data-t="close">बंद करें</button></div>
+  <div id="swapHead"><img id="swapNow" alt=""><div><p data-t="swapHint">सबसे मिलती-जुलती फ़ोटो पहले हैं। चुनी हुई फ़ोटो यहीं रहती है, “फिर से मिलाएँ” के बाद भी।</p><button type="button" id="swapKeep" data-t="swapKeep">यह फ़ोटो यहीं रखें</button><button type="button" id="swapAuto" data-t="swapAuto">अपने-आप चुनें</button></div></div>
+  <div id="swapList"></div>
+</dialog>
+
 <dialog id="guide" aria-labelledby="guideTitle">
   <form method="dialog"><h2 id="guideTitle" data-t="guide">गाइड</h2><button data-t="close">बंद करें</button></form>
 
@@ -200,6 +215,8 @@
     <div><dt data-t="mix">बड़े ब्लॉक मिलाएँ</dt><dd data-demo="mix"></dd><dd data-t="dMix">दो, तीन या चार गुना लंबी भुजा वाली फ़ोटो मिलाता है। क्षेत्र की सेटिंग से मात्रा तय होती है। बड़े ब्लॉक मुख्य तस्वीर के शांत हिस्सों में रखे जाते हैं।</dd></div>
     <div><dt data-t="tilt">फ़ोटो घुमाएँ</dt><dd data-demo="tilt"></dd><dd data-t="dTilt">हर फ़ोटो को इस कोण तक बेतरतीब घुमाता है, जिससे वे बिखरी हुई तस्वीरों की तरह एक-दूसरे पर चढ़ती हैं। 0° पर वे सीधी रहती हैं। ज़्यादा घुमाने से मुख्य तस्वीर कम साफ़ दिखती है।</dd></div>
     <div><dt data-t="brush">क्लिक से ब्लॉक रखें</dt><dd data-demo="brush"></dd><dd data-t="dBrush">आकार चुनें और प्रीव्यू पर क्लिक करके वहाँ ब्लॉक तय करें। दोबारा क्लिक से वह हट जाता है। 1 × 1 से कोई जगह बारीक रहती है, जैसे आँखें। कीबोर्ड पर तीर कुंजियाँ और Enter इस्तेमाल करें। “फिर से मिलाएँ” के बाद भी रखे हुए ब्लॉक बने रहते हैं।</dd></div>
+    <div><dt data-t="swap">फ़ोटो बदलें</dt><dd data-demo="swap"></dd><dd data-t="dSwap">प्रीव्यू के ऊपर “फ़ोटो बदलें” चालू करें और किसी टाइल पर क्लिक करके उसे दूसरी फ़ोटो दें या मौजूदा फ़ोटो वहीं रोकें। बाकी टाइलें वैसी ही रहती हैं। कीबोर्ड पर तीर कुंजियाँ और Enter इस्तेमाल करें।</dd></div>
+    <div><dt data-t="repeats">दोहराव</dt><dd data-demo="repeats"></dd><dd data-t="dRepeats">तय करता है कि एक जैसी फ़ोटो कितनी दूर रहें और हर फ़ोटो कितनी बार आए। फ़ोटो कम हों तो एक जैसी फ़ोटो जितना हो सके दूर रहती हैं। आपकी चुनी हुई फ़ोटो हमेशा रहती हैं।</dd></div>
     <div><dt data-t="bright">चमक</dt><dd data-demo="bright"></dd><dd data-t="dBright">हर फ़ोटो को मुख्य तस्वीर की चमक से मिलाता है। ज़्यादा पर विषय साफ़ दिखता है, कम पर फ़ोटो स्वाभाविक रहती हैं।</dd></div>
     <div><dt data-t="colour">रंग</dt><dd data-demo="colour"></dd><dd data-t="dColour">फ़ोटो को मुख्य तस्वीर के रंगों में रंगता है। 0% पर उनके अपने रंग रहते हैं।</dd></div>
     <div><dt data-t="through">मुख्य तस्वीर झलकाएँ</dt><dd data-demo="through"></dd><dd data-t="dThrough">मुख्य तस्वीर को हर टाइल के अंदर भी झलकने देता है, जिससे आँखें और किनारे साफ़ दिखते हैं। इससे फ़ोटो भी रंग जाती हैं। 0% पर यह बंद रहता है।</dd></div>

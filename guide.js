@@ -1,7 +1,7 @@
 // Moving pictures for the guide. They run the real mosaic code on the eye from the empty sheet and on drawn stand-in photos.
-import { SUB, FEAT, boxMeans, layoutBlocks, blockFeatures, matchTiles, meanRGB, pinnedBlocks, coverCrop, cellRect, paintPhoto, trace } from './core.js?v=6de00b11';
-import { eyeColor } from './eye.js?v=6de00b11';
-import { t, iso, num, pct } from './i18n.js?v=6de00b11';
+import { SUB, FEAT, boxMeans, layoutBlocks, blockFeatures, matchTiles, meanRGB, pinnedBlocks, coverCrop, cellRect, paintPhoto, trace } from './core.js?v=a519a446';
+import { eyeColor } from './eye.js?v=a519a446';
+import { t, iso, num, pct } from './i18n.js?v=a519a446';
 
 const guide = document.getElementById('guide'), film = document.getElementById('film');
 const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -49,12 +49,12 @@ function draw() { // once, when the guide is first opened
 }
 
 const jobs = new Map();
-function mosaic({ cols = 20, sizes = [], share = 0, seed = 1, pins = [] } = {}) { // the same steps as match() in app.js
-  const key = JSON.stringify([cols, sizes, share, seed, pins]);
+function mosaic({ cols = 20, sizes = [], share = 0, seed = 1, pins = [], gap = null } = {}) { // the same steps as match() in app.js
+  const key = JSON.stringify([cols, sizes, share, seed, pins, gap]);
   if (jobs.has(key)) return jobs.get(key);
   const rows = Math.round(cols * 0.75), grid = boxMeans(eye.data, 320, 240, { x: 0, y: 0, w: 320, h: 240 }, cols * SUB, rows * SUB);
   const blocks = layoutBlocks(grid, cols, rows, sizes, share, 1, pinnedBlocks(pins, cols, rows)), cellFeat = blockFeatures(grid, cols, blocks);
-  const assign = matchTiles(cellFeat, photoFeat, cols, rows, blocks, seed), cells = photos.map(() => []);
+  const assign = matchTiles(cellFeat, photoFeat, cols, rows, blocks, seed, null, { gap }), cells = photos.map(() => []);
   assign.forEach((p, i) => cells[p].push(i));
   const job = { g: { cols, rows, aspect: 1, blocks }, seed, means, cellFeat, cells, assign, want: grid };
   if (jobs.size > 150) jobs.clear();
@@ -176,6 +176,29 @@ const DEMOS = {
     stop(this);
     const hit = pinnedBlocks(this.pins, 20, 15).find(([x, y, s]) => u * 20 >= x && u * 20 < x + s && v * 15 >= y && v * 15 < y + s);
     this.pins = hit ? this.pins.filter(p => pinnedBlocks([p], 20, 15)[0].join() !== hit.join()) : [...this.pins, { u, v, s: 4 }];
+    this.show(ctx);
+  } },
+
+  repeats: { range: [0, 6, 3], text: v => num.format(v), paint: (ctx, v) => paint(ctx, mosaic({ cols: 16, gap: v })) },
+
+  swap: { swaps: [], start(ctx) { // a frame travels to a tile, which then turns over to another photo
+    const cell = ctx.canvas.width / 12; this.swaps = [];
+    play(this, 1800, p => {
+      const q = ease(clamp(p / 0.6)), x = Math.round(mix(1, 8, q)), y = Math.round(mix(7, 3, q));
+      this.swaps = p > 0.75 ? [[44, 7]] : []; this.show(ctx);
+      if (p < 1) frame(ctx, x * cell, y * cell, cell, '#fff');
+    });
+  }, show(ctx) {
+    const job = mosaic({ cols: 12 }), cell = ctx.canvas.width / 12, at = i => [i % 12 * cell, Math.floor(i / 12) * cell];
+    const assign = [...job.assign], cells = photos.map(() => []);
+    for (const [i, by] of this.swaps) assign[i] = (assign[i] + by) % photos.length;
+    assign.forEach((p, i) => cells[p].push(i));
+    paint(ctx, { ...job, cells });
+    for (const [i] of this.swaps) frame(ctx, ...at(i), cell, '#e9b52f');
+  }, click(ctx, u, v) {
+    stop(this);
+    const i = Math.floor(v * 9) * 12 + Math.floor(u * 12), old = this.swaps.find(s => s[0] === i);
+    if (old) old[1] += 7; else this.swaps.push([i, 7]);
     this.show(ctx);
   } },
 

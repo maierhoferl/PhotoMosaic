@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { FONTS, hitsText, measureText, outlineFor } from './text.js';
 import { a4Sheets, buildPdf, onePage } from './pdf.js';
 import { listZipImages } from './zip.js';
+import { photoSide, viewerPage } from './viewer.js';
 import { pages } from './pages.mjs';
 import libheif from './libheif/libheif.mjs';
 import { decodeHeic, isHeic } from './heic.js';
@@ -88,6 +89,31 @@ assert(c.layoutBlocks(null, 3, 2, [4, 3], 1).every(b => b[2] === 1));
     const keep = Int32Array.from(blocks, b => old.get(b.join()) ?? -1), second = c.matchTiles(feat(blocks), photos, cols, rows, blocks, 1, keep);
     assert(second.every((p, i) => p >= 0 && p < n && (keep[i] < 0 || p === keep[i])));
   }
+}
+
+// repeats: the limits hold, too few photos bend them evenly, automatic is unchanged, kept photos win
+{
+  const cols = 20, rows = 12, blocks = c.layoutBlocks(null, cols, rows, [2], 0.3, 2), total = blocks.length, cells = flat(blocks.map((_, i) => i % 200));
+  const lib = n => flat(Array.from({ length: n }, (_, i) => i * 255 / n)), uses = a => a.reduce((m, p) => (m[p] = (m[p] ?? 0) + 1, m), []);
+  const run = (n, limits, keep = null) => c.matchTiles(cells, lib(n), cols, rows, blocks, 4, keep, limits);
+  const closest = a => { let m = Infinity; blocks.forEach(([x, y, s], i) => blocks.forEach(([u, v, t], k) => { if (i < k && a[i] === a[k]) m = Math.min(m, Math.max(u - x - s, x - u - t, v - y - s, y - v - t)); })); return m; };
+  for (const max of [1, 2, 5]) assert(Math.max(...uses(run(Math.ceil(total / max), { max })).filter(Boolean)) <= max, `max ${max}`);
+  const few = uses(run(10, { max: 1 })); assert(Math.max(...few) - Math.min(...few) <= 1, 'too few photos: spread evenly');
+  assert(closest(run(200, { gap: 5 })) >= 5); assert(closest(run(200, { gap: 5, max: 9 })) >= 5);
+  assert(run(3, { gap: 15 }).every(p => p >= 0 && p < 3), 'an impossible distance still fills the sheet');
+  assert.deepEqual(run(50, { gap: null, max: null }), run(50));
+  const keep = new Int32Array(total).fill(-1); keep[3] = keep[4] = keep[5] = 7;
+  const kept = run(total, { max: 1 }, keep); assert([3, 4, 5].every(i => kept[i] === 7)); assert.equal(uses(kept)[7], 3);
+}
+
+// swapping: best match first, a kept block of the layout moves nothing else, releasing takes only what swapping added
+{
+  assert.deepEqual(c.rankPhotos(flat([0, 100]), flat([10, 90, 200, 101]), 1), [3, 1, 0, 2]);
+  const cols = 24, rows = 18, before = c.layoutBlocks(null, cols, rows, [2, 3, 4], 0.6, 9), sorted = b => b.map(String).sort();
+  for (const b of before) assert.deepEqual(sorted(c.layoutBlocks(null, cols, rows, [2, 3, 4], 0.6, 9, [], [b])), sorted(before), String(b));
+  const hand = { u: 0.5, v: 0.5, s: 2 }, all = [hand, { ...hand, photo: 'a' }, { ...hand, photo: 'b', auto: true }];
+  assert.deepEqual(all.flatMap(c.releasePin), [hand, hand]);
+  assert.equal(c.placePins(all, cols, rows)[0].pin.photo, 'b');
 }
 
 // tilt: stable per block, uses both directions, and the enlarged photo still covers its tile's corners
@@ -208,6 +234,16 @@ assert.equal(Buffer.from(c.pngDpiChunk(300)).toString('hex'), '00000009704859730
   assert.deepEqual([width, height, data.length, data[3]], [160, 84, 160 * 84 * 4, 255]);
   near([...data.slice(0, 3)], [21, 36, 91], 6);
   await assert.rejects(decodeHeic(lib, bytes.slice(0, 2000)));
+}
+
+// HTML file: valid script that needs nothing from the app, texts and data can't break out, no network
+{
+  const evil = '</script><img src=x onerror="1">', words = Object.fromEntries(['title', 'hint', 'zoomIn', 'zoomOut', 'all', 'close'].map(k => [k, evil]));
+  const page = await viewerPage({ base: 'data:,', w: 1, h: 1, tile: 1, aspect: 1, tiles: [], photos: [evil], text: null, layers: [] }, words, 'en', 'ltr').text();
+  assert.equal(page.match(/<\/script>/g).length, 1); assert(!page.includes('<img src=x'));
+  new Function(page.match(/<script>([\s\S]*)<\/script>/)[1]); // parses
+  assert.match(page, /default-src 'none'; img-src data:;/); assert(!/https?:/.test(page));
+  assert.deepEqual([photoSide(20), photoSide(600), photoSide(9000)], [512, 256, 256]);
 }
 
 // generated pages are up to date

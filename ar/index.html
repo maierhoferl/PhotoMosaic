@@ -32,15 +32,15 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/ar/","description":"حوّل صورك إلى صورة كبيرة واحدة جاهزة للطباعة حتى مقاس A0. مجانًا، بلا إعلانات ولا رفع ملفات ولا حساب. كل شيء يعمل محليًا في متصفحك.","inLanguage":"ar","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["بلا إعلانات. لا لافتات إعلانية ولا أدوات تتبع ولا علامة مائية. ترى صورك فقط.","محلي. يُجري جهازك كل العمليات الحسابية داخل المتصفح. لا حاجة إلى تثبيت أي شيء.","خاص. لا تُرفع صورك أبدًا. بل إن الصفحة تطلب من المتصفح حظر أي نقل للبيانات.","قوي. مئات الصور وملفات ZIP كاملة وكتل بأحجام مختلفة وصور مائلة. الحد الوحيد هو ذاكرة جهازك.","جاهز للطباعة. من صورة بمقاس 10 × 15 سم إلى ملصق A0، بدقة تصل إلى 300 dpi.","مجاني. بلا حساب ولا فترة تجريبية ولا نسخة مدفوعة."]}</script>
 <!-- /seo -->
-<link rel="icon" href="../icon.svg?v=6de00b11">
-<link rel="stylesheet" href="../style.css?v=6de00b11">
-<script type="module" src="../app.js?v=6de00b11"></script>
+<link rel="icon" href="../icon.svg?v=a519a446">
+<link rel="stylesheet" href="../style.css?v=a519a446">
+<script type="module" src="../app.js?v=a519a446"></script>
 </head>
 <body>
 <form id="panel" autocomplete="off">
   <header>
     <div class="top">
-      <h1><img src="../logo.svg?v=6de00b11" alt="PhotoMosaic"> <span data-t="h1">أنشئ فسيفساء الصور مجانًا</span></h1>
+      <h1><img src="../logo.svg?v=a519a446" alt="PhotoMosaic"> <span data-t="h1">أنشئ فسيفساء الصور مجانًا</span></h1>
       <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
     </div>
     <div class="top">
@@ -102,6 +102,14 @@
   </fieldset>
 
   <fieldset>
+    <legend data-t="repeats">التكرار</legend>
+    <label><span><span data-t="gap">قطع فاصلة بين الصور المتماثلة</span> <output for="gap"></output></span><input type="range" id="gap" min="-1" max="15" value="-1"></label>
+    <label><span><span data-t="max">أقصى استخدام لكل صورة</span> <output for="max"></output></span><input type="range" id="max" min="0" max="20" value="0"></label>
+    <p id="repeatInfo" role="status" hidden></p>
+    <button type="button" id="unlock" hidden></button>
+  </fieldset>
+
+  <fieldset>
     <legend data-t="match">المطابقة مع الصورة الرئيسية</legend>
     <label><span><span data-t="bright">السطوع</span> <output for="bright"></output></span><input type="range" id="bright" min="0" max="100" value="80"></label>
     <label><span><span data-t="colour">اللون</span> <output for="colour"></output></span><input type="range" id="colour" min="0" max="100" value="0"></label>
@@ -135,8 +143,9 @@
   </fieldset>
 
   <footer>
-    <label id="kindRow"><span data-t="kind">نوع الملف</span><select id="kind"><option value="jpeg" data-t="kindJpeg">JPEG – لخدمات طباعة الصور</option><option value="png" data-t="kindPng">PNG – دون فقدان، ملف كبير</option><option value="webp" data-t="kindWebp">WebP – صغير، للويب</option><option value="pdf" data-t="kindPdf">PDF – صفحة واحدة بالحجم الأصلي</option><option value="sheets" data-t="kindSheets">PDF – ملصق على أوراق A4</option></select></label>
+    <label id="kindRow"><span data-t="kind">نوع الملف</span><select id="kind"><option value="jpeg" data-t="kindJpeg">JPEG – لخدمات طباعة الصور</option><option value="png" data-t="kindPng">PNG – دون فقدان، ملف كبير</option><option value="webp" data-t="kindWebp">WebP – صغير، للويب</option><option value="pdf" data-t="kindPdf">PDF – صفحة واحدة بالحجم الأصلي</option><option value="sheets" data-t="kindSheets">PDF – ملصق على أوراق A4</option><option value="html" data-t="kindHtml">HTML – للتكبير والمشاركة</option></select></label>
     <p id="sheetsHint" data-t="sheetsHint">اطبع بنسبة 100 % دون خيار «ملاءمة الصفحة». قص كل ورقة عند العلامات في اليسار والأعلى ثم ألصقها فوق الورقة المجاورة عند علاماتها.</p>
+    <p id="htmlHint" data-t="htmlHint">ملف واحد يفتح في أي متصفح حتى دون اتصال. من يحصل عليه يمكنه عرض كل صورة مستخدمة فيه وحفظها.</p>
     <button type="button" id="save" disabled data-t="save">حفظ الفسيفساء</button>
     <button type="button" id="shuffle" disabled data-t="shuffle">إعادة الخلط</button>
     <p id="status" role="status"></p>
@@ -152,7 +161,7 @@
       <div id="marks" aria-hidden="true"></div><div id="ghost" aria-hidden="true" hidden></div>
     </div>
   </section>
-  <button type="button" id="zoom" aria-pressed="false"></button>
+  <div id="tools"><button type="button" id="swap" aria-pressed="false" hidden data-t="swap">تبديل الصور</button><button type="button" id="zoom" aria-pressed="false"></button></div>
   <p id="busy" role="status" hidden data-t="matching">جارٍ حساب الفسيفساء…</p>
 
   <section id="library" data-aria="photos">
@@ -181,6 +190,12 @@
   </form>
 </dialog>
 
+<dialog id="swapBox" aria-labelledby="swapTitle">
+  <div class="bar"><h2 id="swapTitle" data-t="swapTitle">صورة أخرى لهذه القطعة</h2><button type="button" id="swapClose" data-t="close">إغلاق</button></div>
+  <div id="swapHead"><img id="swapNow" alt=""><div><p data-t="swapHint">الأكثر تطابقًا أولًا. الصورة التي تختارها تبقى هنا حتى بعد «إعادة الخلط».</p><button type="button" id="swapKeep" data-t="swapKeep">إبقاء هذه الصورة هنا</button><button type="button" id="swapAuto" data-t="swapAuto">اختيار تلقائي</button></div></div>
+  <div id="swapList"></div>
+</dialog>
+
 <dialog id="guide" aria-labelledby="guideTitle">
   <form method="dialog"><h2 id="guideTitle" data-t="guide">الدليل</h2><button data-t="close">إغلاق</button></form>
 
@@ -200,6 +215,8 @@
     <div><dt data-t="mix">إضافة قطع أكبر</dt><dd data-demo="mix"></dd><dd data-t="dMix">يضيف صورًا بضلع أطول مرتين أو ثلاثًا أو أربعًا. تحدد المساحة كميتها. توضع القطع الكبيرة غالبًا في الأجزاء الهادئة من الصورة الرئيسية.</dd></div>
     <div><dt data-t="tilt">إمالة الصور</dt><dd data-demo="tilt"></dd><dd data-t="dTilt">يميل كل صورة عشوائيًا حتى هذه الزاوية، فتتراكب مثل صور مطبوعة متناثرة. عند 0° تبقى مستقيمة. الإمالة الكبيرة تجعل الصورة الرئيسية أقل وضوحًا.</dd></div>
     <div><dt data-t="brush">وضع القطع بالنقر</dt><dd data-demo="brush"></dd><dd data-t="dBrush">اختر حجمًا وانقر على المعاينة لتثبيت قطعة هناك. نقرة أخرى تزيلها. بحجم 1 × 1 يبقى الموضع دقيقًا، مثل العينين. من لوحة المفاتيح استخدم الأسهم وEnter. تبقى القطع الموضوعة بعد «إعادة الخلط».</dd></div>
+    <div><dt data-t="swap">تبديل الصور</dt><dd data-demo="swap"></dd><dd data-t="dSwap">فعّل «تبديل الصور» فوق المعاينة وانقر على قطعة لتعطيها صورة أخرى أو لتثبيت صورتها الحالية. تبقى كل القطع الأخرى كما هي. من لوحة المفاتيح استخدم الأسهم وEnter.</dd></div>
+    <div><dt data-t="repeats">التكرار</dt><dd data-demo="repeats"></dd><dd data-t="dRepeats">يحدد المسافة بين الصور المتماثلة وعدد مرات ظهور كل صورة. إذا كانت الصور قليلة تتباعد المتماثلة قدر الإمكان. الصور التي اخترتها بنفسك تبقى دائمًا.</dd></div>
     <div><dt data-t="bright">السطوع</dt><dd data-demo="bright"></dd><dd data-t="dBright">يطابق كل صورة مع سطوع الصورة الرئيسية. القيمة الأعلى توضح الموضوع، والأدنى تبقي الصور أقرب إلى طبيعتها.</dd></div>
     <div><dt data-t="colour">اللون</dt><dd data-demo="colour"></dd><dd data-t="dColour">يلوّن الصور بألوان الصورة الرئيسية. عند 0% تحتفظ بألوانها.</dd></div>
     <div><dt data-t="through">إظهار الصورة الرئيسية من خلال الصور</dt><dd data-demo="through"></dd><dd data-t="dThrough">يجعل الصورة الرئيسية تظهر من خلال الصور، حتى داخل القطعة الواحدة، فتتضح العيون والحواف. كما يلوّن الصور. عند 0% يكون متوقفًا.</dd></div>

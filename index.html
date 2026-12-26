@@ -32,15 +32,15 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/","description":"Turn your photos into one big picture, ready to print up to A0. Free, without ads, upload or account. Everything runs locally in your browser.","inLanguage":"en","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["Ad-free. No banners, no trackers, no watermark. You see your pictures and nothing else.","Local. Your own device does all the computing, right in the browser. Nothing to install.","Private. Your pictures are never uploaded. The page even tells the browser to block every transfer.","Powerful. Hundreds of photos, whole ZIP archives, mixed block sizes, tilted prints. Only your device's memory sets the limit.","Ready to print. From a 10 × 15 cm print to an A0 poster, at up to 300 dpi.","Free. No account, no trial period, no paid version."]}</script>
 <!-- /seo -->
-<link rel="icon" href="icon.svg?v=6de00b11">
-<link rel="stylesheet" href="style.css?v=6de00b11">
-<script type="module" src="app.js?v=6de00b11"></script>
+<link rel="icon" href="icon.svg?v=a519a446">
+<link rel="stylesheet" href="style.css?v=a519a446">
+<script type="module" src="app.js?v=a519a446"></script>
 </head>
 <body>
 <form id="panel" autocomplete="off">
   <header>
     <div class="top">
-      <h1><img src="logo.svg?v=6de00b11" alt="PhotoMosaic"> <span data-t="h1">Free photo mosaic maker</span></h1>
+      <h1><img src="logo.svg?v=a519a446" alt="PhotoMosaic"> <span data-t="h1">Free photo mosaic maker</span></h1>
       <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
     </div>
     <div class="top">
@@ -102,6 +102,14 @@
   </fieldset>
 
   <fieldset>
+    <legend data-t="repeats">Repeats</legend>
+    <label><span><span data-t="gap">Free tiles between copies</span> <output for="gap"></output></span><input type="range" id="gap" min="-1" max="15" value="-1"></label>
+    <label><span><span data-t="max">Most uses per photo</span> <output for="max"></output></span><input type="range" id="max" min="0" max="20" value="0"></label>
+    <p id="repeatInfo" role="status" hidden></p>
+    <button type="button" id="unlock" hidden></button>
+  </fieldset>
+
+  <fieldset>
     <legend data-t="match">Match to main picture</legend>
     <label><span><span data-t="bright">Brightness</span> <output for="bright"></output></span><input type="range" id="bright" min="0" max="100" value="80"></label>
     <label><span><span data-t="colour">Colour</span> <output for="colour"></output></span><input type="range" id="colour" min="0" max="100" value="0"></label>
@@ -135,8 +143,9 @@
   </fieldset>
 
   <footer>
-    <label id="kindRow"><span data-t="kind">File type</span><select id="kind"><option value="jpeg" data-t="kindJpeg">JPEG – for photo services</option><option value="png" data-t="kindPng">PNG – lossless, large file</option><option value="webp" data-t="kindWebp">WebP – small, for the web</option><option value="pdf" data-t="kindPdf">PDF – one page in original size</option><option value="sheets" data-t="kindSheets">PDF – poster on A4 sheets</option></select></label>
+    <label id="kindRow"><span data-t="kind">File type</span><select id="kind"><option value="jpeg" data-t="kindJpeg">JPEG – for photo services</option><option value="png" data-t="kindPng">PNG – lossless, large file</option><option value="webp" data-t="kindWebp">WebP – small, for the web</option><option value="pdf" data-t="kindPdf">PDF – one page in original size</option><option value="sheets" data-t="kindSheets">PDF – poster on A4 sheets</option><option value="html" data-t="kindHtml">HTML – to zoom and share</option></select></label>
     <p id="sheetsHint" data-t="sheetsHint">Print at 100 %, not “fit to page”. Cut each sheet at the marks on its left and top, then glue it onto its neighbour at the marks there.</p>
+    <p id="htmlHint" data-t="htmlHint">One file that opens in any browser, even offline. Anyone who gets it can view and save every photo used in it.</p>
     <button type="button" id="save" disabled data-t="save">Save mosaic</button>
     <button type="button" id="shuffle" disabled data-t="shuffle">Shuffle</button>
     <p id="status" role="status"></p>
@@ -152,7 +161,7 @@
       <div id="marks" aria-hidden="true"></div><div id="ghost" aria-hidden="true" hidden></div>
     </div>
   </section>
-  <button type="button" id="zoom" aria-pressed="false"></button>
+  <div id="tools"><button type="button" id="swap" aria-pressed="false" hidden data-t="swap">Swap photos</button><button type="button" id="zoom" aria-pressed="false"></button></div>
   <p id="busy" role="status" hidden data-t="matching">Calculating mosaic…</p>
 
   <section id="library" data-aria="photos">
@@ -181,6 +190,12 @@
   </form>
 </dialog>
 
+<dialog id="swapBox" aria-labelledby="swapTitle">
+  <div class="bar"><h2 id="swapTitle" data-t="swapTitle">Another photo for this tile</h2><button type="button" id="swapClose" data-t="close">Close</button></div>
+  <div id="swapHead"><img id="swapNow" alt=""><div><p data-t="swapHint">Best matches come first. The photo you choose stays here, even after “Shuffle”.</p><button type="button" id="swapKeep" data-t="swapKeep">Keep this photo here</button><button type="button" id="swapAuto" data-t="swapAuto">Choose automatically</button></div></div>
+  <div id="swapList"></div>
+</dialog>
+
 <dialog id="guide" aria-labelledby="guideTitle">
   <form method="dialog"><h2 id="guideTitle" data-t="guide">Guide</h2><button data-t="close">Close</button></form>
 
@@ -200,6 +215,8 @@
     <div><dt data-t="mix">Mix in larger blocks</dt><dd data-demo="mix"></dd><dd data-t="dMix">Adds photos at two, three or four times the edge length. The area setting controls how many. Large blocks prefer calm parts of the main picture.</dd></div>
     <div><dt data-t="tilt">Tilt photos</dt><dd data-demo="tilt"></dd><dd data-t="dTilt">Turns each photo at random up to this angle, so they overlap like loose prints. At 0° they lie straight. A strong tilt makes the main picture less sharp.</dd></div>
     <div><dt data-t="brush">Place blocks by click</dt><dd data-demo="brush"></dd><dd data-t="dBrush">Pick a size and click the preview to fix a block there. Another click removes it. Use 1 × 1 to keep a spot fine, such as eyes. On the keyboard, use the arrow keys and Enter. Placed blocks stay after “Shuffle”.</dd></div>
+    <div><dt data-t="swap">Swap photos</dt><dd data-demo="swap"></dd><dd data-t="dSwap">Switch on “Swap photos” above the preview and click a tile to give it another photo or keep the one it has. All other tiles stay as they are. On the keyboard, use the arrow keys and Enter.</dd></div>
+    <div><dt data-t="repeats">Repeats</dt><dd data-demo="repeats"></dd><dd data-t="dRepeats">Sets how far apart copies of a photo lie and how often each photo may appear. With too few photos, copies lie as far apart as possible. Photos you chose yourself always stay.</dd></div>
     <div><dt data-t="bright">Brightness</dt><dd data-demo="bright"></dd><dd data-t="dBright">Matches each photo to the brightness of the main picture. Higher makes the subject clearer, lower keeps the photos more natural.</dd></div>
     <div><dt data-t="colour">Colour</dt><dd data-demo="colour"></dd><dd data-t="dColour">Tints the photos in the colours of the main picture. At 0% they keep their own colours.</dd></div>
     <div><dt data-t="through">Main picture shows through</dt><dd data-demo="through"></dd><dd data-t="dThrough">Lets the main picture show through, even inside a single tile, so eyes and edges become clear. It also tints the photos. At 0% it is off.</dd></div>
