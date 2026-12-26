@@ -1,5 +1,6 @@
 import { cellRect, paintPhoto, trace, tiltScale, pinnedBlocks, overlaps, SUB, FEAT, coverCrop, gridFor, boxMeans, layoutBlocks, blockFeatures, meanRGB, fingerprint, isDuplicate, jpegDpiHeader } from './core.js';
 import { listZipImages } from './zip.js';
+import { openImage } from './heic.js';
 import { eyeColor } from './eye.js';
 import { openGuide } from './guide.js';
 import { readState, readStoredPhoto, writeSession, forgetSession } from './store.js';
@@ -55,7 +56,7 @@ const toJpeg = (c, q) => new Promise((ok, fail) => c.toBlob(b => b ? ok(b) : fai
 async function setMain(file) {
   if (!file) return;
   try {
-    const bmp = await createImageBitmap(file);
+    const bmp = await openImage(file);
     const canvas = scaled(bmp, bmp.width, bmp.height, Math.min(1, MAIN / Math.max(bmp.width, bmp.height)));
     bmp.close();
     main = { canvas, data: pixels(canvas), name: file.name };
@@ -72,7 +73,7 @@ function showMainLabel() {
 }
 
 async function readPhoto(file) {
-  const bmp = await createImageBitmap(await file.open()), { width: w, height: h } = bmp, short = Math.min(w, h);
+  const bmp = await openImage(await file.open()), { width: w, height: h } = bmp, short = Math.min(w, h);
   const mid = scaled(bmp, w, h, Math.min(1, CACHE / short)); bmp.close();
   const mini = scaled(mid, mid.width, mid.height, Math.min(1, MINI / Math.min(mid.width, mid.height)));
   return { id: `${Date.now()}-${Math.random()}`, file, w, h, mini, blob: await toJpeg(mid, 0.9), fp: { ...fingerprint(pixels(mini), mini.width, mini.height), aspect: w / h } };
@@ -125,7 +126,6 @@ function showWarning() {
   const names = [...badMain, ...badPhotos];
   $('warnTitle').textContent = t('unreadable', { n: num.format(names.length) });
   $('warnNames').textContent = names.map(iso).join(', ');
-  $('warnSafari').hidden = navigator.vendor.startsWith('Apple'); // already there
   $('warn').hidden = !names.length;
   if (names.length) $('warn').scrollIntoView({ block: 'nearest' });
 }
@@ -351,7 +351,7 @@ async function save() {
     for (let i = 0; i < j.photos.length; i++) {
       if (!j.cells[i].length) continue;
       const p = j.photos[i], big = base * j.cells[i].reduce((m, b) => Math.max(m, g.blocks[b][2]), 1) > CACHE;
-      const bmp = await (big ? p.file.open().then(b => createImageBitmap(b)).catch(() => createImageBitmap(p.blob)) : createImageBitmap(p.blob));
+      const bmp = await (big ? p.file.open().then(openImage).catch(() => createImageBitmap(p.blob)) : createImageBitmap(p.blob));
       paintPhoto(ctx, j, i, bmp, bmp.width, bmp.height, g.W, g.H, now); bmp.close();
       if (i % 10 === 0) { say('computing', { p: pct.format(i / j.photos.length) }); await new Promise(r => setTimeout(r)); }
     }

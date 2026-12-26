@@ -50,7 +50,7 @@
   </header>
 
   <label class="drop" id="mainDrop">
-    <input type="file" id="mainFile" accept="image/*">
+    <input type="file" id="mainFile" accept="image/*,.heic,.heif">
     <canvas id="mainThumb" width="1" height="1" hidden></canvas>
     <span id="mainLabel"></span>
   </label>
@@ -122,7 +122,7 @@
 
   <section id="library" data-aria="photos">
     <div class="bar">
-      <label class="button" id="add"><input type="file" id="libFiles" accept="image/*,.zip,application/zip" multiple><span data-t="add">Añadir fotos</span></label>
+      <label class="button" id="add"><input type="file" id="libFiles" accept="image/*,.heic,.heif,.zip,application/zip" multiple><span data-t="add">Añadir fotos</span></label>
       <p id="libInfo" role="status"></p>
       <button type="button" id="clear" hidden data-t="clear">Quitar todas</button>
     </div>
@@ -130,8 +130,8 @@
     <div id="warn" role="alert" hidden>
       <div class="bar"><b id="warnTitle"></b><button type="button" id="warnClose" data-t="close">Cerrar</button></div>
       <p id="warnNames"></p>
-      <p data-t="warnWhy">Este navegador no puede abrir estos archivos. Las fotos de iPhone (HEIC), TIFF y RAW deben estar aquí en JPEG. Primero, lo más fácil:</p>
-      <ol><li id="warnSafari" data-t="warn1"><b>Usa Safari.</b> En un Mac, iPhone o iPad, abre esta página en Safari y añade allí las mismas fotos. Safari abre HEIC directamente.</li><li data-t="warn2"><b>Convierte en el Mac.</b> Selecciona las fotos en el Finder (descomprime antes los ZIP), haz clic derecho y elige Acciones rápidas, Convertir imagen y JPEG. Añade aquí los archivos nuevos.</li><li data-t="warn3"><b>Convierte en Windows.</b> Abre la foto en la app Fotos, haz clic en los tres puntos, elige «Guardar como» y el tipo JPEG. Añade aquí el archivo nuevo.</li><li data-t="warn4"><b>Descarga de iCloud en JPEG.</b> Abre <a href="https://icloud.com/photos" target="_blank" rel="noreferrer" dir="ltr">icloud.com/photos</a>, selecciona las fotos y elige el formato más compatible en las opciones de descarga.</li><li data-t="warn5"><b>¿Sigue sin funcionar?</b> Probablemente el archivo está dañado, tiene contraseña o no es una foto, por ejemplo un vídeo. Descárgalo o expórtalo de nuevo.</li></ol>
+      <p data-t="warnWhy">Este navegador no puede abrir estos archivos. Las fotos TIFF y RAW deben estar aquí en JPEG. Primero, lo más fácil:</p>
+      <ol><li data-t="warn2"><b>Convierte en el Mac.</b> Selecciona las fotos en el Finder (descomprime antes los ZIP), haz clic derecho y elige Acciones rápidas, Convertir imagen y JPEG. Añade aquí los archivos nuevos.</li><li data-t="warn3"><b>Convierte en Windows.</b> Abre la foto en la app Fotos, haz clic en los tres puntos, elige «Guardar como» y el tipo JPEG. Añade aquí el archivo nuevo.</li><li data-t="warn4"><b>Descarga de iCloud en JPEG.</b> Abre <a href="https://icloud.com/photos" target="_blank" rel="noreferrer" dir="ltr">icloud.com/photos</a>, selecciona las fotos y elige el formato más compatible en las opciones de descarga.</li><li data-t="warn5"><b>¿Sigue sin funcionar?</b> Probablemente el archivo está dañado, tiene contraseña o no es una foto, por ejemplo un vídeo. Descárgalo o expórtalo de nuevo.</li></ol>
     </div>
     <div id="thumbs"></div>
     <details id="dupes" hidden><summary></summary><p data-t="dupesHint">Haz clic en una foto para añadirla igualmente.</p><div id="dupeThumbs"></div></details>
@@ -190,7 +190,7 @@
     <summary>OneDrive, Amazon Photos, Dropbox</summary>
     <p data-t="other1">Inicia sesión en el navegador, selecciona una carpeta, un álbum o varias fotos y elige «Descargar». Obtienes un ZIP. Los servicios rechazan cantidades muy grandes; descárgalas por partes.</p>
   </details>
-  <p data-t="heic">Solo Safari abre fotos HEIC. Los vídeos y otros archivos se omiten.</p>
+  <p data-t="heic">Las fotos HEIC funcionan en todos los navegadores, pero tardan más en leerse que las JPEG. Los vídeos y otros archivos se omiten.</p>
 
   <h3 data-t="hPrint">Mandar a imprimir</h3>
   <p data-t="print">Elige el formato que vas a pedir en el servicio de fotos y sube allí el JPEG guardado. Desactiva la mejora automática del servicio, o alterará los colores ajustados. Algunos servicios recortan unos milímetros del borde.</p>

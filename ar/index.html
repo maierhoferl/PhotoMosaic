@@ -50,7 +50,7 @@
   </header>
 
   <label class="drop" id="mainDrop">
-    <input type="file" id="mainFile" accept="image/*">
+    <input type="file" id="mainFile" accept="image/*,.heic,.heif">
     <canvas id="mainThumb" width="1" height="1" hidden></canvas>
     <span id="mainLabel"></span>
   </label>
@@ -122,7 +122,7 @@
 
   <section id="library" data-aria="photos">
     <div class="bar">
-      <label class="button" id="add"><input type="file" id="libFiles" accept="image/*,.zip,application/zip" multiple><span data-t="add">إضافة صور</span></label>
+      <label class="button" id="add"><input type="file" id="libFiles" accept="image/*,.heic,.heif,.zip,application/zip" multiple><span data-t="add">إضافة صور</span></label>
       <p id="libInfo" role="status"></p>
       <button type="button" id="clear" hidden data-t="clear">إزالة الكل</button>
     </div>
@@ -130,8 +130,8 @@
     <div id="warn" role="alert" hidden>
       <div class="bar"><b id="warnTitle"></b><button type="button" id="warnClose" data-t="close">إغلاق</button></div>
       <p id="warnNames"></p>
-      <p data-t="warnWhy">لا يستطيع هذا المتصفح فتح هذه الملفات. يجب أن تكون صور iPhone ‏(HEIC) وTIFF وRAW هنا بصيغة JPEG. أسهل الطرق أولًا:</p>
-      <ol><li id="warnSafari" data-t="warn1"><b>استخدم Safari.</b> على Mac أو iPhone أو iPad، افتح هذه الصفحة في Safari وأضف الصور نفسها هناك. يفتح Safari صور HEIC مباشرة.</li><li data-t="warn2"><b>حوّلها على Mac.</b> حدد الصور في Finder (فك ضغط ملفات ZIP أولًا)، وانقر بالزر الأيمن، واختر «إجراءات سريعة» ثم «تحويل الصورة» ثم JPEG. أضف الملفات الجديدة هنا.</li><li data-t="warn3"><b>حوّلها على Windows.</b> افتح الصورة في تطبيق «الصور»، وانقر على النقاط الثلاث، واختر «حفظ باسم» والنوع JPEG. أضف الملف الجديد هنا.</li><li data-t="warn4"><b>نزّلها من iCloud بصيغة JPEG.</b> افتح <a href="https://icloud.com/photos" target="_blank" rel="noreferrer" dir="ltr">icloud.com/photos</a> وحدد الصور واختر الصيغة الأكثر توافقًا في خيارات التنزيل.</li><li data-t="warn5"><b>ما زالت لا تعمل؟</b> الملف على الأرجح تالف أو محمي بكلمة مرور أو ليس صورة، كأن يكون فيديو. نزّله أو صدّره مرة أخرى.</li></ol>
+      <p data-t="warnWhy">لا يستطيع هذا المتصفح فتح هذه الملفات. يجب أن تكون صور TIFF وRAW هنا بصيغة JPEG. أسهل الطرق أولًا:</p>
+      <ol><li data-t="warn2"><b>حوّلها على Mac.</b> حدد الصور في Finder (فك ضغط ملفات ZIP أولًا)، وانقر بالزر الأيمن، واختر «إجراءات سريعة» ثم «تحويل الصورة» ثم JPEG. أضف الملفات الجديدة هنا.</li><li data-t="warn3"><b>حوّلها على Windows.</b> افتح الصورة في تطبيق «الصور»، وانقر على النقاط الثلاث، واختر «حفظ باسم» والنوع JPEG. أضف الملف الجديد هنا.</li><li data-t="warn4"><b>نزّلها من iCloud بصيغة JPEG.</b> افتح <a href="https://icloud.com/photos" target="_blank" rel="noreferrer" dir="ltr">icloud.com/photos</a> وحدد الصور واختر الصيغة الأكثر توافقًا في خيارات التنزيل.</li><li data-t="warn5"><b>ما زالت لا تعمل؟</b> الملف على الأرجح تالف أو محمي بكلمة مرور أو ليس صورة، كأن يكون فيديو. نزّله أو صدّره مرة أخرى.</li></ol>
     </div>
     <div id="thumbs"></div>
     <details id="dupes" hidden><summary></summary><p data-t="dupesHint">انقر على صورة لإضافتها رغم ذلك.</p><div id="dupeThumbs"></div></details>
@@ -190,7 +190,7 @@
     <summary>OneDrive, Amazon Photos, Dropbox</summary>
     <p data-t="other1">سجّل الدخول في المتصفح وحدد مجلدًا أو ألبومًا أو عدة صور واختر التنزيل. تحصل على ملف ZIP. ترفض الخدمات الكميات الكبيرة جدًا، فنزّلها على أجزاء.</p>
   </details>
-  <p data-t="heic">متصفح Safari وحده يفتح صور HEIC. يتم تخطي الفيديوهات والملفات الأخرى في الملف المضغوط.</p>
+  <p data-t="heic">تعمل صور HEIC في كل المتصفحات، لكن قراءتها تستغرق وقتًا أطول من JPEG. يتم تخطي الفيديوهات والملفات الأخرى في الملف المضغوط.</p>
 
   <h3 data-t="hPrint">الطباعة لدى خدمة صور</h3>
   <p data-t="print">اختر المقاس الذي ستطلبه من خدمة الصور وارفع إليها ملف JPEG المحفوظ. أوقف التحسين التلقائي لدى الخدمة وإلا غيّر الألوان المطابقة. تقص بعض الخدمات بضعة مليمترات من الحافة.</p>

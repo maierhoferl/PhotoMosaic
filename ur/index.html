@@ -50,7 +50,7 @@
   </header>
 
   <label class="drop" id="mainDrop">
-    <input type="file" id="mainFile" accept="image/*">
+    <input type="file" id="mainFile" accept="image/*,.heic,.heif">
     <canvas id="mainThumb" width="1" height="1" hidden></canvas>
     <span id="mainLabel"></span>
   </label>
@@ -122,7 +122,7 @@
 
   <section id="library" data-aria="photos">
     <div class="bar">
-      <label class="button" id="add"><input type="file" id="libFiles" accept="image/*,.zip,application/zip" multiple><span data-t="add">تصاویر شامل کریں</span></label>
+      <label class="button" id="add"><input type="file" id="libFiles" accept="image/*,.heic,.heif,.zip,application/zip" multiple><span data-t="add">تصاویر شامل کریں</span></label>
       <p id="libInfo" role="status"></p>
       <button type="button" id="clear" hidden data-t="clear">سب ہٹائیں</button>
     </div>
@@ -130,8 +130,8 @@
     <div id="warn" role="alert" hidden>
       <div class="bar"><b id="warnTitle"></b><button type="button" id="warnClose" data-t="close">بند کریں</button></div>
       <p id="warnNames"></p>
-      <p data-t="warnWhy">یہ براؤزر یہ فائلیں نہیں کھول سکتا۔ iPhone کی تصاویر (HEIC)، TIFF اور RAW یہاں JPEG میں ہونی چاہئیں۔ آسان ترین طریقے پہلے:</p>
-      <ol><li id="warnSafari" data-t="warn1"><b>Safari استعمال کریں۔</b> Mac، iPhone یا iPad پر یہ صفحہ Safari میں کھولیں اور وہی تصاویر وہاں شامل کریں۔ Safari براہِ راست HEIC کھولتا ہے۔</li><li data-t="warn2"><b>Mac پر تبدیل کریں۔</b> Finder میں تصاویر منتخب کریں (ZIP پہلے کھول لیں)، رائٹ کلک کریں، Quick Actions، Convert Image اور پھر JPEG چنیں۔ نئی فائلیں یہاں شامل کریں۔</li><li data-t="warn3"><b>Windows پر تبدیل کریں۔</b> تصویر Photos ایپ میں کھولیں، تین نقطوں پر کلک کریں، “Save as” اور قسم JPEG چنیں۔ نئی فائل یہاں شامل کریں۔</li><li data-t="warn4"><b>iCloud سے JPEG میں ڈاؤن لوڈ کریں۔</b> <a href="https://icloud.com/photos" target="_blank" rel="noreferrer" dir="ltr">icloud.com/photos</a> کھولیں، تصاویر منتخب کریں اور ڈاؤن لوڈ کے اختیارات میں سب سے موافق فارمیٹ چنیں۔</li><li data-t="warn5"><b>اب بھی نہیں ہوا؟</b> فائل شاید خراب ہے، پاس ورڈ سے محفوظ ہے یا تصویر نہیں، مثلاً ویڈیو۔ اسے دوبارہ ڈاؤن لوڈ یا ایکسپورٹ کریں۔</li></ol>
+      <p data-t="warnWhy">یہ براؤزر یہ فائلیں نہیں کھول سکتا۔ TIFF اور RAW تصاویر یہاں JPEG میں ہونی چاہئیں۔ آسان ترین طریقے پہلے:</p>
+      <ol><li data-t="warn2"><b>Mac پر تبدیل کریں۔</b> Finder میں تصاویر منتخب کریں (ZIP پہلے کھول لیں)، رائٹ کلک کریں، Quick Actions، Convert Image اور پھر JPEG چنیں۔ نئی فائلیں یہاں شامل کریں۔</li><li data-t="warn3"><b>Windows پر تبدیل کریں۔</b> تصویر Photos ایپ میں کھولیں، تین نقطوں پر کلک کریں، “Save as” اور قسم JPEG چنیں۔ نئی فائل یہاں شامل کریں۔</li><li data-t="warn4"><b>iCloud سے JPEG میں ڈاؤن لوڈ کریں۔</b> <a href="https://icloud.com/photos" target="_blank" rel="noreferrer" dir="ltr">icloud.com/photos</a> کھولیں، تصاویر منتخب کریں اور ڈاؤن لوڈ کے اختیارات میں سب سے موافق فارمیٹ چنیں۔</li><li data-t="warn5"><b>اب بھی نہیں ہوا؟</b> فائل شاید خراب ہے، پاس ورڈ سے محفوظ ہے یا تصویر نہیں، مثلاً ویڈیو۔ اسے دوبارہ ڈاؤن لوڈ یا ایکسپورٹ کریں۔</li></ol>
     </div>
     <div id="thumbs"></div>
     <details id="dupes" hidden><summary></summary><p data-t="dupesHint">پھر بھی شامل کرنے کے لیے تصویر پر کلک کریں۔</p><div id="dupeThumbs"></div></details>
@@ -190,7 +190,7 @@
     <summary>OneDrive, Amazon Photos, Dropbox</summary>
     <p data-t="other1">براؤزر میں سائن ان کریں، فولڈر، البم یا کئی تصاویر منتخب کر کے ڈاؤن لوڈ کریں۔ آپ کو ZIP فائل ملتی ہے۔ بہت بڑی مقدار یہ سروسز نہیں دیتیں، اسے حصوں میں ڈاؤن لوڈ کریں۔</p>
   </details>
-  <p data-t="heic">HEIC تصاویر صرف Safari کھولتا ہے۔ ZIP میں موجود ویڈیوز اور دوسری فائلیں چھوڑ دی جاتی ہیں۔</p>
+  <p data-t="heic">HEIC تصاویر ہر براؤزر میں چلتی ہیں، لیکن انہیں پڑھنے میں JPEG سے زیادہ وقت لگتا ہے۔ ZIP میں موجود ویڈیوز اور دوسری فائلیں چھوڑ دی جاتی ہیں۔</p>
 
   <h3 data-t="hPrint">پرنٹ کروائیں</h3>
   <p data-t="print">وہ سائز منتخب کریں جو فوٹو سروس سے منگوانا ہے اور محفوظ کی ہوئی JPEG وہاں اپ لوڈ کریں۔ سروس کی خودکار بہتری بند کریں، ورنہ ملائے گئے رنگ بدل جائیں گے۔ کچھ سروسز کنارے سے چند ملی میٹر کاٹ دیتی ہیں۔</p>

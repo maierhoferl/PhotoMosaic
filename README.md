@@ -10,6 +10,7 @@ Baut aus einem Hauptbild und beliebig vielen Fotos ein druckfähiges Mosaik. All
 - Fotos auf Wunsch zufällig gedreht und überlappend, wie lose hingelegte Abzüge
 - Hauptbild scheint auf Wunsch durch: feine Konturen erscheinen auch innerhalb der Kacheln, Stärke einstellbar
 - Fotos einzeln oder als ZIP (z. B. Export aus Google Fotos oder iCloud), Anleitung in der App
+- HEIC-Fotos (iPhone) in jedem Browser: Kann der Browser sie nicht selbst öffnen, lädt die App den Decoder aus `libheif/` nach (libheif-js 1.23.7, `libheif-bundle.mjs` unverändert, LGPL-3.0, Lizenz liegt daneben)
 - Oberfläche in 11 Sprachen (Englisch, Chinesisch, Hindi, Spanisch, Französisch, Arabisch, Bengalisch, Portugiesisch, Russisch, Urdu, Deutsch), Texte in `lang/`. Neue Sprache: Datei dort anlegen, in `i18n.js` eintragen, `node pages.mjs`
 - Suchmaschinen: `node pages.mjs` schreibt Texte und Meta-Angaben in `index.html`, eine Seite je Sprache (`de/`, `fr/` …) und `sitemap.xml`. Nach jeder Änderung an `index.html` oder `lang/` ausführen. Adresse der Website steht oben in `pages.mjs`
 - Auf Wunsch (Schalter in den Einstellungen, standardmäßig aus) bleiben Hauptbild, verkleinerte Fotos und Einstellungen lokal im Browser (IndexedDB). Beim nächsten Öffnen fragt die App: weiterverwenden oder löschen

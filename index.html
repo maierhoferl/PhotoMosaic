@@ -50,7 +50,7 @@
   </header>
 
   <label class="drop" id="mainDrop">
-    <input type="file" id="mainFile" accept="image/*">
+    <input type="file" id="mainFile" accept="image/*,.heic,.heif">
     <canvas id="mainThumb" width="1" height="1" hidden></canvas>
     <span id="mainLabel"></span>
   </label>
@@ -122,7 +122,7 @@
 
   <section id="library" data-aria="photos">
     <div class="bar">
-      <label class="button" id="add"><input type="file" id="libFiles" accept="image/*,.zip,application/zip" multiple><span data-t="add">Add photos</span></label>
+      <label class="button" id="add"><input type="file" id="libFiles" accept="image/*,.heic,.heif,.zip,application/zip" multiple><span data-t="add">Add photos</span></label>
       <p id="libInfo" role="status"></p>
       <button type="button" id="clear" hidden data-t="clear">Remove all</button>
     </div>
@@ -130,8 +130,8 @@
     <div id="warn" role="alert" hidden>
       <div class="bar"><b id="warnTitle"></b><button type="button" id="warnClose" data-t="close">Close</button></div>
       <p id="warnNames"></p>
-      <p data-t="warnWhy">This browser can't open these files. iPhone photos (HEIC), TIFF and RAW have to be JPEG here. Easiest ways first:</p>
-      <ol><li id="warnSafari" data-t="warn1"><b>Use Safari.</b> On a Mac, iPhone or iPad, open this page in Safari and add the same photos there. Safari opens HEIC directly.</li><li data-t="warn2"><b>Convert on a Mac.</b> Select the photos in Finder (unpack ZIP files first), right-click, choose Quick Actions, Convert Image, then JPEG. Add the new files here.</li><li data-t="warn3"><b>Convert on Windows.</b> Open the photo in the Photos app, click the three dots, choose “Save as” and the type JPEG. Add the new file here.</li><li data-t="warn4"><b>Download from iCloud as JPEG.</b> Open <a href="https://icloud.com/photos" target="_blank" rel="noreferrer" dir="ltr">icloud.com/photos</a>, select the photos and choose the most compatible format in the download options.</li><li data-t="warn5"><b>Still not working?</b> The file is probably damaged, password-protected or not a photo, such as a video. Download or export it again.</li></ol>
+      <p data-t="warnWhy">This browser can't open these files. TIFF and RAW photos have to be JPEG here. Easiest ways first:</p>
+      <ol><li data-t="warn2"><b>Convert on a Mac.</b> Select the photos in Finder (unpack ZIP files first), right-click, choose Quick Actions, Convert Image, then JPEG. Add the new files here.</li><li data-t="warn3"><b>Convert on Windows.</b> Open the photo in the Photos app, click the three dots, choose “Save as” and the type JPEG. Add the new file here.</li><li data-t="warn4"><b>Download from iCloud as JPEG.</b> Open <a href="https://icloud.com/photos" target="_blank" rel="noreferrer" dir="ltr">icloud.com/photos</a>, select the photos and choose the most compatible format in the download options.</li><li data-t="warn5"><b>Still not working?</b> The file is probably damaged, password-protected or not a photo, such as a video. Download or export it again.</li></ol>
     </div>
     <div id="thumbs"></div>
     <details id="dupes" hidden><summary></summary><p data-t="dupesHint">Click a photo to add it anyway.</p><div id="dupeThumbs"></div></details>
@@ -190,7 +190,7 @@
     <summary>OneDrive, Amazon Photos, Dropbox</summary>
     <p data-t="other1">Sign in with the browser, select a folder, an album or several photos and choose “Download”. You get a ZIP file. The services refuse very large amounts, so download those in parts.</p>
   </details>
-  <p data-t="heic">Only Safari opens HEIC photos. Videos and other files in the archive are skipped.</p>
+  <p data-t="heic">HEIC photos work in every browser, but take longer to read than JPEG. Videos and other files in the archive are skipped.</p>
 
   <h3 data-t="hPrint">Have it printed</h3>
   <p data-t="print">Choose the format you will order from the photo service and upload the saved JPEG there. Turn off automatic image enhancement, or it will shift the matched colours. Some services trim a few millimetres at the edge.</p>

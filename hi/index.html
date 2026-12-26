@@ -50,7 +50,7 @@
   </header>
 
   <label class="drop" id="mainDrop">
-    <input type="file" id="mainFile" accept="image/*">
+    <input type="file" id="mainFile" accept="image/*,.heic,.heif">
     <canvas id="mainThumb" width="1" height="1" hidden></canvas>
     <span id="mainLabel"></span>
   </label>
@@ -122,7 +122,7 @@
 
   <section id="library" data-aria="photos">
     <div class="bar">
-      <label class="button" id="add"><input type="file" id="libFiles" accept="image/*,.zip,application/zip" multiple><span data-t="add">फ़ोटो जोड़ें</span></label>
+      <label class="button" id="add"><input type="file" id="libFiles" accept="image/*,.heic,.heif,.zip,application/zip" multiple><span data-t="add">फ़ोटो जोड़ें</span></label>
       <p id="libInfo" role="status"></p>
       <button type="button" id="clear" hidden data-t="clear">सभी हटाएँ</button>
     </div>
@@ -130,8 +130,8 @@
     <div id="warn" role="alert" hidden>
       <div class="bar"><b id="warnTitle"></b><button type="button" id="warnClose" data-t="close">बंद करें</button></div>
       <p id="warnNames"></p>
-      <p data-t="warnWhy">यह ब्राउज़र ये फ़ाइलें नहीं खोल सकता। iPhone की फ़ोटो (HEIC), TIFF और RAW यहाँ JPEG में होनी चाहिए। सबसे आसान तरीके पहले:</p>
-      <ol><li id="warnSafari" data-t="warn1"><b>Safari इस्तेमाल करें।</b> Mac, iPhone या iPad पर यह पेज Safari में खोलें और वही फ़ोटो वहाँ जोड़ें। Safari HEIC सीधे खोलता है।</li><li data-t="warn2"><b>Mac पर बदलें।</b> Finder में फ़ोटो चुनें (ZIP को पहले खोल लें), राइट-क्लिक करें, Quick Actions, Convert Image और फिर JPEG चुनें। नई फ़ाइलें यहाँ जोड़ें।</li><li data-t="warn3"><b>Windows पर बदलें।</b> फ़ोटो को Photos ऐप में खोलें, तीन बिंदुओं पर क्लिक करें, “Save as” और प्रकार JPEG चुनें। नई फ़ाइल यहाँ जोड़ें।</li><li data-t="warn4"><b>iCloud से JPEG में डाउनलोड करें।</b> <a href="https://icloud.com/photos" target="_blank" rel="noreferrer" dir="ltr">icloud.com/photos</a> खोलें, फ़ोटो चुनें और डाउनलोड विकल्पों में सबसे संगत फ़ॉर्मैट चुनें।</li><li data-t="warn5"><b>अब भी नहीं हुआ?</b> फ़ाइल शायद खराब है, पासवर्ड से सुरक्षित है या फ़ोटो नहीं है, जैसे वीडियो। उसे दोबारा डाउनलोड या एक्सपोर्ट करें।</li></ol>
+      <p data-t="warnWhy">यह ब्राउज़र ये फ़ाइलें नहीं खोल सकता। TIFF और RAW फ़ोटो यहाँ JPEG में होनी चाहिए। सबसे आसान तरीके पहले:</p>
+      <ol><li data-t="warn2"><b>Mac पर बदलें।</b> Finder में फ़ोटो चुनें (ZIP को पहले खोल लें), राइट-क्लिक करें, Quick Actions, Convert Image और फिर JPEG चुनें। नई फ़ाइलें यहाँ जोड़ें।</li><li data-t="warn3"><b>Windows पर बदलें।</b> फ़ोटो को Photos ऐप में खोलें, तीन बिंदुओं पर क्लिक करें, “Save as” और प्रकार JPEG चुनें। नई फ़ाइल यहाँ जोड़ें।</li><li data-t="warn4"><b>iCloud से JPEG में डाउनलोड करें।</b> <a href="https://icloud.com/photos" target="_blank" rel="noreferrer" dir="ltr">icloud.com/photos</a> खोलें, फ़ोटो चुनें और डाउनलोड विकल्पों में सबसे संगत फ़ॉर्मैट चुनें।</li><li data-t="warn5"><b>अब भी नहीं हुआ?</b> फ़ाइल शायद खराब है, पासवर्ड से सुरक्षित है या फ़ोटो नहीं है, जैसे वीडियो। उसे दोबारा डाउनलोड या एक्सपोर्ट करें।</li></ol>
     </div>
     <div id="thumbs"></div>
     <details id="dupes" hidden><summary></summary><p data-t="dupesHint">फिर भी जोड़ने के लिए फ़ोटो पर क्लिक करें।</p><div id="dupeThumbs"></div></details>
@@ -190,7 +190,7 @@
     <summary>OneDrive, Amazon Photos, Dropbox</summary>
     <p data-t="other1">ब्राउज़र में साइन इन करें, फ़ोल्डर, एल्बम या कई फ़ोटो चुनें और डाउनलोड करें। आपको ZIP फ़ाइल मिलती है। बहुत बड़ी मात्रा ये सेवाएँ नहीं देतीं, उसे हिस्सों में डाउनलोड करें।</p>
   </details>
-  <p data-t="heic">HEIC फ़ोटो केवल Safari खोलता है। ZIP में मौजूद वीडियो और दूसरी फ़ाइलें छोड़ दी जाती हैं।</p>
+  <p data-t="heic">HEIC फ़ोटो हर ब्राउज़र में चलती हैं, लेकिन उन्हें पढ़ने में JPEG से ज़्यादा समय लगता है। ZIP में मौजूद वीडियो और दूसरी फ़ाइलें छोड़ दी जाती हैं।</p>
 
   <h3 data-t="hPrint">प्रिंट करवाएँ</h3>
   <p data-t="print">वही आकार चुनें जो फ़ोटो सेवा से मँगवाना है और सेव किया JPEG वहाँ अपलोड करें। सेवा का अपने-आप होने वाला फ़ोटो सुधार बंद करें, वरना मिलाए गए रंग बदल जाएँगे। कुछ सेवाएँ किनारे से कुछ मिलीमीटर काटती हैं।</p>

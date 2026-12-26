@@ -5,6 +5,8 @@ import * as c from './core.js';
 import { readFileSync } from 'node:fs';
 import { listZipImages } from './zip.js';
 import { pages } from './pages.mjs';
+import libheif from './libheif/libheif.mjs';
+import { decodeHeic, isHeic } from './heic.js';
 
 // crop
 assert.deepEqual(c.coverCrop(200, 100, 1, 0), { x: 0, y: 0, w: 100, h: 100 });
@@ -149,6 +151,17 @@ for (const head of [[0xFF, 0xD8, 0xFF, 0xE0, 0, 16, 0x4A, 0x46, 0x49, 0x46, 0, 1
   }
   await assert.rejects(listZipImages(new Blob(['nope'])));
 }
+
+// HEIC: test.heic is og.png at 160 x 84, dark blue in the top left corner
+{
+  const lib = await libheif(), bytes = new Uint8Array(readFileSync(new URL('test.heic', import.meta.url)));
+  assert(isHeic(bytes)); assert(!isHeic(Uint8Array.of(0xFF, 0xD8, 0xFF, 0xE0))); assert(!isHeic(new TextEncoder().encode('\0\0\0\x18ftypavif')));
+  const { data, width, height } = await decodeHeic(lib, bytes);
+  assert.deepEqual([width, height, data.length, data[3]], [160, 84, 160 * 84 * 4, 255]);
+  near([...data.slice(0, 3)], [21, 36, 91], 6);
+  await assert.rejects(decodeHeic(lib, bytes.slice(0, 2000)));
+}
+
 // generated pages are up to date
 for (const [path, content] of await pages()) assert(readFileSync(new URL(path, import.meta.url), 'utf8') === content, `${path} is outdated, run: node pages.mjs`);
 console.log('ok');

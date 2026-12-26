@@ -50,7 +50,7 @@
   </header>
 
   <label class="drop" id="mainDrop">
-    <input type="file" id="mainFile" accept="image/*">
+    <input type="file" id="mainFile" accept="image/*,.heic,.heif">
     <canvas id="mainThumb" width="1" height="1" hidden></canvas>
     <span id="mainLabel"></span>
   </label>
@@ -122,7 +122,7 @@
 
   <section id="library" data-aria="photos">
     <div class="bar">
-      <label class="button" id="add"><input type="file" id="libFiles" accept="image/*,.zip,application/zip" multiple><span data-t="add">Добавить фото</span></label>
+      <label class="button" id="add"><input type="file" id="libFiles" accept="image/*,.heic,.heif,.zip,application/zip" multiple><span data-t="add">Добавить фото</span></label>
       <p id="libInfo" role="status"></p>
       <button type="button" id="clear" hidden data-t="clear">Убрать все</button>
     </div>
@@ -130,8 +130,8 @@
     <div id="warn" role="alert" hidden>
       <div class="bar"><b id="warnTitle"></b><button type="button" id="warnClose" data-t="close">Закрыть</button></div>
       <p id="warnNames"></p>
-      <p data-t="warnWhy">Этот браузер не может открыть эти файлы. Фото с iPhone (HEIC), TIFF и RAW здесь нужны в формате JPEG. Сначала самые простые способы:</p>
-      <ol><li id="warnSafari" data-t="warn1"><b>Откройте в Safari.</b> На Mac, iPhone или iPad откройте эту страницу в Safari и добавьте те же фото там. Safari открывает HEIC напрямую.</li><li data-t="warn2"><b>Преобразуйте на Mac.</b> Выделите фото в Finder (ZIP сначала распакуйте), нажмите правой кнопкой, выберите «Быстрые действия», «Конвертировать изображение», затем JPEG. Добавьте новые файлы сюда.</li><li data-t="warn3"><b>Преобразуйте в Windows.</b> Откройте фото в приложении «Фотографии», нажмите на три точки, выберите «Сохранить как» и тип JPEG. Добавьте новый файл сюда.</li><li data-t="warn4"><b>Скачайте из iCloud в JPEG.</b> Откройте <a href="https://icloud.com/photos" target="_blank" rel="noreferrer" dir="ltr">icloud.com/photos</a>, выделите фото и выберите в параметрах загрузки самый совместимый формат.</li><li data-t="warn5"><b>Всё равно не получается?</b> Вероятно, файл повреждён, защищён паролем или это не фото, а, например, видео. Скачайте или экспортируйте его ещё раз.</li></ol>
+      <p data-t="warnWhy">Этот браузер не может открыть эти файлы. Фото TIFF и RAW здесь нужны в формате JPEG. Сначала самые простые способы:</p>
+      <ol><li data-t="warn2"><b>Преобразуйте на Mac.</b> Выделите фото в Finder (ZIP сначала распакуйте), нажмите правой кнопкой, выберите «Быстрые действия», «Конвертировать изображение», затем JPEG. Добавьте новые файлы сюда.</li><li data-t="warn3"><b>Преобразуйте в Windows.</b> Откройте фото в приложении «Фотографии», нажмите на три точки, выберите «Сохранить как» и тип JPEG. Добавьте новый файл сюда.</li><li data-t="warn4"><b>Скачайте из iCloud в JPEG.</b> Откройте <a href="https://icloud.com/photos" target="_blank" rel="noreferrer" dir="ltr">icloud.com/photos</a>, выделите фото и выберите в параметрах загрузки самый совместимый формат.</li><li data-t="warn5"><b>Всё равно не получается?</b> Вероятно, файл повреждён, защищён паролем или это не фото, а, например, видео. Скачайте или экспортируйте его ещё раз.</li></ol>
     </div>
     <div id="thumbs"></div>
     <details id="dupes" hidden><summary></summary><p data-t="dupesHint">Щёлкните по фото, чтобы всё же добавить его.</p><div id="dupeThumbs"></div></details>
@@ -190,7 +190,7 @@
     <summary>OneDrive, Amazon Photos, Dropbox</summary>
     <p data-t="other1">Войдите через браузер, выделите папку, альбом или несколько фото и выберите «Скачать». Вы получите ZIP-файл. Очень большие объёмы сервисы отклоняют, скачивайте их по частям.</p>
   </details>
-  <p data-t="heic">Фото HEIC открывает только Safari. Видео и другие файлы в архиве пропускаются.</p>
+  <p data-t="heic">Фото HEIC работают во всех браузерах, но читаются дольше, чем JPEG. Видео и другие файлы в архиве пропускаются.</p>
 
   <h3 data-t="hPrint">Заказать печать</h3>
   <p data-t="print">Выберите формат, который закажете в фотосервисе, и загрузите туда сохранённый JPEG. Отключите автоулучшение, иначе оно сместит подобранные цвета. Некоторые сервисы обрезают по краям несколько миллиметров.</p>
