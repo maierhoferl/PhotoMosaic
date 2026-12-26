@@ -2,7 +2,7 @@ import { cellRect, paintPhoto, tiltScale, pinnedBlocks, overlaps, SUB, FEAT, cov
 import { listZipImages } from './zip.js';
 import { eyeColor } from './eye.js';
 import { openGuide } from './guide.js';
-import { LANGS, FLAGS, setLang, startLang, t, iso, rich, num, pct } from './i18n.js';
+import { LANGS, FLAGS, setLang, startLang, pageOf, t, iso, rich, num, pct } from './i18n.js';
 
 const $ = id => document.getElementById(id);
 const MINI = 96, CACHE = 512, MAIN = 1600, PREVIEW = 1800;
@@ -212,7 +212,7 @@ function match() {
   }
   const pending = { g, seed, photos: [...photos], cellFeat, photoFeat }, id = ++jobId;
   worker?.terminate(); // an outdated run would only delay this one
-  worker = new Worker('worker.js', { type: 'module' });
+  worker = new Worker(new URL('worker.js', import.meta.url), { type: 'module' });
   worker.onerror = () => say('failed');
   worker.onmessage = ({ data: r }) => {
     if (r.id !== id || id !== jobId) return;
@@ -408,7 +408,11 @@ function relabel() { // texts only, the mosaic stays as it is
 }
 
 $('lang').append(...Object.entries(LANGS).map(([code, name]) => { const o = new Option(name, code); o.lang = code; return o; }));
-$('lang').onchange = async () => { if (await setLang($('lang').value)) relabel(); };
+$('lang').onchange = async () => {
+  if (!await setLang($('lang').value)) return;
+  history.replaceState(null, '', pageOf($('lang').value)); // no page load, that would drop the photos
+  relabel();
+};
 $('lang').value = await startLang();
 relabel();
 showLibrary();

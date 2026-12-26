@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- connect-src 'none': the browser itself blocks any upload -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<!-- seo: written by pages.mjs -->
+<title>إنشاء فسيفساء صور مجانًا وبلا إعلانات | PhotoMosaic</title>
+<meta name="description" content="حوّل صورك إلى صورة كبيرة واحدة جاهزة للطباعة حتى مقاس A0. مجانًا، بلا إعلانات ولا رفع ملفات ولا حساب. كل شيء يعمل محليًا في متصفحك.">
+<link rel="canonical" href="https://maierhoferl.github.io/PhotoMosaic/ar/">
+<link rel="alternate" hreflang="en" href="https://maierhoferl.github.io/PhotoMosaic/">
+<link rel="alternate" hreflang="zh" href="https://maierhoferl.github.io/PhotoMosaic/zh/">
+<link rel="alternate" hreflang="hi" href="https://maierhoferl.github.io/PhotoMosaic/hi/">
+<link rel="alternate" hreflang="es" href="https://maierhoferl.github.io/PhotoMosaic/es/">
+<link rel="alternate" hreflang="fr" href="https://maierhoferl.github.io/PhotoMosaic/fr/">
+<link rel="alternate" hreflang="ar" href="https://maierhoferl.github.io/PhotoMosaic/ar/">
+<link rel="alternate" hreflang="bn" href="https://maierhoferl.github.io/PhotoMosaic/bn/">
+<link rel="alternate" hreflang="pt" href="https://maierhoferl.github.io/PhotoMosaic/pt/">
+<link rel="alternate" hreflang="ru" href="https://maierhoferl.github.io/PhotoMosaic/ru/">
+<link rel="alternate" hreflang="ur" href="https://maierhoferl.github.io/PhotoMosaic/ur/">
+<link rel="alternate" hreflang="de" href="https://maierhoferl.github.io/PhotoMosaic/de/">
+<link rel="alternate" hreflang="x-default" href="https://maierhoferl.github.io/PhotoMosaic/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PhotoMosaic">
+<meta property="og:title" content="إنشاء فسيفساء صور مجانًا وبلا إعلانات | PhotoMosaic">
+<meta property="og:description" content="حوّل صورك إلى صورة كبيرة واحدة جاهزة للطباعة حتى مقاس A0. مجانًا، بلا إعلانات ولا رفع ملفات ولا حساب. كل شيء يعمل محليًا في متصفحك.">
+<meta property="og:url" content="https://maierhoferl.github.io/PhotoMosaic/ar/">
+<meta property="og:image" content="https://maierhoferl.github.io/PhotoMosaic/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/ar/","description":"حوّل صورك إلى صورة كبيرة واحدة جاهزة للطباعة حتى مقاس A0. مجانًا، بلا إعلانات ولا رفع ملفات ولا حساب. كل شيء يعمل محليًا في متصفحك.","inLanguage":"ar","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["بلا إعلانات. لا لافتات إعلانية ولا أدوات تتبع ولا علامة مائية. ترى صورك فقط.","محلي. يُجري جهازك كل العمليات الحسابية داخل المتصفح. لا حاجة إلى تثبيت أي شيء.","خاص. لا تُرفع صورك أبدًا. بل إن الصفحة تطلب من المتصفح حظر أي نقل للبيانات.","قوي. مئات الصور وملفات ZIP كاملة وكتل بأحجام مختلفة وصور مائلة. الحد الوحيد هو ذاكرة جهازك.","جاهز للطباعة. من صورة بمقاس 10 × 15 سم إلى ملصق A0، بدقة تصل إلى 300 dpi.","مجاني. بلا حساب ولا فترة تجريبية ولا نسخة مدفوعة."]}</script>
+<!-- /seo -->
+<link rel="icon" href="../icon.svg">
+<link rel="stylesheet" href="../style.css">
+<script type="module" src="../app.js"></script>
+</head>
+<body>
+<form id="panel" autocomplete="off">
+  <header>
+    <div class="top">
+      <h1><img src="../logo.svg" alt="PhotoMosaic"> <span data-t="h1">أنشئ فسيفساء الصور مجانًا</span></h1>
+      <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
+    </div>
+    <div class="top">
+      <p data-t="privacy">بلا إعلانات، بلا رفع، بلا حساب. تبقى صورك على هذا الجهاز.</p>
+      <button type="button" id="guideOpen" data-t="guide">الدليل</button>
+    </div>
+  </header>
+
+  <label class="drop" id="mainDrop">
+    <input type="file" id="mainFile" accept="image/*">
+    <canvas id="mainThumb" width="1" height="1" hidden></canvas>
+    <span id="mainLabel"></span>
+  </label>
+
+  <fieldset>
+    <legend data-t="output">الإخراج</legend>
+    <label><span data-t="format">المقاس</span><select id="format"></select></label>
+    <div class="row" id="customRow" hidden>
+      <label><span data-t="width">العرض</span><input type="number" id="cw" min="1" value="40" step="any"></label>
+      <label><span data-t="height">الارتفاع</span><input type="number" id="ch" min="1" value="30" step="any"></label>
+      <label><span data-t="unit">الوحدة</span><select id="unit"><option value="cm" data-t="cm">سم</option><option>px</option></select></label>
+    </div>
+    <label id="longRow"><span data-t="longSide">الضلع الطويل بالسنتيمتر</span><input type="number" id="long" min="1" value="40" step="any"></label>
+    <div class="row">
+      <label id="orientRow"><span data-t="orient">الاتجاه</span><select id="orient"><option value="auto" data-t="orientAuto">مثل الصورة الرئيسية</option><option value="l" data-t="landscape">أفقي</option><option value="p" data-t="portrait">عمودي</option></select></label>
+      <label id="dpiRow"><span data-t="dpi">الدقة</span><select id="dpi"><option value="300">&#x2066;300 dpi&#x2069;</option><option value="200">&#x2066;200 dpi&#x2069;</option><option value="150">&#x2066;150 dpi&#x2069;</option></select></label>
+    </div>
+    <label id="posRow"><span data-t="pos">تحريك الاقتصاص</span><input type="range" id="pos" min="0" max="100" value="50" dir="ltr"></label>
+  </fieldset>
+
+  <fieldset>
+    <legend data-t="tiles">القطع</legend>
+    <label><span><span data-t="cols">القطع في كل صف</span> <output for="cols"></output></span><input type="range" id="cols" min="10" max="150" value="50"></label>
+    <label><span data-t="shape">الشكل</span><select id="aspect"><option value="1" data-shape="square 1:1"></option><option value="1.5" data-shape="landscape 3:2"></option><option value="1.3333" data-shape="landscape 4:3"></option><option value="0.75" data-shape="portrait 3:4"></option><option value="0.6667" data-shape="portrait 2:3"></option></select></label>
+    <div class="chips" role="group" aria-labelledby="sizesLabel">
+      <span id="sizesLabel" data-t="mix">إضافة قطع أكبر</span>
+      <label class="chip"><input type="checkbox" name="size" value="2"><span>2 × 2</span></label><label class="chip"><input type="checkbox" name="size" value="3"><span>3 × 3</span></label><label class="chip"><input type="checkbox" name="size" value="4"><span>4 × 4</span></label>
+    </div>
+    <label id="shareRow" hidden><span><span data-t="share">مساحة القطع الكبيرة</span> <output for="share"></output></span><input type="range" id="share" min="5" max="100" value="50"></label>
+    <label><span><span data-t="tilt">إمالة الصور</span> <output for="tilt"></output></span><input type="range" id="tilt" min="0" max="30" value="0"></label>
+    <div class="chips" role="radiogroup" aria-labelledby="brushLabel">
+      <span id="brushLabel" data-t="brush">وضع القطع بالنقر</span>
+      <label class="chip"><input type="radio" name="brush" value="0" checked><span data-t="off">إيقاف</span></label><label class="chip"><input type="radio" name="brush" value="1"><span>1 × 1</span></label><label class="chip"><input type="radio" name="brush" value="2"><span>2 × 2</span></label><label class="chip"><input type="radio" name="brush" value="3"><span>3 × 3</span></label><label class="chip"><input type="radio" name="brush" value="4"><span>4 × 4</span></label>
+    </div>
+    <p id="brushHint" hidden data-t="brushHint">انقر على المعاينة لوضع قطعة. انقر على قطعة موضوعة بالحجم نفسه لإزالتها.</p>
+    <button type="button" id="unpin" hidden></button>
+    <p id="tileInfo"></p>
+  </fieldset>
+
+  <fieldset>
+    <legend data-t="match">المطابقة مع الصورة الرئيسية</legend>
+    <label><span><span data-t="bright">السطوع</span> <output for="bright"></output></span><input type="range" id="bright" min="0" max="100" value="80"></label>
+    <label><span><span data-t="colour">اللون</span> <output for="colour"></output></span><input type="range" id="colour" min="0" max="100" value="0"></label>
+  </fieldset>
+
+  <footer>
+    <button type="button" id="save" disabled data-t="save">حفظ الفسيفساء</button>
+    <button type="button" id="shuffle" disabled data-t="shuffle">إعادة الخلط</button>
+    <p id="status" role="status"></p>
+  </footer>
+</form>
+
+<main>
+  <section id="stage" data-aria="preview">
+    <div id="sheet">
+      <span id="dimW"></span><span id="dimH"></span>
+      <canvas id="preview" role="img" data-aria="previewAlt"></canvas>
+      <div id="marks" aria-hidden="true"></div><div id="ghost" aria-hidden="true" hidden></div>
+    </div>
+  </section>
+  <button type="button" id="zoom" aria-pressed="false"></button>
+
+  <section id="library" data-aria="photos">
+    <div class="bar">
+      <label class="button" id="add"><input type="file" id="libFiles" accept="image/*,.zip,application/zip" multiple><span data-t="add">إضافة صور</span></label>
+      <p id="libInfo" role="status"></p>
+      <button type="button" id="clear" hidden data-t="clear">إزالة الكل</button>
+    </div>
+    <progress id="progress" hidden data-aria="reading"></progress>
+    <div id="thumbs"></div>
+    <details id="dupes" hidden><summary></summary><p data-t="dupesHint">انقر على صورة لإضافتها رغم ذلك.</p><div id="dupeThumbs"></div></details>
+  </section>
+</main>
+
+<dialog id="guide" aria-labelledby="guideTitle">
+  <form method="dialog"><h2 id="guideTitle" data-t="guide">الدليل</h2><button data-t="close">إغلاق</button></form>
+
+  <section id="film">
+    <h3 data-t="hHow">كيف تصنع فسيفساء</h3>
+    <canvas width="720" height="540" aria-hidden="true"></canvas>
+    <ol><li><button type="button" data-t="how1"><b>اختر الصورة الرئيسية.</b> استخدم الحقل في أعلى الإعدادات. أفضل النتائج تأتي من موضوع واضح بتباين قوي بين الضوء والظل، مثل وجه.</button></li><li><button type="button" data-t="how2"><b>أضف الصور.</b> اختر صورًا أو ملفات ZIP كاملة أو اسحبها. تُستبعد الصور المكررة الواضحة، وتجدها أسفل الصور ويمكنك استعادتها بنقرة.</button></li><li><button type="button" data-t="how3"><b>اضبط الإعدادات.</b> تعرض المعاينة كل تغيير. زر «تكبير» يقربها.</button></li><li><button type="button" data-t="how4"><b>احفظ الفسيفساء.</b> تحصل على ملف JPEG بالدقة الكاملة. بعدها يمكنك استبدال الصورة الرئيسية أو بعض الصور وحفظ الفسيفساء التالية.</button></li></ol>
+  </section>
+
+  <h3 data-t="hWhy">لماذا PhotoMosaic</h3>
+  <ul><li data-t="why1"><b>بلا إعلانات.</b> لا لافتات إعلانية ولا أدوات تتبع ولا علامة مائية. ترى صورك فقط.</li><li data-t="why2"><b>محلي.</b> يُجري جهازك كل العمليات الحسابية داخل المتصفح. لا حاجة إلى تثبيت أي شيء.</li><li data-t="why3"><b>خاص.</b> لا تُرفع صورك أبدًا. بل إن الصفحة تطلب من المتصفح حظر أي نقل للبيانات.</li><li data-t="why4"><b>قوي.</b> مئات الصور وملفات ZIP كاملة وكتل بأحجام مختلفة وصور مائلة. الحد الوحيد هو ذاكرة جهازك.</li><li data-t="why5"><b>جاهز للطباعة.</b> من صورة بمقاس 10 × 15 سم إلى ملصق A0، بدقة تصل إلى 300 dpi.</li><li data-t="why6"><b>مجاني.</b> بلا حساب ولا فترة تجريبية ولا نسخة مدفوعة.</li></ul>
+
+  <h3 data-t="hSet">أهم الإعدادات</h3>
+  <dl>
+    <div><dt data-t="fmtRes">المقاس والدقة</dt><dd data-demo="format"></dd><dd data-t="dFormat">مقاس الطباعة بالسنتيمتر أو مقاس الشاشة بالبكسل. دقة 300 dpi تناسب كل ما يُرى من قرب. للملصقات الكبيرة تكفي 150 إلى 200 dpi.</dd></div>
+    <div><dt data-t="cols">القطع في كل صف</dt><dd data-demo="cols"></dd><dd data-t="dCols">كلما زادت القطع ظهرت الصورة الرئيسية بتفاصيل أدق، وكلما قلت سهل تمييز كل صورة.</dd></div>
+    <div><dt data-t="mix">إضافة قطع أكبر</dt><dd data-demo="mix"></dd><dd data-t="dMix">يضيف صورًا بضلع أطول مرتين أو ثلاثًا أو أربعًا. تحدد المساحة كميتها. توضع القطع الكبيرة غالبًا في الأجزاء الهادئة من الصورة الرئيسية.</dd></div>
+    <div><dt data-t="tilt">إمالة الصور</dt><dd data-demo="tilt"></dd><dd data-t="dTilt">يميل كل صورة عشوائيًا حتى هذه الزاوية، فتتراكب مثل صور مطبوعة متناثرة. عند 0° تبقى مستقيمة. الإمالة الكبيرة تجعل الصورة الرئيسية أقل وضوحًا.</dd></div>
+    <div><dt data-t="brush">وضع القطع بالنقر</dt><dd data-demo="brush"></dd><dd data-t="dBrush">اختر حجمًا وانقر على المعاينة لتثبيت قطعة هناك. نقرة أخرى تزيلها. بحجم 1 × 1 يبقى الموضع دقيقًا، مثل العينين. من لوحة المفاتيح استخدم الأسهم وEnter. تبقى القطع الموضوعة بعد «إعادة الخلط».</dd></div>
+    <div><dt data-t="bright">السطوع</dt><dd data-demo="bright"></dd><dd data-t="dBright">يطابق كل صورة مع سطوع الصورة الرئيسية. القيمة الأعلى توضح الموضوع، والأدنى تبقي الصور أقرب إلى طبيعتها.</dd></div>
+    <div><dt data-t="colour">اللون</dt><dd data-demo="colour"></dd><dd data-t="dColour">يلوّن الصور بألوان الصورة الرئيسية. عند 0% تحتفظ بألوانها.</dd></div>
+    <div><dt data-t="shuffle">إعادة الخلط</dt><dd data-demo="shuffle"></dd><dd data-t="dShuffle">يعيد توزيع الصور. تبقى كل الإعدادات كما هي.</dd></div>
+  </dl>
+
+  <h3 data-t="hArchive">احصل على صورك في ملف مضغوط</h3>
+  <div data-demo="archive"></div>
+  <p data-t="archive">نزّل مجموعتك بصيغة ZIP على الكمبيوتر واختر الملف هنا من «إضافة صور». لا حاجة إلى فك الضغط، ويمكن اختيار عدة ملفات ZIP معًا. قد تتغير أسماء القوائم.</p>
+  <details>
+    <summary data-t="google">صور Google</summary>
+    <p><b data-t="album">ألبوم أو صور محددة</b></p><ol><li data-t="gAlbum1">افتح <a href="https://photos.google.com" target="_blank" rel="noreferrer" dir="ltr">photos.google.com</a>.</li><li data-t="gAlbum2">افتح الألبوم وانقر على النقاط الثلاث في الأعلى ثم اختر تنزيل الكل. أو حدد بعض الصور ونزّلها من القائمة نفسها.</li></ol>
+    <p><b data-t="all">المجموعة كاملة</b></p><ol><li data-t="gAll1">افتح <a href="https://takeout.google.com" target="_blank" rel="noreferrer" dir="ltr">takeout.google.com</a> وألغِ تحديد كل المنتجات ثم حدد صور Google فقط. يمكنك اختيار ألبومات معينة.</li><li data-t="gAll2">اختر ZIP كنوع للملف وابدأ التصدير.</li><li data-t="gAll3">ترسل Google رابطًا بالبريد الإلكتروني. تصل المجموعات الكبيرة في عدة ملفات ZIP.</li></ol>
+  </details>
+  <details>
+    <summary data-t="apple">صور Apple وiCloud</summary>
+    <p><b data-t="aMac">على Mac، ينتج JPEG لكل المتصفحات</b></p><ol><li data-t="aMac1">افتح ألبومًا في تطبيق الصور وحدد الكل بالضغط على ⌘A.</li><li data-t="aMac2">اختر ملف، ثم تصدير، ثم تصدير الصور، واضبط نوع الصورة على JPEG واحفظ في مجلد فارغ.</li><li data-t="aMac3">حدد هنا كل الصور في المجلد. أو اضغط المجلد بالنقر الأيمن في Finder واستخدم ملف ZIP.</li></ol>
+    <p><b data-t="aWeb">في المتصفح، وعلى Windows أيضًا</b></p><ol><li data-t="aWeb1">افتح <a href="https://icloud.com/photos" target="_blank" rel="noreferrer" dir="ltr">icloud.com/photos</a> وحدد الصور.</li><li data-t="aWeb2">انقر على رمز السحابة في الأعلى. إذا عرضت القائمة خيارات تنزيل أخرى فاختر الصيغة الأكثر توافقًا لتحصل على JPEG.</li></ol>
+    <p><b data-t="all">المجموعة كاملة</b></p><ol><li data-t="aAll1">افتح <a href="https://privacy.apple.com" target="_blank" rel="noreferrer" dir="ltr">privacy.apple.com</a> واطلب نسخة من بياناتك وحدد صور iCloud فقط.</li><li data-t="aAll2">توفر Apple الملفات بعد بضعة أيام. وهي تحوي النسخ الأصلية، لذا تكون صور iPhone غالبًا بصيغة HEIC.</li></ol>
+    <p><b data-t="aPhone">مباشرة على iPhone أو iPad</b></p><p data-t="aPhone1">افتح هذه الصفحة في Safari واختر الصور من مكتبتك. لا تحتاج إلى ملف مضغوط.</p>
+  </details>
+  <details>
+    <summary>OneDrive, Amazon Photos, Dropbox</summary>
+    <p data-t="other1">سجّل الدخول في المتصفح وحدد مجلدًا أو ألبومًا أو عدة صور واختر التنزيل. تحصل على ملف ZIP. ترفض الخدمات الكميات الكبيرة جدًا، فنزّلها على أجزاء.</p>
+  </details>
+  <p data-t="heic">متصفح Safari وحده يفتح صور HEIC. يتم تخطي الفيديوهات والملفات الأخرى في الملف المضغوط.</p>
+
+  <h3 data-t="hPrint">الطباعة لدى خدمة صور</h3>
+  <p data-t="print">اختر المقاس الذي ستطلبه من خدمة الصور وارفع إليها ملف JPEG المحفوظ. أوقف التحسين التلقائي لدى الخدمة وإلا غيّر الألوان المطابقة. تقص بعض الخدمات بضعة مليمترات من الحافة.</p>
+
+  <h3 data-t="hGood">من المفيد أن تعرف</h3>
+  <p data-t="good">عند إغلاق الصفحة أو إعادة تحميلها تختفي الصورة الرئيسية والصور، فاحفظ الفسيفساء أولًا. يعتمد عدد الصور وحجم المقاس على ذاكرة جهازك. يتحمل الكمبيوتر أكثر من الهاتف.</p>
+</dialog>
+</body>
+</html>

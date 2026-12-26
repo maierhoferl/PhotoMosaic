@@ -1,11 +1,16 @@
-# Fotomosaik
+# PhotoMosaic: Fotomosaik kostenlos erstellen
+
+**[Direkt im Browser öffnen](https://maierhoferl.github.io/PhotoMosaic/de/)** · [English](https://maierhoferl.github.io/PhotoMosaic/)
+
+**Werbefrei. Lokal. Privat. Leistungsstark.** Kein Upload, kein Konto, kein Wasserzeichen.
 
 Baut aus einem Hauptbild und beliebig vielen Fotos ein druckfähiges Mosaik. Alles läuft im Browser, kein Bild verlässt das Gerät.
 
 - Kacheln einheitlich oder gemischt mit größeren Blöcken (2 × 2, 3 × 3, 4 × 4), Flächenanteil einstellbar, einzelne Blöcke per Klick in die Vorschau setzbar
 - Fotos auf Wunsch zufällig gedreht und überlappend, wie lose hingelegte Abzüge
 - Fotos einzeln oder als ZIP (z. B. Export aus Google Fotos oder iCloud), Anleitung in der App
-- Oberfläche in 11 Sprachen (Englisch, Chinesisch, Hindi, Spanisch, Französisch, Arabisch, Bengalisch, Portugiesisch, Russisch, Urdu, Deutsch), Texte in `lang/`. Neue Sprache: Datei dort anlegen und in `i18n.js` eintragen
+- Oberfläche in 11 Sprachen (Englisch, Chinesisch, Hindi, Spanisch, Französisch, Arabisch, Bengalisch, Portugiesisch, Russisch, Urdu, Deutsch), Texte in `lang/`. Neue Sprache: Datei dort anlegen, in `i18n.js` eintragen, `node pages.mjs`
+- Suchmaschinen: `node pages.mjs` schreibt Texte und Meta-Angaben in `index.html`, eine Seite je Sprache (`de/`, `fr/` …) und `sitemap.xml`. Nach jeder Änderung an `index.html` oder `lang/` ausführen. Adresse der Website steht oben in `pages.mjs`
 - Fotozahl ohne festes Limit, Grenze ist der Arbeitsspeicher
 - Lokal starten: `python3 -m http.server`, dann http://localhost:8000 öffnen (per Doppelklick auf `index.html` laden die Module nicht)
 - Test: `node test.mjs`

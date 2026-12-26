@@ -2,7 +2,9 @@
 import assert from 'node:assert/strict';
 import { deflateRawSync } from 'node:zlib';
 import * as c from './core.js';
+import { readFileSync } from 'node:fs';
 import { listZipImages } from './zip.js';
+import { pages } from './pages.mjs';
 
 // crop
 assert.deepEqual(c.coverCrop(200, 100, 1, 0), { x: 0, y: 0, w: 100, h: 100 });
@@ -134,4 +136,6 @@ for (const head of [[0xFF, 0xD8, 0xFF, 0xE0, 0, 16, 0x4A, 0x46, 0x49, 0x46, 0, 1
   }
   await assert.rejects(listZipImages(new Blob(['nope'])));
 }
+// generated pages are up to date
+for (const [path, content] of await pages()) assert(readFileSync(new URL(path, import.meta.url), 'utf8') === content, `${path} is outdated, run: node pages.mjs`);
 console.log('ok');

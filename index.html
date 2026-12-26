@@ -5,8 +5,33 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- connect-src 'none': the browser itself blocks any upload -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
-<title>Photo mosaic</title>
-<meta name="description" content="Photo mosaics in print resolution, made entirely in your browser.">
+<!-- seo: written by pages.mjs -->
+<title>Photo Mosaic Maker: Free, Ad-Free, Private | PhotoMosaic</title>
+<meta name="description" content="Turn your photos into one big picture, ready to print up to A0. Free, without ads, upload or account. Everything runs locally in your browser.">
+<link rel="canonical" href="https://maierhoferl.github.io/PhotoMosaic/">
+<link rel="alternate" hreflang="en" href="https://maierhoferl.github.io/PhotoMosaic/">
+<link rel="alternate" hreflang="zh" href="https://maierhoferl.github.io/PhotoMosaic/zh/">
+<link rel="alternate" hreflang="hi" href="https://maierhoferl.github.io/PhotoMosaic/hi/">
+<link rel="alternate" hreflang="es" href="https://maierhoferl.github.io/PhotoMosaic/es/">
+<link rel="alternate" hreflang="fr" href="https://maierhoferl.github.io/PhotoMosaic/fr/">
+<link rel="alternate" hreflang="ar" href="https://maierhoferl.github.io/PhotoMosaic/ar/">
+<link rel="alternate" hreflang="bn" href="https://maierhoferl.github.io/PhotoMosaic/bn/">
+<link rel="alternate" hreflang="pt" href="https://maierhoferl.github.io/PhotoMosaic/pt/">
+<link rel="alternate" hreflang="ru" href="https://maierhoferl.github.io/PhotoMosaic/ru/">
+<link rel="alternate" hreflang="ur" href="https://maierhoferl.github.io/PhotoMosaic/ur/">
+<link rel="alternate" hreflang="de" href="https://maierhoferl.github.io/PhotoMosaic/de/">
+<link rel="alternate" hreflang="x-default" href="https://maierhoferl.github.io/PhotoMosaic/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PhotoMosaic">
+<meta property="og:title" content="Photo Mosaic Maker: Free, Ad-Free, Private | PhotoMosaic">
+<meta property="og:description" content="Turn your photos into one big picture, ready to print up to A0. Free, without ads, upload or account. Everything runs locally in your browser.">
+<meta property="og:url" content="https://maierhoferl.github.io/PhotoMosaic/">
+<meta property="og:image" content="https://maierhoferl.github.io/PhotoMosaic/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/","description":"Turn your photos into one big picture, ready to print up to A0. Free, without ads, upload or account. Everything runs locally in your browser.","inLanguage":"en","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["Ad-free. No banners, no trackers, no watermark. You see your pictures and nothing else.","Local. Your own device does all the computing, right in the browser. Nothing to install.","Private. Your pictures are never uploaded. The page even tells the browser to block every transfer.","Powerful. Hundreds of photos, whole ZIP archives, mixed block sizes, tilted prints. Only your device's memory sets the limit.","Ready to print. From a 10 × 15 cm print to an A0 poster, at up to 300 dpi.","Free. No account, no trial period, no paid version."]}</script>
+<!-- /seo -->
 <link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
@@ -15,12 +40,12 @@
 <form id="panel" autocomplete="off">
   <header>
     <div class="top">
-      <h1><img src="logo.svg" alt="PhotoMosaic"></h1>
+      <h1><img src="logo.svg" alt="PhotoMosaic"> <span data-t="h1">Free photo mosaic maker</span></h1>
       <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
     </div>
     <div class="top">
-      <p data-t="privacy"></p>
-      <button type="button" id="guideOpen" data-t="guide"></button>
+      <p data-t="privacy">No ads, no upload, no account. Your pictures stay on this device.</p>
+      <button type="button" id="guideOpen" data-t="guide">Guide</button>
     </div>
   </header>
 
@@ -31,49 +56,49 @@
   </label>
 
   <fieldset>
-    <legend data-t="output"></legend>
-    <label><span data-t="format"></span><select id="format"></select></label>
+    <legend data-t="output">Output</legend>
+    <label><span data-t="format">Format</span><select id="format"></select></label>
     <div class="row" id="customRow" hidden>
-      <label><span data-t="width"></span><input type="number" id="cw" min="1" value="40" step="any"></label>
-      <label><span data-t="height"></span><input type="number" id="ch" min="1" value="30" step="any"></label>
-      <label><span data-t="unit"></span><select id="unit"><option value="cm" data-t="cm"></option><option>px</option></select></label>
+      <label><span data-t="width">Width</span><input type="number" id="cw" min="1" value="40" step="any"></label>
+      <label><span data-t="height">Height</span><input type="number" id="ch" min="1" value="30" step="any"></label>
+      <label><span data-t="unit">Unit</span><select id="unit"><option value="cm" data-t="cm">cm</option><option>px</option></select></label>
     </div>
-    <label id="longRow"><span data-t="longSide"></span><input type="number" id="long" min="1" value="40" step="any"></label>
+    <label id="longRow"><span data-t="longSide">Long side in cm</span><input type="number" id="long" min="1" value="40" step="any"></label>
     <div class="row">
-      <label id="orientRow"><span data-t="orient"></span><select id="orient"><option value="auto" data-t="orientAuto"></option><option value="l" data-t="landscape"></option><option value="p" data-t="portrait"></option></select></label>
-      <label id="dpiRow"><span data-t="dpi"></span><select id="dpi"><option value="300">&#x2066;300 dpi&#x2069;</option><option value="200">&#x2066;200 dpi&#x2069;</option><option value="150">&#x2066;150 dpi&#x2069;</option></select></label>
+      <label id="orientRow"><span data-t="orient">Orientation</span><select id="orient"><option value="auto" data-t="orientAuto">Like picture</option><option value="l" data-t="landscape">Landscape</option><option value="p" data-t="portrait">Portrait</option></select></label>
+      <label id="dpiRow"><span data-t="dpi">Resolution</span><select id="dpi"><option value="300">&#x2066;300 dpi&#x2069;</option><option value="200">&#x2066;200 dpi&#x2069;</option><option value="150">&#x2066;150 dpi&#x2069;</option></select></label>
     </div>
-    <label id="posRow"><span data-t="pos"></span><input type="range" id="pos" min="0" max="100" value="50" dir="ltr"></label>
+    <label id="posRow"><span data-t="pos">Shift the crop</span><input type="range" id="pos" min="0" max="100" value="50" dir="ltr"></label>
   </fieldset>
 
   <fieldset>
-    <legend data-t="tiles"></legend>
-    <label><span><span data-t="cols"></span> <output for="cols"></output></span><input type="range" id="cols" min="10" max="150" value="50"></label>
-    <label><span data-t="shape"></span><select id="aspect"><option value="1" data-shape="square 1:1"></option><option value="1.5" data-shape="landscape 3:2"></option><option value="1.3333" data-shape="landscape 4:3"></option><option value="0.75" data-shape="portrait 3:4"></option><option value="0.6667" data-shape="portrait 2:3"></option></select></label>
+    <legend data-t="tiles">Tiles</legend>
+    <label><span><span data-t="cols">Tiles per row</span> <output for="cols"></output></span><input type="range" id="cols" min="10" max="150" value="50"></label>
+    <label><span data-t="shape">Shape</span><select id="aspect"><option value="1" data-shape="square 1:1"></option><option value="1.5" data-shape="landscape 3:2"></option><option value="1.3333" data-shape="landscape 4:3"></option><option value="0.75" data-shape="portrait 3:4"></option><option value="0.6667" data-shape="portrait 2:3"></option></select></label>
     <div class="chips" role="group" aria-labelledby="sizesLabel">
-      <span id="sizesLabel" data-t="mix"></span>
+      <span id="sizesLabel" data-t="mix">Mix in larger blocks</span>
       <label class="chip"><input type="checkbox" name="size" value="2"><span>2 × 2</span></label><label class="chip"><input type="checkbox" name="size" value="3"><span>3 × 3</span></label><label class="chip"><input type="checkbox" name="size" value="4"><span>4 × 4</span></label>
     </div>
-    <label id="shareRow" hidden><span><span data-t="share"></span> <output for="share"></output></span><input type="range" id="share" min="5" max="100" value="50"></label>
-    <label><span><span data-t="tilt"></span> <output for="tilt"></output></span><input type="range" id="tilt" min="0" max="30" value="0"></label>
+    <label id="shareRow" hidden><span><span data-t="share">Area of large blocks</span> <output for="share"></output></span><input type="range" id="share" min="5" max="100" value="50"></label>
+    <label><span><span data-t="tilt">Tilt photos</span> <output for="tilt"></output></span><input type="range" id="tilt" min="0" max="30" value="0"></label>
     <div class="chips" role="radiogroup" aria-labelledby="brushLabel">
-      <span id="brushLabel" data-t="brush"></span>
-      <label class="chip"><input type="radio" name="brush" value="0" checked><span data-t="off"></span></label><label class="chip"><input type="radio" name="brush" value="1"><span>1 × 1</span></label><label class="chip"><input type="radio" name="brush" value="2"><span>2 × 2</span></label><label class="chip"><input type="radio" name="brush" value="3"><span>3 × 3</span></label><label class="chip"><input type="radio" name="brush" value="4"><span>4 × 4</span></label>
+      <span id="brushLabel" data-t="brush">Place blocks by click</span>
+      <label class="chip"><input type="radio" name="brush" value="0" checked><span data-t="off">Off</span></label><label class="chip"><input type="radio" name="brush" value="1"><span>1 × 1</span></label><label class="chip"><input type="radio" name="brush" value="2"><span>2 × 2</span></label><label class="chip"><input type="radio" name="brush" value="3"><span>3 × 3</span></label><label class="chip"><input type="radio" name="brush" value="4"><span>4 × 4</span></label>
     </div>
-    <p id="brushHint" hidden data-t="brushHint"></p>
+    <p id="brushHint" hidden data-t="brushHint">Click the preview to place a block. Click a placed block of the same size to remove it.</p>
     <button type="button" id="unpin" hidden></button>
     <p id="tileInfo"></p>
   </fieldset>
 
   <fieldset>
-    <legend data-t="match"></legend>
-    <label><span><span data-t="bright"></span> <output for="bright"></output></span><input type="range" id="bright" min="0" max="100" value="80"></label>
-    <label><span><span data-t="colour"></span> <output for="colour"></output></span><input type="range" id="colour" min="0" max="100" value="0"></label>
+    <legend data-t="match">Match to main picture</legend>
+    <label><span><span data-t="bright">Brightness</span> <output for="bright"></output></span><input type="range" id="bright" min="0" max="100" value="80"></label>
+    <label><span><span data-t="colour">Colour</span> <output for="colour"></output></span><input type="range" id="colour" min="0" max="100" value="0"></label>
   </fieldset>
 
   <footer>
-    <button type="button" id="save" disabled data-t="save"></button>
-    <button type="button" id="shuffle" disabled data-t="shuffle"></button>
+    <button type="button" id="save" disabled data-t="save">Save mosaic</button>
+    <button type="button" id="shuffle" disabled data-t="shuffle">Shuffle</button>
     <p id="status" role="status"></p>
   </footer>
 </form>
@@ -90,63 +115,66 @@
 
   <section id="library" data-aria="photos">
     <div class="bar">
-      <label class="button" id="add"><input type="file" id="libFiles" accept="image/*,.zip,application/zip" multiple><span data-t="add"></span></label>
+      <label class="button" id="add"><input type="file" id="libFiles" accept="image/*,.zip,application/zip" multiple><span data-t="add">Add photos</span></label>
       <p id="libInfo" role="status"></p>
-      <button type="button" id="clear" hidden data-t="clear"></button>
+      <button type="button" id="clear" hidden data-t="clear">Remove all</button>
     </div>
     <progress id="progress" hidden data-aria="reading"></progress>
     <div id="thumbs"></div>
-    <details id="dupes" hidden><summary></summary><p data-t="dupesHint"></p><div id="dupeThumbs"></div></details>
+    <details id="dupes" hidden><summary></summary><p data-t="dupesHint">Click a photo to add it anyway.</p><div id="dupeThumbs"></div></details>
   </section>
 </main>
 
 <dialog id="guide" aria-labelledby="guideTitle">
-  <form method="dialog"><h2 id="guideTitle" data-t="guide"></h2><button data-t="close"></button></form>
+  <form method="dialog"><h2 id="guideTitle" data-t="guide">Guide</h2><button data-t="close">Close</button></form>
 
   <section id="film">
-    <h3 data-t="hHow"></h3>
+    <h3 data-t="hHow">How to make a mosaic</h3>
     <canvas width="720" height="540" aria-hidden="true"></canvas>
-    <ol><li><button type="button" data-t="how1"></button></li><li><button type="button" data-t="how2"></button></li><li><button type="button" data-t="how3"></button></li><li><button type="button" data-t="how4"></button></li></ol>
+    <ol><li><button type="button" data-t="how1"><b>Choose main picture.</b> Use the field at the top of the settings. Clear subjects with strong light and dark contrast work best, such as a face.</button></li><li><button type="button" data-t="how2"><b>Add photos.</b> Choose pictures or whole ZIP files, or drag them in. Obvious duplicates are sorted out. You find them below the photos and can bring them back with a click.</button></li><li><button type="button" data-t="how3"><b>Adjust.</b> The preview shows every change. “Enlarge” brings it closer.</button></li><li><button type="button" data-t="how4"><b>Save mosaic.</b> You get a JPEG in full resolution. Then you can swap the main picture or single photos and save the next mosaic.</button></li></ol>
   </section>
 
-  <h3 data-t="hSet"></h3>
+  <h3 data-t="hWhy">Why PhotoMosaic</h3>
+  <ul><li data-t="why1"><b>Ad-free.</b> No banners, no trackers, no watermark. You see your pictures and nothing else.</li><li data-t="why2"><b>Local.</b> Your own device does all the computing, right in the browser. Nothing to install.</li><li data-t="why3"><b>Private.</b> Your pictures are never uploaded. The page even tells the browser to block every transfer.</li><li data-t="why4"><b>Powerful.</b> Hundreds of photos, whole ZIP archives, mixed block sizes, tilted prints. Only your device's memory sets the limit.</li><li data-t="why5"><b>Ready to print.</b> From a 10 × 15 cm print to an A0 poster, at up to 300 dpi.</li><li data-t="why6"><b>Free.</b> No account, no trial period, no paid version.</li></ul>
+
+  <h3 data-t="hSet">The main settings</h3>
   <dl>
-    <div><dt data-t="fmtRes"></dt><dd data-demo="format"></dd><dd data-t="dFormat"></dd></div>
-    <div><dt data-t="cols"></dt><dd data-demo="cols"></dd><dd data-t="dCols"></dd></div>
-    <div><dt data-t="mix"></dt><dd data-demo="mix"></dd><dd data-t="dMix"></dd></div>
-    <div><dt data-t="tilt"></dt><dd data-demo="tilt"></dd><dd data-t="dTilt"></dd></div>
-    <div><dt data-t="brush"></dt><dd data-demo="brush"></dd><dd data-t="dBrush"></dd></div>
-    <div><dt data-t="bright"></dt><dd data-demo="bright"></dd><dd data-t="dBright"></dd></div>
-    <div><dt data-t="colour"></dt><dd data-demo="colour"></dd><dd data-t="dColour"></dd></div>
-    <div><dt data-t="shuffle"></dt><dd data-demo="shuffle"></dd><dd data-t="dShuffle"></dd></div>
+    <div><dt data-t="fmtRes">Format and resolution</dt><dd data-demo="format"></dd><dd data-t="dFormat">Print size in cm or screen size in pixels. 300 dpi suits anything viewed up close. For large posters, 150 to 200 dpi is enough.</dd></div>
+    <div><dt data-t="cols">Tiles per row</dt><dd data-demo="cols"></dd><dd data-t="dCols">More tiles show the main picture in more detail, fewer tiles make the single photos easier to recognise.</dd></div>
+    <div><dt data-t="mix">Mix in larger blocks</dt><dd data-demo="mix"></dd><dd data-t="dMix">Adds photos at two, three or four times the edge length. The area setting controls how many. Large blocks prefer calm parts of the main picture.</dd></div>
+    <div><dt data-t="tilt">Tilt photos</dt><dd data-demo="tilt"></dd><dd data-t="dTilt">Turns each photo at random up to this angle, so they overlap like loose prints. At 0° they lie straight. A strong tilt makes the main picture less sharp.</dd></div>
+    <div><dt data-t="brush">Place blocks by click</dt><dd data-demo="brush"></dd><dd data-t="dBrush">Pick a size and click the preview to fix a block there. Another click removes it. Use 1 × 1 to keep a spot fine, such as eyes. On the keyboard, use the arrow keys and Enter. Placed blocks stay after “Shuffle”.</dd></div>
+    <div><dt data-t="bright">Brightness</dt><dd data-demo="bright"></dd><dd data-t="dBright">Matches each photo to the brightness of the main picture. Higher makes the subject clearer, lower keeps the photos more natural.</dd></div>
+    <div><dt data-t="colour">Colour</dt><dd data-demo="colour"></dd><dd data-t="dColour">Tints the photos in the colours of the main picture. At 0% they keep their own colours.</dd></div>
+    <div><dt data-t="shuffle">Shuffle</dt><dd data-demo="shuffle"></dd><dd data-t="dShuffle">Distributes the photos again. All settings stay.</dd></div>
   </dl>
 
-  <h3 data-t="hArchive"></h3>
+  <h3 data-t="hArchive">Get your photos as an archive</h3>
   <div data-demo="archive"></div>
-  <p data-t="archive"></p>
+  <p data-t="archive">Download your collection as a ZIP on a computer and choose the file here under “Add photos”. No need to unpack it, and several ZIP files work at once. Menu names may change.</p>
   <details>
-    <summary data-t="google"></summary>
-    <p><b data-t="album"></b></p><ol><li data-t="gAlbum1"></li><li data-t="gAlbum2"></li></ol>
-    <p><b data-t="all"></b></p><ol><li data-t="gAll1"></li><li data-t="gAll2"></li><li data-t="gAll3"></li></ol>
+    <summary data-t="google">Google Photos</summary>
+    <p><b data-t="album">An album or a selection</b></p><ol><li data-t="gAlbum1">Open <a href="https://photos.google.com" target="_blank" rel="noreferrer" dir="ltr">photos.google.com</a>.</li><li data-t="gAlbum2">Open the album, click the three dots at the top and choose “Download all”. Or select single photos and download them from the same menu.</li></ol>
+    <p><b data-t="all">The whole collection</b></p><ol><li data-t="gAll1">Open <a href="https://takeout.google.com" target="_blank" rel="noreferrer" dir="ltr">takeout.google.com</a>, deselect all products and tick only Google Photos. Pick single albums if you like.</li><li data-t="gAll2">Choose ZIP as the file type and start the export.</li><li data-t="gAll3">Google emails you a link. Large collections come in several ZIP files.</li></ol>
   </details>
   <details>
-    <summary data-t="apple"></summary>
-    <p><b data-t="aMac"></b></p><ol><li data-t="aMac1"></li><li data-t="aMac2"></li><li data-t="aMac3"></li></ol>
-    <p><b data-t="aWeb"></b></p><ol><li data-t="aWeb1"></li><li data-t="aWeb2"></li></ol>
-    <p><b data-t="all"></b></p><ol><li data-t="aAll1"></li><li data-t="aAll2"></li></ol>
-    <p><b data-t="aPhone"></b></p><p data-t="aPhone1"></p>
+    <summary data-t="apple">Apple Photos and iCloud</summary>
+    <p><b data-t="aMac">On a Mac, gives JPEG for every browser</b></p><ol><li data-t="aMac1">Open an album in the Photos app and select everything with ⌘A.</li><li data-t="aMac2">Choose File, Export, Export Photos, set the photo kind to JPEG and save to an empty folder.</li><li data-t="aMac3">Select all pictures in that folder here. Or right-click the folder in Finder, compress it and use the ZIP file.</li></ol>
+    <p><b data-t="aWeb">In the browser, also on Windows</b></p><ol><li data-t="aWeb1">Open <a href="https://icloud.com/photos" target="_blank" rel="noreferrer" dir="ltr">icloud.com/photos</a> and select the photos.</li><li data-t="aWeb2">Click the cloud icon at the top. If the menu offers more download options, take the most compatible format to get JPEG.</li></ol>
+    <p><b data-t="all">The whole collection</b></p><ol><li data-t="aAll1">Open <a href="https://privacy.apple.com" target="_blank" rel="noreferrer" dir="ltr">privacy.apple.com</a>, request a copy of your data and tick only iCloud Photos.</li><li data-t="aAll2">Apple provides the archives after a few days. They contain the originals, so iPhone photos are often HEIC.</li></ol>
+    <p><b data-t="aPhone">Directly on iPhone or iPad</b></p><p data-t="aPhone1">Open this page in Safari and choose the photos from your library. You don't need an archive.</p>
   </details>
   <details>
     <summary>OneDrive, Amazon Photos, Dropbox</summary>
-    <p data-t="other1"></p>
+    <p data-t="other1">Sign in with the browser, select a folder, an album or several photos and choose “Download”. You get a ZIP file. The services refuse very large amounts, so download those in parts.</p>
   </details>
-  <p data-t="heic"></p>
+  <p data-t="heic">Only Safari opens HEIC photos. Videos and other files in the archive are skipped.</p>
 
-  <h3 data-t="hPrint"></h3>
-  <p data-t="print"></p>
+  <h3 data-t="hPrint">Have it printed</h3>
+  <p data-t="print">Choose the format you will order from the photo service and upload the saved JPEG there. Turn off automatic image enhancement, or it will shift the matched colours. Some services trim a few millimetres at the edge.</p>
 
-  <h3 data-t="hGood"></h3>
-  <p data-t="good"></p>
+  <h3 data-t="hGood">Good to know</h3>
+  <p data-t="good">Closing or reloading the page removes the main picture and photos, so save your mosaic first. How many photos and how large a format you can use depends on your device's memory. A computer can handle more than a phone.</p>
 </dialog>
 </body>
 </html>

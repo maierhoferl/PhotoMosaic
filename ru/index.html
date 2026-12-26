@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- connect-src 'none': the browser itself blocks any upload -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<!-- seo: written by pages.mjs -->
+<title>Фотомозаика онлайн бесплатно и без рекламы | PhotoMosaic</title>
+<meta name="description" content="Соберите из своих фотографий одну большую картину для печати до формата A0. Бесплатно, без рекламы, загрузки и регистрации. Всё работает в браузере.">
+<link rel="canonical" href="https://maierhoferl.github.io/PhotoMosaic/ru/">
+<link rel="alternate" hreflang="en" href="https://maierhoferl.github.io/PhotoMosaic/">
+<link rel="alternate" hreflang="zh" href="https://maierhoferl.github.io/PhotoMosaic/zh/">
+<link rel="alternate" hreflang="hi" href="https://maierhoferl.github.io/PhotoMosaic/hi/">
+<link rel="alternate" hreflang="es" href="https://maierhoferl.github.io/PhotoMosaic/es/">
+<link rel="alternate" hreflang="fr" href="https://maierhoferl.github.io/PhotoMosaic/fr/">
+<link rel="alternate" hreflang="ar" href="https://maierhoferl.github.io/PhotoMosaic/ar/">
+<link rel="alternate" hreflang="bn" href="https://maierhoferl.github.io/PhotoMosaic/bn/">
+<link rel="alternate" hreflang="pt" href="https://maierhoferl.github.io/PhotoMosaic/pt/">
+<link rel="alternate" hreflang="ru" href="https://maierhoferl.github.io/PhotoMosaic/ru/">
+<link rel="alternate" hreflang="ur" href="https://maierhoferl.github.io/PhotoMosaic/ur/">
+<link rel="alternate" hreflang="de" href="https://maierhoferl.github.io/PhotoMosaic/de/">
+<link rel="alternate" hreflang="x-default" href="https://maierhoferl.github.io/PhotoMosaic/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PhotoMosaic">
+<meta property="og:title" content="Фотомозаика онлайн бесплатно и без рекламы | PhotoMosaic">
+<meta property="og:description" content="Соберите из своих фотографий одну большую картину для печати до формата A0. Бесплатно, без рекламы, загрузки и регистрации. Всё работает в браузере.">
+<meta property="og:url" content="https://maierhoferl.github.io/PhotoMosaic/ru/">
+<meta property="og:image" content="https://maierhoferl.github.io/PhotoMosaic/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/ru/","description":"Соберите из своих фотографий одну большую картину для печати до формата A0. Бесплатно, без рекламы, загрузки и регистрации. Всё работает в браузере.","inLanguage":"ru","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["Без рекламы. Ни баннеров, ни трекеров, ни водяных знаков. Вы видите только свои изображения.","Локально. Все вычисления выполняет ваше устройство прямо в браузере. Ничего не нужно устанавливать.","Конфиденциально. Ваши изображения никуда не загружаются. Страница даже предписывает браузеру блокировать любую передачу.","Мощно. Сотни фотографий, целые ZIP-архивы, блоки разных размеров, наклонённые снимки. Предел задаёт только память вашего устройства.","Готово к печати. От снимка 10 × 15 см до плаката A0, до 300 dpi.","Бесплатно. Без регистрации, пробного периода и платной версии."]}</script>
+<!-- /seo -->
+<link rel="icon" href="../icon.svg">
+<link rel="stylesheet" href="../style.css">
+<script type="module" src="../app.js"></script>
+</head>
+<body>
+<form id="panel" autocomplete="off">
+  <header>
+    <div class="top">
+      <h1><img src="../logo.svg" alt="PhotoMosaic"> <span data-t="h1">Создать фотомозаику бесплатно</span></h1>
+      <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
+    </div>
+    <div class="top">
+      <p data-t="privacy">Без рекламы, без загрузки на сервер, без регистрации. Ваши изображения остаются на этом устройстве.</p>
+      <button type="button" id="guideOpen" data-t="guide">Инструкция</button>
+    </div>
+  </header>
+
+  <label class="drop" id="mainDrop">
+    <input type="file" id="mainFile" accept="image/*">
+    <canvas id="mainThumb" width="1" height="1" hidden></canvas>
+    <span id="mainLabel"></span>
+  </label>
+
+  <fieldset>
+    <legend data-t="output">Результат</legend>
+    <label><span data-t="format">Формат</span><select id="format"></select></label>
+    <div class="row" id="customRow" hidden>
+      <label><span data-t="width">Ширина</span><input type="number" id="cw" min="1" value="40" step="any"></label>
+      <label><span data-t="height">Высота</span><input type="number" id="ch" min="1" value="30" step="any"></label>
+      <label><span data-t="unit">Единица</span><select id="unit"><option value="cm" data-t="cm">см</option><option>px</option></select></label>
+    </div>
+    <label id="longRow"><span data-t="longSide">Длинная сторона, см</span><input type="number" id="long" min="1" value="40" step="any"></label>
+    <div class="row">
+      <label id="orientRow"><span data-t="orient">Ориентация</span><select id="orient"><option value="auto" data-t="orientAuto">Как у главного</option><option value="l" data-t="landscape">Альбомная</option><option value="p" data-t="portrait">Портретная</option></select></label>
+      <label id="dpiRow"><span data-t="dpi">Разрешение</span><select id="dpi"><option value="300">&#x2066;300 dpi&#x2069;</option><option value="200">&#x2066;200 dpi&#x2069;</option><option value="150">&#x2066;150 dpi&#x2069;</option></select></label>
+    </div>
+    <label id="posRow"><span data-t="pos">Сдвинуть кадр</span><input type="range" id="pos" min="0" max="100" value="50" dir="ltr"></label>
+  </fieldset>
+
+  <fieldset>
+    <legend data-t="tiles">Плитки</legend>
+    <label><span><span data-t="cols">Плиток в ряду</span> <output for="cols"></output></span><input type="range" id="cols" min="10" max="150" value="50"></label>
+    <label><span data-t="shape">Форма</span><select id="aspect"><option value="1" data-shape="square 1:1"></option><option value="1.5" data-shape="landscape 3:2"></option><option value="1.3333" data-shape="landscape 4:3"></option><option value="0.75" data-shape="portrait 3:4"></option><option value="0.6667" data-shape="portrait 2:3"></option></select></label>
+    <div class="chips" role="group" aria-labelledby="sizesLabel">
+      <span id="sizesLabel" data-t="mix">Добавить крупные блоки</span>
+      <label class="chip"><input type="checkbox" name="size" value="2"><span>2 × 2</span></label><label class="chip"><input type="checkbox" name="size" value="3"><span>3 × 3</span></label><label class="chip"><input type="checkbox" name="size" value="4"><span>4 × 4</span></label>
+    </div>
+    <label id="shareRow" hidden><span><span data-t="share">Площадь крупных блоков</span> <output for="share"></output></span><input type="range" id="share" min="5" max="100" value="50"></label>
+    <label><span><span data-t="tilt">Наклон фото</span> <output for="tilt"></output></span><input type="range" id="tilt" min="0" max="30" value="0"></label>
+    <div class="chips" role="radiogroup" aria-labelledby="brushLabel">
+      <span id="brushLabel" data-t="brush">Ставить блоки щелчком</span>
+      <label class="chip"><input type="radio" name="brush" value="0" checked><span data-t="off">Выкл.</span></label><label class="chip"><input type="radio" name="brush" value="1"><span>1 × 1</span></label><label class="chip"><input type="radio" name="brush" value="2"><span>2 × 2</span></label><label class="chip"><input type="radio" name="brush" value="3"><span>3 × 3</span></label><label class="chip"><input type="radio" name="brush" value="4"><span>4 × 4</span></label>
+    </div>
+    <p id="brushHint" hidden data-t="brushHint">Щёлкните по превью, чтобы поставить блок. Щёлкните по блоку того же размера, чтобы убрать его.</p>
+    <button type="button" id="unpin" hidden></button>
+    <p id="tileInfo"></p>
+  </fieldset>
+
+  <fieldset>
+    <legend data-t="match">Подгонка под главное изображение</legend>
+    <label><span><span data-t="bright">Яркость</span> <output for="bright"></output></span><input type="range" id="bright" min="0" max="100" value="80"></label>
+    <label><span><span data-t="colour">Цвет</span> <output for="colour"></output></span><input type="range" id="colour" min="0" max="100" value="0"></label>
+  </fieldset>
+
+  <footer>
+    <button type="button" id="save" disabled data-t="save">Сохранить мозаику</button>
+    <button type="button" id="shuffle" disabled data-t="shuffle">Перемешать</button>
+    <p id="status" role="status"></p>
+  </footer>
+</form>
+
+<main>
+  <section id="stage" data-aria="preview">
+    <div id="sheet">
+      <span id="dimW"></span><span id="dimH"></span>
+      <canvas id="preview" role="img" data-aria="previewAlt"></canvas>
+      <div id="marks" aria-hidden="true"></div><div id="ghost" aria-hidden="true" hidden></div>
+    </div>
+  </section>
+  <button type="button" id="zoom" aria-pressed="false"></button>
+
+  <section id="library" data-aria="photos">
+    <div class="bar">
+      <label class="button" id="add"><input type="file" id="libFiles" accept="image/*,.zip,application/zip" multiple><span data-t="add">Добавить фото</span></label>
+      <p id="libInfo" role="status"></p>
+      <button type="button" id="clear" hidden data-t="clear">Убрать все</button>
+    </div>
+    <progress id="progress" hidden data-aria="reading"></progress>
+    <div id="thumbs"></div>
+    <details id="dupes" hidden><summary></summary><p data-t="dupesHint">Щёлкните по фото, чтобы всё же добавить его.</p><div id="dupeThumbs"></div></details>
+  </section>
+</main>
+
+<dialog id="guide" aria-labelledby="guideTitle">
+  <form method="dialog"><h2 id="guideTitle" data-t="guide">Инструкция</h2><button data-t="close">Закрыть</button></form>
+
+  <section id="film">
+    <h3 data-t="hHow">Как сделать мозаику</h3>
+    <canvas width="720" height="540" aria-hidden="true"></canvas>
+    <ol><li><button type="button" data-t="how1"><b>Выберите главное изображение.</b> Поле находится вверху настроек. Лучше всего подходят чёткие сюжеты с сильным контрастом света и тени, например лицо.</button></li><li><button type="button" data-t="how2"><b>Добавьте фото.</b> Выберите изображения или целые ZIP-файлы либо перетащите их. Явные дубликаты отсеиваются. Они лежат под фотографиями, их можно вернуть щелчком.</button></li><li><button type="button" data-t="how3"><b>Настройте.</b> Превью показывает каждое изменение. «Увеличить» приближает его.</button></li><li><button type="button" data-t="how4"><b>Сохраните мозаику.</b> Вы получите JPEG в полном разрешении. Затем можно заменить главное изображение или отдельные фото и сохранить следующую мозаику.</button></li></ol>
+  </section>
+
+  <h3 data-t="hWhy">Почему PhotoMosaic</h3>
+  <ul><li data-t="why1"><b>Без рекламы.</b> Ни баннеров, ни трекеров, ни водяных знаков. Вы видите только свои изображения.</li><li data-t="why2"><b>Локально.</b> Все вычисления выполняет ваше устройство прямо в браузере. Ничего не нужно устанавливать.</li><li data-t="why3"><b>Конфиденциально.</b> Ваши изображения никуда не загружаются. Страница даже предписывает браузеру блокировать любую передачу.</li><li data-t="why4"><b>Мощно.</b> Сотни фотографий, целые ZIP-архивы, блоки разных размеров, наклонённые снимки. Предел задаёт только память вашего устройства.</li><li data-t="why5"><b>Готово к печати.</b> От снимка 10 × 15 см до плаката A0, до 300 dpi.</li><li data-t="why6"><b>Бесплатно.</b> Без регистрации, пробного периода и платной версии.</li></ul>
+
+  <h3 data-t="hSet">Основные настройки</h3>
+  <dl>
+    <div><dt data-t="fmtRes">Формат и разрешение</dt><dd data-demo="format"></dd><dd data-t="dFormat">Размер печати в см или размер экрана в пикселях. 300 dpi подходят для всего, что рассматривают вблизи. Для больших постеров хватит 150–200 dpi.</dd></div>
+    <div><dt data-t="cols">Плиток в ряду</dt><dd data-demo="cols"></dd><dd data-t="dCols">Чем больше плиток, тем точнее главное изображение; чем меньше, тем лучше видны отдельные фото.</dd></div>
+    <div><dt data-t="mix">Добавить крупные блоки</dt><dd data-demo="mix"></dd><dd data-t="dMix">Добавляет фото со стороной в два, три или четыре раза длиннее. Площадь определяет их количество. Крупные блоки чаще попадают в спокойные участки главного изображения.</dd></div>
+    <div><dt data-t="tilt">Наклон фото</dt><dd data-demo="tilt"></dd><dd data-t="dTilt">Поворачивает каждое фото случайно в пределах этого угла, и они перекрываются, как рассыпанные снимки. При 0° они лежат ровно. Сильный наклон делает главное изображение менее чётким.</dd></div>
+    <div><dt data-t="brush">Ставить блоки щелчком</dt><dd data-demo="brush"></dd><dd data-t="dBrush">Выберите размер и щёлкните по превью, чтобы закрепить там блок. Ещё один щелчок убирает его. Размер 1 × 1 сохраняет детали, например глаза. С клавиатуры: стрелки и Enter. Поставленные блоки остаются и после «Перемешать».</dd></div>
+    <div><dt data-t="bright">Яркость</dt><dd data-demo="bright"></dd><dd data-t="dBright">Подгоняет каждое фото под яркость главного изображения. Выше — сюжет чётче, ниже — фото естественнее.</dd></div>
+    <div><dt data-t="colour">Цвет</dt><dd data-demo="colour"></dd><dd data-t="dColour">Окрашивает фото в цвета главного изображения. При 0 % они сохраняют свои цвета.</dd></div>
+    <div><dt data-t="shuffle">Перемешать</dt><dd data-demo="shuffle"></dd><dd data-t="dShuffle">Распределяет фото заново. Все настройки сохраняются.</dd></div>
+  </dl>
+
+  <h3 data-t="hArchive">Как получить свои фото архивом</h3>
+  <div data-demo="archive"></div>
+  <p data-t="archive">Скачайте коллекцию на компьютере в формате ZIP и выберите файл здесь через «Добавить фото». Распаковывать не нужно, можно сразу несколько ZIP. Названия меню могут меняться.</p>
+  <details>
+    <summary data-t="google">Google Фото</summary>
+    <p><b data-t="album">Альбом или выбранные фото</b></p><ol><li data-t="gAlbum1">Откройте <a href="https://photos.google.com" target="_blank" rel="noreferrer" dir="ltr">photos.google.com</a>.</li><li data-t="gAlbum2">Откройте альбом, нажмите на три точки вверху и выберите «Скачать все». Или отметьте отдельные фото и скачайте их через то же меню.</li></ol>
+    <p><b data-t="all">Вся коллекция</b></p><ol><li data-t="gAll1">Откройте <a href="https://takeout.google.com" target="_blank" rel="noreferrer" dir="ltr">takeout.google.com</a>, снимите выбор со всех продуктов и отметьте только Google Фото. При желании выберите отдельные альбомы.</li><li data-t="gAll2">Выберите тип файла ZIP и запустите экспорт.</li><li data-t="gAll3">Google пришлёт ссылку по почте. Большие коллекции приходят в нескольких ZIP-файлах.</li></ol>
+  </details>
+  <details>
+    <summary data-t="apple">Фото Apple и iCloud</summary>
+    <p><b data-t="aMac">На Mac, даёт JPEG для любого браузера</b></p><ol><li data-t="aMac1">Откройте альбом в приложении «Фото» и выделите всё клавишами ⌘A.</li><li data-t="aMac2">Выберите «Файл», «Экспортировать», «Экспортировать фото», укажите тип JPEG и сохраните в пустую папку.</li><li data-t="aMac3">Выберите здесь все изображения из папки. Или сожмите папку правым щелчком в Finder и возьмите ZIP-файл.</li></ol>
+    <p><b data-t="aWeb">В браузере, в том числе в Windows</b></p><ol><li data-t="aWeb1">Откройте <a href="https://icloud.com/photos" target="_blank" rel="noreferrer" dir="ltr">icloud.com/photos</a> и выделите фото.</li><li data-t="aWeb2">Нажмите на значок облака вверху. Если меню предлагает другие варианты загрузки, возьмите самый совместимый формат, чтобы получить JPEG.</li></ol>
+    <p><b data-t="all">Вся коллекция</b></p><ol><li data-t="aAll1">Откройте <a href="https://privacy.apple.com" target="_blank" rel="noreferrer" dir="ltr">privacy.apple.com</a>, запросите копию данных и отметьте только Фото iCloud.</li><li data-t="aAll2">Apple предоставит архивы через несколько дней. В них оригиналы, поэтому фото с iPhone часто в HEIC.</li></ol>
+    <p><b data-t="aPhone">Прямо на iPhone или iPad</b></p><p data-t="aPhone1">Откройте эту страницу в Safari и выберите фото из медиатеки. Архив не нужен.</p>
+  </details>
+  <details>
+    <summary>OneDrive, Amazon Photos, Dropbox</summary>
+    <p data-t="other1">Войдите через браузер, выделите папку, альбом или несколько фото и выберите «Скачать». Вы получите ZIP-файл. Очень большие объёмы сервисы отклоняют, скачивайте их по частям.</p>
+  </details>
+  <p data-t="heic">Фото HEIC открывает только Safari. Видео и другие файлы в архиве пропускаются.</p>
+
+  <h3 data-t="hPrint">Заказать печать</h3>
+  <p data-t="print">Выберите формат, который закажете в фотосервисе, и загрузите туда сохранённый JPEG. Отключите автоулучшение, иначе оно сместит подобранные цвета. Некоторые сервисы обрезают по краям несколько миллиметров.</p>
+
+  <h3 data-t="hGood">Полезно знать</h3>
+  <p data-t="good">После закрытия или перезагрузки страницы главное изображение и фото исчезнут, поэтому сначала сохраните мозаику. Число фото и размер формата зависят от памяти устройства. Компьютер справится с большим объёмом, чем телефон.</p>
+</dialog>
+</body>
+</html>
