@@ -17,6 +17,8 @@ export default {
   cropHint: "Faites glisser le cadre, ou cliquez dessus et utilisez les flèches du clavier.",
   fmtMain: "Proportions de l’image principale", fmtCustom: "Taille personnalisée", fmtPrint: "Tirage photo et poster", fmtScreen: "Écran", square: "Carré",
   tiles: "Tuiles", cols: "Tuiles par rangée", shape: "Forme", blocks: "Blocs", mix: "Mélanger de plus grands blocs", share: "Surface des grands blocs", tilt: "Incliner les photos",
+  center: "Centrer sur les visages et les détails", shift: "Déplacer le cadrage de {name}",
+  centerHint: "Évite de couper les visages. Cliquez sur une photo de la liste pour déplacer vous-même son cadrage.",
   brush: "Placer des blocs d’un clic", off: "Non",
   brushHint: "Cliquez dans l’aperçu pour placer un bloc. Cliquez sur un bloc placé de même taille pour le retirer.",
   unpin: "Retirer les blocs placés ({n})", infoEach: "Tuiles : {n}, chacune {a}", infoRange: "Tuiles : {n}, de {a} à {b}",

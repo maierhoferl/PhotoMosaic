@@ -17,6 +17,8 @@ export default {
   cropHint: "Rahmen ziehen oder nach einem Klick darauf mit den Pfeiltasten verschieben.",
   fmtMain: "Seitenverhältnis des Hauptbilds", fmtCustom: "Eigenes Maß", fmtPrint: "Fotoabzug und Poster", fmtScreen: "Bildschirm", square: "Quadrat",
   tiles: "Kacheln", cols: "Kacheln pro Reihe", shape: "Form", blocks: "Blöcke", mix: "Größere Blöcke einmischen", share: "Flächenanteil großer Blöcke", tilt: "Fotos drehen",
+  center: "Auf Gesichter und Details zentrieren", shift: "Ausschnitt von {name} verschieben",
+  centerHint: "Damit Gesichter nicht abgeschnitten werden. Ein Klick auf ein Foto in der Liste lässt dich den Ausschnitt selbst verschieben.",
   brush: "Blöcke per Klick setzen", off: "Aus",
   brushHint: "Klick in die Vorschau setzt einen Block. Klick auf einen gesetzten Block gleicher Größe entfernt ihn.",
   unpin: "Gesetzte Blöcke entfernen ({n})", infoEach: "Kacheln: {n}, je {a}", infoRange: "Kacheln: {n}, von {a} bis {b}",

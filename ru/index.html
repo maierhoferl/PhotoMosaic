@@ -32,15 +32,15 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/ru/","description":"Соберите из своих фотографий одну большую картину для печати до формата A0. Бесплатно, без рекламы, загрузки и регистрации. Всё работает в браузере.","inLanguage":"ru","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["Без рекламы. Ни баннеров, ни трекеров, ни водяных знаков. Вы видите только свои изображения.","Локально. Все вычисления выполняет ваше устройство прямо в браузере. Ничего не нужно устанавливать.","Конфиденциально. Ваши изображения никуда не загружаются. Страница даже предписывает браузеру блокировать любую передачу.","Мощно. Сотни фотографий, целые ZIP-архивы, блоки разных размеров, наклонённые снимки. Предел задаёт только память вашего устройства.","Готово к печати. От снимка 10 × 15 см до плаката A0, до 300 dpi.","Бесплатно. Без регистрации, пробного периода и платной версии."]}</script>
 <!-- /seo -->
-<link rel="icon" href="../icon.svg?v=00f70515">
-<link rel="stylesheet" href="../style.css?v=00f70515">
-<script type="module" src="../app.js?v=00f70515"></script>
+<link rel="icon" href="../icon.svg?v=27b5fde2">
+<link rel="stylesheet" href="../style.css?v=27b5fde2">
+<script type="module" src="../app.js?v=27b5fde2"></script>
 </head>
 <body>
 <form id="panel" autocomplete="off">
   <header>
     <div class="top">
-      <h1><img src="../logo.svg?v=00f70515" alt="PhotoMosaic"> <span data-t="h1">Создать фотомозаику бесплатно</span></h1>
+      <h1><img src="../logo.svg?v=27b5fde2" alt="PhotoMosaic"> <span data-t="h1">Создать фотомозаику бесплатно</span></h1>
       <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
     </div>
     <div class="top">
@@ -82,6 +82,8 @@
     <legend data-t="tiles">Плитки</legend>
     <label><span><span data-t="cols">Плиток в ряду</span> <output for="cols"></output></span><input type="range" id="cols" min="10" max="150" value="20"></label>
     <label><span data-t="shape">Форма</span><select id="aspect"><option value="1" data-shape="square 1:1"></option><option value="1.5" data-shape="landscape 3:2"></option><option value="1.3333" data-shape="landscape 4:3"></option><option value="0.75" data-shape="portrait 3:4"></option><option value="0.6667" data-shape="portrait 2:3"></option></select></label>
+    <label class="check"><input type="checkbox" id="center" checked aria-describedby="centerHint"><span data-t="center">Центрировать по лицам и деталям</span></label>
+    <p id="centerHint" data-t="centerHint">Чтобы лица не обрезались. Щёлкните фото в списке, чтобы сдвинуть его кадр вручную.</p>
     <label><span><span data-t="tilt">Наклон фото</span> <output for="tilt"></output></span><input type="range" id="tilt" min="0" max="30" value="0"></label>
     <p id="tileInfo"></p>
   </fieldset>
@@ -207,8 +209,15 @@
 
 <dialog id="swapBox" aria-labelledby="swapTitle">
   <div class="bar"><h2 id="swapTitle" data-t="swapTitle">Другое фото для этой плитки</h2><button type="button" id="swapClose" data-t="close">Закрыть</button></div>
-  <div id="swapHead"><img id="swapNow" alt=""><div><p data-t="swapHint">Сначала самые подходящие. Выбранное фото останется здесь даже после «Перемешать».</p><button type="button" id="swapKeep" data-t="swapKeep">Оставить это фото здесь</button><button type="button" id="swapAuto" data-t="swapAuto">Выбирать автоматически</button></div></div>
+  <div id="swapHead"><img id="swapNow" alt=""><div><p data-t="swapHint">Сначала самые подходящие. Выбранное фото останется здесь даже после «Перемешать».</p><button type="button" id="swapKeep" data-t="swapKeep">Оставить это фото здесь</button><button type="button" id="swapAuto" data-t="swapAuto">Выбирать автоматически</button><button type="button" id="swapCrop" data-t="crop">Кадр</button></div></div>
   <div id="swapList"></div>
+</dialog>
+
+<dialog id="photoBox" aria-labelledby="photoTitle">
+  <div class="bar"><h2 id="photoTitle"></h2><button type="button" id="photoClose" data-t="close">Закрыть</button></div>
+  <div id="photoCrop"><img id="photoView" alt=""><div id="photoFrame" tabindex="0" role="group" data-aria="pos" aria-describedby="photoHint" autofocus></div></div>
+  <p id="photoHint" data-t="cropHint">Перетащите рамку или щёлкните по ней и двигайте клавишами со стрелками.</p>
+  <button type="button" id="photoReset" data-t="cropReset">Сбросить</button>
 </dialog>
 
 <dialog id="guide" aria-labelledby="guideTitle">

@@ -17,6 +17,8 @@ export default {
   cropHint: "拖动选框，或点击选框后用方向键移动。",
   fmtMain: "主图比例", fmtCustom: "自定义尺寸", fmtPrint: "照片冲印和海报", fmtScreen: "屏幕", square: "正方形",
   tiles: "拼块", cols: "每行拼块数", shape: "形状", blocks: "大拼块", mix: "混入更大的拼块", share: "大拼块所占面积", tilt: "旋转照片",
+  center: "以面部和细节为中心", shift: "移动 {name} 的裁剪位置",
+  centerHint: "避免面部被裁掉。点击列表中的照片可自行移动其裁剪位置。",
   brush: "点击放置拼块", off: "关",
   brushHint: "点击预览可放置拼块。点击已放置的同尺寸拼块可将其移除。",
   unpin: "移除已放置的拼块（{n}）", infoEach: "拼块：{n}，每块 {a}", infoRange: "拼块：{n}，{a} 至 {b}",

@@ -34,7 +34,7 @@ h1 { margin: 0; display: grid; gap: 14px; font: 600 18px/1.25 var(--display); }
 :lang(ur) h1 { line-height: 1.8; }
 h1 img { height: 60px; width: auto; }
 :lang(ur) h2 { line-height: 1.8; }
-header p, #tileInfo, #brushHint, #focusHint, #cropHint, #keepHint, #textHint, #textInside, #sheetsHint, #htmlHint, #repeatInfo { color: var(--pale); }
+header p, #tileInfo, #brushHint, #focusHint, #cropHint, #centerHint, #keepHint, #textHint, #textInside, #sheetsHint, #htmlHint, #repeatInfo { color: var(--pale); }
 header { display: grid; gap: 18px; padding: 0 14px 10px; }
 .top { display: flex; justify-content: space-between; align-items: center; gap: 14px; }
 .lang { position: relative; align-self: start; margin: -6px 0; margin-inline-end: -9px; display: grid; place-items: center; width: 40px; height: 36px; border: 1px solid transparent; border-radius: 4px; font-size: 24px; line-height: 1; }
@@ -49,9 +49,9 @@ fieldset label:not(.chip, .check) { display: grid; gap: 4px; min-width: 0; align
 label > span:has(output) { display: flex; justify-content: space-between; gap: 12px; }
 .row { display: flex; gap: 10px; } .row > * { flex: 1; min-width: 0; }
 #textEdit, #focusEdit { display: grid; gap: 14px; } #panel #focusMark[aria-pressed=true] { color: var(--lapis); background: #fff; } #textEdit #textColorRow { flex: 0 0 72px; }
-#cropBox { position: relative; overflow: hidden; justify-self: center; cursor: move; touch-action: none; }
+#cropBox, #photoCrop { position: relative; overflow: hidden; justify-self: center; cursor: move; touch-action: none; }
 #cropView { display: block; max-width: 100%; max-height: 260px; }
-#cropFrame { position: absolute; border: 2px solid #fff; box-shadow: 0 0 0 999px #000a; } #panel #cropFrame:focus-visible { outline: 2px solid var(--gold); outline-offset: -4px; }
+#cropFrame, #photoFrame { position: absolute; border: 2px solid #fff; box-shadow: 0 0 0 999px #000a; } #panel #cropFrame:focus-visible, #photoFrame:focus-visible { outline: 2px solid var(--gold); outline-offset: -4px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; } .chips > span { flex-basis: 100%; }
 .chip { position: relative; padding: 5px 9px; border: 1px solid var(--edge); border-radius: 4px; cursor: pointer; }
 .chip input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
@@ -103,9 +103,9 @@ body .marking #preview { touch-action: none; }
 progress { width: 100%; height: 8px; margin-top: 8px; accent-color: var(--lapis); }
 #thumbs, #dupeThumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 3px; } #thumbs:not(:empty), #dupeThumbs { margin-top: 12px; }
 #thumbs > div { content-visibility: auto; position: relative; aspect-ratio: 1; } #thumbs canvas, #dupeThumbs canvas { display: block; width: 100%; height: 100%; object-fit: cover; aspect-ratio: 1; }
-#thumbs button { position: absolute; top: 0; inset-inline-end: 0; width: 24px; height: 24px; padding: 0; line-height: 1; border: 0; opacity: 0; }
-#thumbs > div:hover button, #thumbs button:focus-visible { opacity: 1; }
-@media (hover: none) { #thumbs button { opacity: .85; } }
+#thumbs button { display: block; width: 100%; padding: 0; border: 0; } #thumbs .remove { position: absolute; top: 0; inset-inline-end: 0; width: 24px; height: 24px; padding: 0; line-height: 1; border: 0; opacity: 0; }
+#thumbs > div:hover .remove, #thumbs .remove:focus-visible { opacity: 1; }
+@media (hover: none) { #thumbs .remove { opacity: .85; } }
 #dupeThumbs button { padding: 0; border: 0; } details { margin-top: 14px; } summary { cursor: pointer; font-weight: 600; }
 #warn { margin-top: 12px; padding: 12px 16px; background: var(--paper); border: 2px solid #c02020; border-radius: 4px; }
 #warn .bar { justify-content: space-between; } #warn b { color: #a01818; } #warn li b { color: inherit; } #warnTitle { font-size: 17px; }
@@ -127,6 +127,13 @@ progress { width: 100%; height: 8px; margin-top: 8px; accent-color: var(--lapis)
 #swapList { overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 4px; align-content: start; margin: 0 -24px; padding: 4px 24px 24px; }
 #swapList button { padding: 0; border: 0; aspect-ratio: 1; } #swapList canvas { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 3px; }
 #swapList button:hover { outline: 3px solid var(--lapis); }
+
+/* crop of one photo */
+#photoBox { width: min(620px, calc(100vw - 24px)); padding: 20px 24px 24px; border: 0; border-radius: 6px; background: var(--paper); color: inherit; }
+#photoBox[open] { display: grid; gap: 14px; justify-items: start; } #photoBox::backdrop { background: #0f1840cc; }
+#photoBox .bar { width: 100%; flex-wrap: nowrap; } #photoBox h2 { flex: 1; min-width: 0; margin: 0; font-size: 21px; line-height: 1.25; overflow-wrap: anywhere; }
+#photoReset:disabled { opacity: .45; }
+#photoView { display: block; max-width: 100%; max-height: 60dvh; }
 
 /* guide */
 #guide { width: min(940px, calc(100vw - 24px)); max-height: calc(100dvh - 48px); padding: 0 32px 32px; border: 0; border-radius: 6px; background: var(--paper); color: inherit; overflow-y: auto; }

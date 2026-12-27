@@ -18,6 +18,8 @@ export default {
   cropHint: "Drag the frame, or click it and use the arrow keys.",
   fmtMain: "Proportions of the main picture", fmtCustom: "Custom size", fmtPrint: "Photo print and poster", fmtScreen: "Screen", square: "Square",
   tiles: "Tiles", cols: "Tiles per row", shape: "Shape", blocks: "Blocks", mix: "Mix in larger blocks", share: "Area of large blocks", tilt: "Tilt photos",
+  center: "Centre on faces and details", shift: "Move the crop of {name}",
+  centerHint: "Keeps faces from being cut off. Click a photo in the list to move its crop yourself.",
   brush: "Place blocks by click", off: "Off",
   brushHint: "Click the preview to place a block. Click a placed block of the same size to remove it.",
   unpin: "Remove placed blocks ({n})", infoEach: "Tiles: {n}, each {a}", infoRange: "Tiles: {n}, from {a} to {b}",
