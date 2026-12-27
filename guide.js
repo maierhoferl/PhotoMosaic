@@ -1,7 +1,7 @@
 // Moving pictures for the guide. They run the real mosaic code on the eye from the empty sheet and on drawn stand-in photos.
-import { SUB, FEAT, boxMeans, layoutBlocks, blockFeatures, matchTiles, meanRGB, pinnedBlocks, coverCrop, cellRect, paintPhoto, trace } from './core.js?v=a519a446';
-import { eyeColor } from './eye.js?v=a519a446';
-import { t, iso, num, pct } from './i18n.js?v=a519a446';
+import { SUB, FEAT, boxMeans, layoutBlocks, splitBlocks, shrinkMeans, blockFeatures, matchTiles, meanRGB, pinnedBlocks, coverCrop, cellRect, paintPhoto, trace } from './core.js?v=7909ce79';
+import { eyeColor } from './eye.js?v=7909ce79';
+import { t, iso, num, pct } from './i18n.js?v=7909ce79';
 
 const guide = document.getElementById('guide'), film = document.getElementById('film');
 const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -49,12 +49,12 @@ function draw() { // once, when the guide is first opened
 }
 
 const jobs = new Map();
-function mosaic({ cols = 20, sizes = [], share = 0, seed = 1, pins = [], gap = null } = {}) { // the same steps as match() in app.js
-  const key = JSON.stringify([cols, sizes, share, seed, pins, gap]);
+function mosaic({ cols = 20, sizes = [], share = 0, seed = 1, pins = [], gap = null, area = 0 } = {}) { // the same steps as match() in app.js
+  const key = JSON.stringify([cols, sizes, share, seed, pins, gap, area]);
   if (jobs.has(key)) return jobs.get(key);
-  const rows = Math.round(cols * 0.75), grid = boxMeans(eye.data, 320, 240, { x: 0, y: 0, w: 320, h: 240 }, cols * SUB, rows * SUB);
-  const blocks = layoutBlocks(grid, cols, rows, sizes, share, 1, pinnedBlocks(pins, cols, rows)), cellFeat = blockFeatures(grid, cols, blocks);
-  const assign = matchTiles(cellFeat, photoFeat, cols, rows, blocks, seed, null, { gap }), cells = photos.map(() => []);
+  const rows = Math.round(cols * 0.75), div = area ? 4 : 1, fine = boxMeans(eye.data, 320, 240, { x: 0, y: 0, w: 320, h: 240 }, cols * SUB * div, rows * SUB * div), grid = shrinkMeans(fine, cols * SUB * div, rows * SUB * div, div);
+  const blocks = splitBlocks(layoutBlocks(grid, cols, rows, sizes, share, 1, pinnedBlocks(pins, cols, rows)), cols, rows, [{ x: 0.5, y: 0.5, rx: area * 0.75, ry: area }], div), cellFeat = blockFeatures(fine, cols, blocks, SUB * div);
+  const assign = matchTiles(cellFeat, photoFeat, cols * div, rows * div, blocks.map(b => b.map(v => v * div)), seed, null, { gap, unit: div }), cells = photos.map(() => []);
   assign.forEach((p, i) => cells[p].push(i));
   const job = { g: { cols, rows, aspect: 1, blocks }, seed, means, cellFeat, cells, assign, want: grid };
   if (jobs.size > 150) jobs.clear();
@@ -155,6 +155,7 @@ const DEMOS = {
   } },
   cols: { range: [8, 48, 24], text: v => num.format(v), paint: (ctx, v) => paint(ctx, mosaic({ cols: v })) },
   mix: { range: [0, 100, 50], text: v => pct.format(v / 100), paint: (ctx, v) => paint(ctx, mosaic({ cols: 24, sizes: [2, 3, 4], share: v / 100 })) },
+  focus: { range: [0, 50, 28], text: v => pct.format(v / 50), paint: (ctx, v) => paint(ctx, mosaic({ cols: 16, area: v / 100 })) },
   tilt: { range: [0, 30, 12], text: v => iso(`${num.format(v)}°`), paint: (ctx, v) => paint(ctx, mosaic({ cols: 16 }), { tilt: v * Math.PI / 180 }) },
   bright: { range: [0, 100, 80], text: v => pct.format(v / 100), paint: (ctx, v) => paint(ctx, mosaic({ cols: 24 }), { bright: v / 100, colour: 0 }) },
   colour: { range: [0, 100, 50], text: v => pct.format(v / 100), paint: (ctx, v) => paint(ctx, mosaic({ cols: 24 }), { colour: v / 100 }) },

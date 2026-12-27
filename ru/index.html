@@ -32,15 +32,15 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/ru/","description":"Соберите из своих фотографий одну большую картину для печати до формата A0. Бесплатно, без рекламы, загрузки и регистрации. Всё работает в браузере.","inLanguage":"ru","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["Без рекламы. Ни баннеров, ни трекеров, ни водяных знаков. Вы видите только свои изображения.","Локально. Все вычисления выполняет ваше устройство прямо в браузере. Ничего не нужно устанавливать.","Конфиденциально. Ваши изображения никуда не загружаются. Страница даже предписывает браузеру блокировать любую передачу.","Мощно. Сотни фотографий, целые ZIP-архивы, блоки разных размеров, наклонённые снимки. Предел задаёт только память вашего устройства.","Готово к печати. От снимка 10 × 15 см до плаката A0, до 300 dpi.","Бесплатно. Без регистрации, пробного периода и платной версии."]}</script>
 <!-- /seo -->
-<link rel="icon" href="../icon.svg?v=a519a446">
-<link rel="stylesheet" href="../style.css?v=a519a446">
-<script type="module" src="../app.js?v=a519a446"></script>
+<link rel="icon" href="../icon.svg?v=7909ce79">
+<link rel="stylesheet" href="../style.css?v=7909ce79">
+<script type="module" src="../app.js?v=7909ce79"></script>
 </head>
 <body>
 <form id="panel" autocomplete="off">
   <header>
     <div class="top">
-      <h1><img src="../logo.svg?v=a519a446" alt="PhotoMosaic"> <span data-t="h1">Создать фотомозаику бесплатно</span></h1>
+      <h1><img src="../logo.svg?v=7909ce79" alt="PhotoMosaic"> <span data-t="h1">Создать фотомозаику бесплатно</span></h1>
       <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
     </div>
     <div class="top">
@@ -102,6 +102,20 @@
   </fieldset>
 
   <fieldset>
+    <legend data-t="focus">Лица и детали</legend>
+    <label class="check"><input type="checkbox" id="focusOn" checked><span data-t="focusOn">Показывать отмеченные области мелкими плитками</span></label>
+    <div id="focusEdit">
+      <button type="button" id="focusMark" aria-pressed="false" disabled data-t="focusMark">Отметить области</button>
+      <p id="focusHint" hidden data-t="focusHint">Обведите лицо овалом в превью. Перетащите овал, чтобы сдвинуть, щёлкните по нему, чтобы убрать. С клавиатуры: Enter добавляет, стрелки двигают, + и − меняют размер, Delete удаляет.</p>
+      <div class="chips" role="radiogroup" aria-labelledby="fineLabel">
+        <span id="fineLabel" data-t="fine">Самая мелкая плитка</span>
+        <label class="chip"><input type="radio" name="fine" value="2"><span>½</span></label><label class="chip"><input type="radio" name="fine" value="4" checked><span>¼</span></label>
+      </div>
+      <button type="button" id="focusDrop" hidden></button>
+    </div>
+  </fieldset>
+
+  <fieldset>
     <legend data-t="repeats">Повторы</legend>
     <label><span><span data-t="gap">Свободных плиток между копиями</span> <output for="gap"></output></span><input type="range" id="gap" min="-1" max="15" value="-1"></label>
     <label><span><span data-t="max">Максимум повторов фото</span> <output for="max"></output></span><input type="range" id="max" min="0" max="20" value="0"></label>
@@ -158,7 +172,7 @@
       <span id="dimW"></span><span id="dimH"></span>
       <canvas id="preview" role="img" data-aria="previewAlt"></canvas>
       <canvas id="textLayer" aria-hidden="true"></canvas><div id="textFrame" aria-hidden="true" hidden></div>
-      <div id="marks" aria-hidden="true"></div><div id="ghost" aria-hidden="true" hidden></div>
+      <div id="marks" aria-hidden="true"></div><div id="areas" aria-hidden="true"></div><div id="ghost" aria-hidden="true" hidden></div>
     </div>
   </section>
   <div id="tools"><button type="button" id="swap" aria-pressed="false" hidden data-t="swap">Заменить фото</button><button type="button" id="zoom" aria-pressed="false"></button></div>
@@ -215,6 +229,7 @@
     <div><dt data-t="mix">Добавить крупные блоки</dt><dd data-demo="mix"></dd><dd data-t="dMix">Добавляет фото со стороной в два, три или четыре раза длиннее. Площадь определяет их количество. Крупные блоки чаще попадают в спокойные участки главного изображения.</dd></div>
     <div><dt data-t="tilt">Наклон фото</dt><dd data-demo="tilt"></dd><dd data-t="dTilt">Поворачивает каждое фото случайно в пределах этого угла, и они перекрываются, как рассыпанные снимки. При 0° они лежат ровно. Сильный наклон делает главное изображение менее чётким.</dd></div>
     <div><dt data-t="brush">Ставить блоки щелчком</dt><dd data-demo="brush"></dd><dd data-t="dBrush">Выберите размер и щёлкните по превью, чтобы закрепить там блок. Ещё один щелчок убирает его. Размер 1 × 1 сохраняет детали, например глаза. С клавиатуры: стрелки и Enter. Поставленные блоки остаются и после «Перемешать».</dd></div>
+    <div><dt data-t="focus">Лица и детали</dt><dd data-demo="focus"></dd><dd data-t="dFocus">Отметьте в превью лица или другие места с мелкими деталями. Там плитки уменьшаются до половины или четверти, а от каждого фото берётся самый подходящий фрагмент. Остальные плитки сохраняют размер. Снимите галочку, чтобы сравнить: отметки останутся.</dd></div>
     <div><dt data-t="swap">Заменить фото</dt><dd data-demo="swap"></dd><dd data-t="dSwap">Включите «Заменить фото» над превью и щёлкните по плитке, чтобы дать ей другое фото или закрепить нынешнее. Остальные плитки не меняются. С клавиатуры: стрелки и Enter.</dd></div>
     <div><dt data-t="repeats">Повторы</dt><dd data-demo="repeats"></dd><dd data-t="dRepeats">Задаёт, как далеко друг от друга лежат копии фото и сколько раз каждое может встречаться. Если фото мало, копии лежат как можно дальше друг от друга. Выбранные вами фото всегда остаются.</dd></div>
     <div><dt data-t="bright">Яркость</dt><dd data-demo="bright"></dd><dd data-t="dBright">Подгоняет каждое фото под яркость главного изображения. Выше — сюжет чётче, ниже — фото естественнее.</dd></div>

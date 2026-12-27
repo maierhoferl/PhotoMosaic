@@ -79,6 +79,23 @@ export function layoutBlocks(means, cols, rows, sizes, share, seed = 1, pinned =
   return blocks;
 }
 
+/**
+ * Split the blocks that touch a marked area (centre x, y and radii rx, ry as fractions of the sheet) down to 1 / div of a
+ * tile: 1, 2 or 4. Those in whole stay, someone chose them.
+ */
+export function splitBlocks(blocks, cols, rows, areas, div, whole = []) {
+  if (div === 1) return blocks;
+  const stay = new Set(whole.map(String)), out = [], nearest = (v, from, s) => Math.min(from + s, Math.max(from, v));
+  const touched = (x, y, s) => areas.some(a => Math.hypot((nearest(a.x * cols, x, s) / cols - a.x) / a.rx, (nearest(a.y * rows, y, s) / rows - a.y) / a.ry) < 1);
+  const add = (x, y, s) => {
+    if (s * div <= 1 || !touched(x, y, s)) return out.push([x, y, s]);
+    const part = s > 1 ? 1 : s / 2;
+    for (let j = 0; j < s; j += part) for (let i = 0; i < s; i += part) add(x + i, y + j, part);
+  };
+  for (const b of blocks) if (stay.has(String(b))) out.push(b); else add(...b);
+  return out;
+}
+
 export const overlaps = ([x, y, s], [u, v, t]) => x < u + t && u < x + s && y < v + t && v < y + s;
 
 /**
@@ -91,7 +108,7 @@ export function placePins(pins, cols, rows) {
   for (const pin of [...pins].reverse()) {
     const { u, v, s } = pin;
     if (s > cols || s > rows) continue;
-    const at = (f, n) => Math.min(n - s, Math.max(0, Math.round(f * n - s / 2)));
+    const step = Math.min(1, s), at = (f, n) => Math.min(n - s, Math.max(0, Math.round((f * n - s / 2) / step) * step));
     const b = [at(u, cols), at(v, rows), s];
     if (!out.some(o => overlaps(o.block, b))) out.push({ block: b, pin });
   }
@@ -106,14 +123,15 @@ export function releasePin(pin) {
   return auto ? [] : [rest];
 }
 
-/** Turn a (cols*SUB) x (rows*SUB) mean grid into FEAT values per block. */
-export function blockFeatures(means, cols, blocks) {
-  const out = new Float32Array(blocks.length * FEAT), w = cols * SUB;
+/** Turn a mean grid with per x per fields per tile into FEAT values per block. The smallest block needs SUB x SUB fields. */
+export function blockFeatures(means, cols, blocks, per = SUB) {
+  const out = new Float32Array(blocks.length * FEAT), w = cols * per;
   blocks.forEach(([bx, by, s], b) => {
-    for (let y = 0; y < SUB * s; y++) for (let x = 0; x < SUB * s; x++) {
-      const src = ((by * SUB + y) * w + bx * SUB + x) * 3;
-      const dst = b * FEAT + (Math.floor(y / s) * SUB + Math.floor(x / s)) * 3;
-      for (let c = 0; c < 3; c++) out[dst + c] += means[src + c] / (s * s);
+    const k = s * per / SUB;
+    for (let y = 0; y < per * s; y++) for (let x = 0; x < per * s; x++) {
+      const src = ((by * per + y) * w + bx * per + x) * 3;
+      const dst = b * FEAT + (Math.floor(y / k) * SUB + Math.floor(x / k)) * 3;
+      for (let c = 0; c < 3; c++) out[dst + c] += means[src + c] / (k * k);
     }
   });
   return out;
@@ -158,7 +176,7 @@ function rng(a) { // mulberry32
 }
 
 /** Tilt direction of a block, -1..1. Depends only on its place and the seed, so preview and export agree. */
-export const tiltOf = ([x, y, s], seed) => rng((seed * 1000 + x) * 1000 + y + s * 7e8)() * 2 - 1;
+export const tiltOf = ([x, y, s], seed) => rng((seed * 1000 + x) * 1000 + y + y % 1 * 4e8 + s * 7e8)() * 2 - 1;
 
 /** How much larger a w x h photo must be drawn to still cover its own tile when turned by angle (radians). */
 export const tiltScale = (angle, w, h) => Math.cos(angle) + Math.abs(Math.sin(angle)) * Math.max(w / h, h / w);
@@ -172,8 +190,9 @@ export const repeatRadius = n => Math.min(6, Math.floor((Math.sqrt(n) - 1) / 2))
  * gap: free tiles between copies of a photo. If there are too few photos for it, copies lie as far apart as possible.
  * max: most uses per photo. If there are too few photos for it, all of them get one more use at a time.
  * null leaves either to the program.
+ * unit: side of a normal tile, when the grid is finer than that. Distances count in tiles of the size being placed.
  */
-export function matchTiles(cellFeat, photoFeat, cols, rows, blocks, seed = 1, keep = null, { gap = null, max = null } = {}) {
+export function matchTiles(cellFeat, photoFeat, cols, rows, blocks, seed = 1, keep = null, { gap = null, max = null, unit = 1 } = {}) {
   const cells = descriptors(cellFeat), photos = descriptors(photoFeat);
   const n = photos.length / DIM, total = blocks.length, rand = rng(seed);
   const R = gap ?? repeatRadius(n), cap = max ? Infinity : Math.ceil(total / n * 3);
@@ -193,12 +212,12 @@ export function matchTiles(cellFeat, photoFeat, cols, rows, blocks, seed = 1, ke
 
   for (const c of order) {
     if (keep?.[c] >= 0) continue;
-    const [cx, cy, s] = blocks[c];
+    const [cx, cy, s] = blocks[c], u = Math.min(s, unit), reachable = R * u;
     near.fill(R);
-    for (let y = Math.max(0, cy - R); y < Math.min(rows, cy + s + R); y++)
-      for (let x = Math.max(0, cx - R); x < Math.min(cols, cx + s + R); x++) {
+    for (let y = Math.max(0, cy - reachable); y < Math.min(rows, cy + s + reachable); y++)
+      for (let x = Math.max(0, cx - reachable); x < Math.min(cols, cx + s + reachable); x++) {
         const p = owner[y * cols + x];
-        if (p >= 0) near[p] = Math.min(near[p], Math.max(cx - x, x - cx - s + 1, cy - y, y - cy - s + 1) - 1);
+        if (p >= 0) near[p] = Math.min(near[p], Math.floor((Math.max(cx - x, x - cx - s + 1, cy - y, y - cy - s + 1) - 1) / u));
       }
     while (used.every(u => u >= most)) most++;
     let reach = 0;
@@ -242,18 +261,22 @@ export function cellRect(g, i, W, H) {
   return [x0, y0, Math.round((x + s) * W / g.cols) - x0, Math.round((y + s) * H / g.rows) - y0];
 }
 
-/** Draw every tile that uses photo p. Tilted photos are enlarged to cover their own tile, so no gaps appear. */
+/** The usual crop of a photo, then five tighter ones: a small tile takes whichever looks most like its spot. */
+export const cropsOf = (w, h, aspect) => [coverCrop(w, h, aspect), ...[[0, 0], [1, 0], [0.5, 0.5], [0, 1], [1, 1]].map(([x, y]) => coverCrop(w, h, aspect, x, y, 1.3))];
+
+/** Draw every tile that uses photo p. j.zoom may hold another part of the photo per block, as fractions, with its mean. Tilted photos are enlarged to cover their own tile, so no gaps appear. */
 export function paintPhoto(ctx, j, p, img, iw, ih, W, H, { bright, colour, tilt }) {
-  const s = coverCrop(iw, ih, j.g.aspect);
+  const usual = coverCrop(iw, ih, j.g.aspect);
   for (const i of j.cells[p]) {
     let r = cellRect(j.g, i, W, H);
-    const { mul, scr } = correction(j.means[p], meanRGB(j.cellFeat, i), bright, colour);
+    const z = j.zoom?.[i], s = z ? { x: z.x * iw, y: z.y * ih, w: z.w * iw, h: z.h * ih } : usual;
+    const { mul, scr } = correction(z ? z.mean : j.means[p], meanRGB(j.cellFeat, i), bright, colour);
     ctx.globalCompositeOperation = 'source-over';
     if (tilt) {
       const [x, y, w, h] = r, angle = tilt * tiltOf(j.g.blocks[i], j.seed), k = tiltScale(angle, w, h);
       ctx.translate(x + w / 2, y + h / 2); ctx.rotate(angle);
       r = [-w * k / 2, -h * k / 2, w * k, h * k];
-      ctx.shadowColor = '#0008'; ctx.shadowBlur = W / j.g.cols * 0.12;
+      ctx.shadowColor = '#0008'; ctx.shadowBlur = W / j.g.cols * 0.12 * Math.min(1, j.g.blocks[i][2]);
     }
     ctx.drawImage(img, s.x, s.y, s.w, s.h, ...r);
     ctx.shadowColor = 'transparent';
@@ -273,8 +296,8 @@ export function traceMaps(now, want, strength) {
   return { mul, scr };
 }
 
-/** How many fields per tile the main picture shows through on: at least SUB, about 400 along the long side however few tiles there are. */
-export const traceSub = (cols, rows) => SUB * Math.max(1, Math.round(400 / SUB / Math.max(cols, rows)));
+/** How many fields per tile the main picture shows through on: at least SUB, about 400 along the long side however few tiles there are. With tiles split by div, enough for SUB in the smallest, too. */
+export const traceSub = (cols, rows, div = 1) => { const k = 400 / SUB / div / Math.max(cols, rows); return SUB * div * Math.max(1, div > 1 ? Math.ceil(k) : Math.round(k)); };
 
 /** Local contrast on a w x h RGB mean grid: pushes each field away from the brightness around it, so eyes and mouths stand out. */
 export function boostDetail(means, w, h, amount = 0.4) {

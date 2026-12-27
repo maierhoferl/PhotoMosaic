@@ -32,15 +32,15 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/de/","description":"Mach aus deinen Fotos ein großes Bild, druckfertig bis A0. Kostenlos, ohne Werbung, Upload oder Konto. Alles läuft lokal in deinem Browser.","inLanguage":"de","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["Werbefrei. Keine Banner, keine Tracker, kein Wasserzeichen. Du siehst deine Bilder und sonst nichts.","Lokal. Dein eigenes Gerät rechnet, direkt im Browser. Du musst nichts installieren.","Privat. Deine Bilder werden nie hochgeladen. Die Seite weist den Browser sogar an, jede Übertragung zu blockieren.","Leistungsstark. Hunderte Fotos, ganze ZIP-Archive, gemischte Blockgrößen, gekippte Abzüge. Die Grenze setzt nur der Speicher deines Geräts.","Druckfertig. Vom Abzug in 10 × 15 cm bis zum A0-Poster, mit bis zu 300 dpi.","Kostenlos. Kein Konto, keine Testphase, keine Bezahlversion."]}</script>
 <!-- /seo -->
-<link rel="icon" href="../icon.svg?v=a519a446">
-<link rel="stylesheet" href="../style.css?v=a519a446">
-<script type="module" src="../app.js?v=a519a446"></script>
+<link rel="icon" href="../icon.svg?v=7909ce79">
+<link rel="stylesheet" href="../style.css?v=7909ce79">
+<script type="module" src="../app.js?v=7909ce79"></script>
 </head>
 <body>
 <form id="panel" autocomplete="off">
   <header>
     <div class="top">
-      <h1><img src="../logo.svg?v=a519a446" alt="PhotoMosaic"> <span data-t="h1">Fotomosaik kostenlos erstellen</span></h1>
+      <h1><img src="../logo.svg?v=7909ce79" alt="PhotoMosaic"> <span data-t="h1">Fotomosaik kostenlos erstellen</span></h1>
       <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
     </div>
     <div class="top">
@@ -102,6 +102,20 @@
   </fieldset>
 
   <fieldset>
+    <legend data-t="focus">Gesichter und Details</legend>
+    <label class="check"><input type="checkbox" id="focusOn" checked><span data-t="focusOn">Markierte Bereiche mit kleineren Kacheln zeigen</span></label>
+    <div id="focusEdit">
+      <button type="button" id="focusMark" aria-pressed="false" disabled data-t="focusMark">Bereiche markieren</button>
+      <p id="focusHint" hidden data-t="focusHint">Zieh in der Vorschau ein Oval über ein Gesicht. Ziehen verschiebt es, ein Klick entfernt es. Per Tastatur: Enter fügt eins hinzu, Pfeiltasten verschieben, + und − ändern die Größe, Entf löscht.</p>
+      <div class="chips" role="radiogroup" aria-labelledby="fineLabel">
+        <span id="fineLabel" data-t="fine">Kleinste Kachel</span>
+        <label class="chip"><input type="radio" name="fine" value="2"><span>½</span></label><label class="chip"><input type="radio" name="fine" value="4" checked><span>¼</span></label>
+      </div>
+      <button type="button" id="focusDrop" hidden></button>
+    </div>
+  </fieldset>
+
+  <fieldset>
     <legend data-t="repeats">Wiederholungen</legend>
     <label><span><span data-t="gap">Freie Kacheln zwischen gleichen Fotos</span> <output for="gap"></output></span><input type="range" id="gap" min="-1" max="15" value="-1"></label>
     <label><span><span data-t="max">Höchstens pro Foto</span> <output for="max"></output></span><input type="range" id="max" min="0" max="20" value="0"></label>
@@ -158,7 +172,7 @@
       <span id="dimW"></span><span id="dimH"></span>
       <canvas id="preview" role="img" data-aria="previewAlt"></canvas>
       <canvas id="textLayer" aria-hidden="true"></canvas><div id="textFrame" aria-hidden="true" hidden></div>
-      <div id="marks" aria-hidden="true"></div><div id="ghost" aria-hidden="true" hidden></div>
+      <div id="marks" aria-hidden="true"></div><div id="areas" aria-hidden="true"></div><div id="ghost" aria-hidden="true" hidden></div>
     </div>
   </section>
   <div id="tools"><button type="button" id="swap" aria-pressed="false" hidden data-t="swap">Fotos tauschen</button><button type="button" id="zoom" aria-pressed="false"></button></div>
@@ -215,6 +229,7 @@
     <div><dt data-t="mix">Größere Blöcke einmischen</dt><dd data-demo="mix"></dd><dd data-t="dMix">Mischt Fotos in doppelter, dreifacher oder vierfacher Kantenlänge dazu. Der Flächenanteil bestimmt, wie viel davon. Große Blöcke landen bevorzugt in ruhigen Bereichen des Hauptbilds.</dd></div>
     <div><dt data-t="tilt">Fotos drehen</dt><dd data-demo="tilt"></dd><dd data-t="dTilt">Dreht jedes Foto zufällig bis zu diesem Winkel, sodass sie sich wie lose Abzüge überlappen. Bei 0° liegen sie gerade. Starkes Drehen macht das Hauptbild unschärfer.</dd></div>
     <div><dt data-t="brush">Blöcke per Klick setzen</dt><dd data-demo="brush"></dd><dd data-t="dBrush">Größe wählen und in die Vorschau klicken, um an dieser Stelle einen Block festzulegen. Ein weiterer Klick darauf entfernt ihn. Mit 1 × 1 hältst du eine Stelle fein, etwa Augen. Per Tastatur geht es mit den Pfeiltasten und Enter. Gesetzte Blöcke bleiben auch nach „Neu mischen“.</dd></div>
+    <div><dt data-t="focus">Gesichter und Details</dt><dd data-demo="focus"></dd><dd data-t="dFocus">Markiere Gesichter oder andere feine Stellen in der Vorschau. Dort schrumpfen die Kacheln auf die Hälfte oder ein Viertel, und von jedem Foto wird der passendste Ausschnitt gezeigt. Alle anderen Kacheln behalten ihre Größe. Zum Vergleichen das Häkchen entfernen: Die Markierungen bleiben.</dd></div>
     <div><dt data-t="swap">Fotos tauschen</dt><dd data-demo="swap"></dd><dd data-t="dSwap">„Fotos tauschen“ über der Vorschau einschalten und eine Kachel anklicken, um ihr ein anderes Foto zu geben oder das jetzige festzuhalten. Alle anderen Kacheln bleiben, wie sie sind. Per Tastatur geht es mit den Pfeiltasten und Enter.</dd></div>
     <div><dt data-t="repeats">Wiederholungen</dt><dd data-demo="repeats"></dd><dd data-t="dRepeats">Bestimmt, wie weit gleiche Fotos auseinanderliegen und wie oft jedes Foto vorkommen darf. Bei zu wenigen Fotos liegen gleiche so weit wie möglich auseinander. Selbst gewählte Fotos bleiben immer.</dd></div>
     <div><dt data-t="bright">Helligkeit</dt><dd data-demo="bright"></dd><dd data-t="dBright">Passt jedes Foto an die Helligkeit des Hauptbilds an. Höher macht das Motiv deutlicher, niedriger lässt die Fotos natürlicher.</dd></div>

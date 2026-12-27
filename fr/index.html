@@ -32,15 +32,15 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/fr/","description":"Transformez vos photos en une grande image, prête à imprimer jusqu’au A0. Gratuit, sans publicité, sans envoi ni compte. Tout reste dans votre navigateur.","inLanguage":"fr","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["Sans publicité. Pas de bannières, pas de traceurs, pas de filigrane. Vous voyez vos images et rien d’autre.","Local. Votre propre appareil fait tous les calculs, dans le navigateur. Rien à installer.","Privé. Vos images ne sont jamais envoyées. La page demande même au navigateur de bloquer tout transfert.","Puissant. Des centaines de photos, des archives ZIP entières, des blocs de tailles variées, des photos inclinées. Seule la mémoire de votre appareil fixe la limite.","Prêt à imprimer. Du tirage 10 × 15 cm au poster A0, jusqu’à 300 dpi.","Gratuit. Pas de compte, pas de période d’essai, pas de version payante."]}</script>
 <!-- /seo -->
-<link rel="icon" href="../icon.svg?v=a519a446">
-<link rel="stylesheet" href="../style.css?v=a519a446">
-<script type="module" src="../app.js?v=a519a446"></script>
+<link rel="icon" href="../icon.svg?v=7909ce79">
+<link rel="stylesheet" href="../style.css?v=7909ce79">
+<script type="module" src="../app.js?v=7909ce79"></script>
 </head>
 <body>
 <form id="panel" autocomplete="off">
   <header>
     <div class="top">
-      <h1><img src="../logo.svg?v=a519a446" alt="PhotoMosaic"> <span data-t="h1">Créer une mosaïque photo gratuite</span></h1>
+      <h1><img src="../logo.svg?v=7909ce79" alt="PhotoMosaic"> <span data-t="h1">Créer une mosaïque photo gratuite</span></h1>
       <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
     </div>
     <div class="top">
@@ -102,6 +102,20 @@
   </fieldset>
 
   <fieldset>
+    <legend data-t="focus">Visages et détails</legend>
+    <label class="check"><input type="checkbox" id="focusOn" checked><span data-t="focusOn">Afficher les zones marquées avec des tuiles plus petites</span></label>
+    <div id="focusEdit">
+      <button type="button" id="focusMark" aria-pressed="false" disabled data-t="focusMark">Marquer des zones</button>
+      <p id="focusHint" hidden data-t="focusHint">Tracez un ovale sur un visage dans l’aperçu. Faites-le glisser pour le déplacer, cliquez dessus pour le retirer. Au clavier : Entrée en ajoute un, les flèches le déplacent, + et − changent sa taille, Suppr le retire.</p>
+      <div class="chips" role="radiogroup" aria-labelledby="fineLabel">
+        <span id="fineLabel" data-t="fine">Plus petite tuile</span>
+        <label class="chip"><input type="radio" name="fine" value="2"><span>½</span></label><label class="chip"><input type="radio" name="fine" value="4" checked><span>¼</span></label>
+      </div>
+      <button type="button" id="focusDrop" hidden></button>
+    </div>
+  </fieldset>
+
+  <fieldset>
     <legend data-t="repeats">Répétitions</legend>
     <label><span><span data-t="gap">Tuiles libres entre photos identiques</span> <output for="gap"></output></span><input type="range" id="gap" min="-1" max="15" value="-1"></label>
     <label><span><span data-t="max">Utilisations max. par photo</span> <output for="max"></output></span><input type="range" id="max" min="0" max="20" value="0"></label>
@@ -158,7 +172,7 @@
       <span id="dimW"></span><span id="dimH"></span>
       <canvas id="preview" role="img" data-aria="previewAlt"></canvas>
       <canvas id="textLayer" aria-hidden="true"></canvas><div id="textFrame" aria-hidden="true" hidden></div>
-      <div id="marks" aria-hidden="true"></div><div id="ghost" aria-hidden="true" hidden></div>
+      <div id="marks" aria-hidden="true"></div><div id="areas" aria-hidden="true"></div><div id="ghost" aria-hidden="true" hidden></div>
     </div>
   </section>
   <div id="tools"><button type="button" id="swap" aria-pressed="false" hidden data-t="swap">Échanger des photos</button><button type="button" id="zoom" aria-pressed="false"></button></div>
@@ -215,6 +229,7 @@
     <div><dt data-t="mix">Mélanger de plus grands blocs</dt><dd data-demo="mix"></dd><dd data-t="dMix">Ajoute des photos au côté deux, trois ou quatre fois plus long. La surface détermine leur quantité. Les grands blocs vont de préférence dans les zones calmes de l’image principale.</dd></div>
     <div><dt data-t="tilt">Incliner les photos</dt><dd data-demo="tilt"></dd><dd data-t="dTilt">Incline chaque photo au hasard jusqu’à cet angle : elles se chevauchent comme des tirages posés en vrac. À 0°, elles restent droites. Une forte inclinaison rend l’image principale moins nette.</dd></div>
     <div><dt data-t="brush">Placer des blocs d’un clic</dt><dd data-demo="brush"></dd><dd data-t="dBrush">Choisissez une taille et cliquez dans l’aperçu pour y fixer un bloc. Un autre clic le retire. Avec 1 × 1, un endroit reste fin, par exemple les yeux. Au clavier, utilisez les flèches et Entrée. Les blocs placés restent après « Mélanger ».</dd></div>
+    <div><dt data-t="focus">Visages et détails</dt><dd data-demo="focus"></dd><dd data-t="dFocus">Marquez des visages ou d’autres endroits fins dans l’aperçu. Les tuiles y sont réduites à la moitié ou au quart, et chaque photo est recadrée au mieux pour son emplacement. Les autres tuiles gardent leur taille. Décochez la case pour comparer : les zones restent.</dd></div>
     <div><dt data-t="swap">Échanger des photos</dt><dd data-demo="swap"></dd><dd data-t="dSwap">Activez « Échanger des photos » au-dessus de l’aperçu et cliquez sur une tuile pour lui donner une autre photo ou garder la sienne. Les autres tuiles ne changent pas. Au clavier, utilisez les flèches et Entrée.</dd></div>
     <div><dt data-t="repeats">Répétitions</dt><dd data-demo="repeats"></dd><dd data-t="dRepeats">Fixe la distance entre photos identiques et le nombre d’apparitions de chacune. S’il y a trop peu de photos, les identiques sont aussi éloignées que possible. Les photos que vous avez choisies restent toujours.</dd></div>
     <div><dt data-t="bright">Luminosité</dt><dd data-demo="bright"></dd><dd data-t="dBright">Adapte chaque photo à la luminosité de l’image principale. Plus haut, le sujet est plus net ; plus bas, les photos restent plus naturelles.</dd></div>

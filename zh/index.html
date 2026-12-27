@@ -32,15 +32,15 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/zh/","description":"把你的照片拼成一幅大图，最大可打印 A0 尺寸。免费、无广告、无需上传、无需注册，全部在你的浏览器中本地完成。","inLanguage":"zh","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["无广告。没有横幅，没有跟踪器，没有水印。你只会看到自己的图片。","本地运行。所有计算都由你自己的设备在浏览器中完成，无需安装。","保护隐私。图片绝不会上传。页面还会让浏览器阻止任何传输。","功能强大。数百张照片、整个 ZIP 压缩包、多种大小的图块、倾斜的照片，唯一的限制是设备内存。","可直接打印。从 10 × 15 厘米的照片到 A0 海报，最高 300 dpi。","免费。无需注册，没有试用期，也没有付费版。"]}</script>
 <!-- /seo -->
-<link rel="icon" href="../icon.svg?v=a519a446">
-<link rel="stylesheet" href="../style.css?v=a519a446">
-<script type="module" src="../app.js?v=a519a446"></script>
+<link rel="icon" href="../icon.svg?v=7909ce79">
+<link rel="stylesheet" href="../style.css?v=7909ce79">
+<script type="module" src="../app.js?v=7909ce79"></script>
 </head>
 <body>
 <form id="panel" autocomplete="off">
   <header>
     <div class="top">
-      <h1><img src="../logo.svg?v=a519a446" alt="PhotoMosaic"> <span data-t="h1">免费制作照片马赛克</span></h1>
+      <h1><img src="../logo.svg?v=7909ce79" alt="PhotoMosaic"> <span data-t="h1">免费制作照片马赛克</span></h1>
       <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
     </div>
     <div class="top">
@@ -102,6 +102,20 @@
   </fieldset>
 
   <fieldset>
+    <legend data-t="focus">面部与细节</legend>
+    <label class="check"><input type="checkbox" id="focusOn" checked><span data-t="focusOn">用更小的拼块显示标记区域</span></label>
+    <div id="focusEdit">
+      <button type="button" id="focusMark" aria-pressed="false" disabled data-t="focusMark">标记区域</button>
+      <p id="focusHint" hidden data-t="focusHint">在预览中拖出椭圆，圈住面部。拖动可移动，点击可移除。键盘操作：回车键添加，方向键移动，+ 和 − 调整大小，Delete 键删除。</p>
+      <div class="chips" role="radiogroup" aria-labelledby="fineLabel">
+        <span id="fineLabel" data-t="fine">最小拼块</span>
+        <label class="chip"><input type="radio" name="fine" value="2"><span>½</span></label><label class="chip"><input type="radio" name="fine" value="4" checked><span>¼</span></label>
+      </div>
+      <button type="button" id="focusDrop" hidden></button>
+    </div>
+  </fieldset>
+
+  <fieldset>
     <legend data-t="repeats">重复</legend>
     <label><span><span data-t="gap">相同照片之间的空格数</span> <output for="gap"></output></span><input type="range" id="gap" min="-1" max="15" value="-1"></label>
     <label><span><span data-t="max">每张照片最多使用次数</span> <output for="max"></output></span><input type="range" id="max" min="0" max="20" value="0"></label>
@@ -158,7 +172,7 @@
       <span id="dimW"></span><span id="dimH"></span>
       <canvas id="preview" role="img" data-aria="previewAlt"></canvas>
       <canvas id="textLayer" aria-hidden="true"></canvas><div id="textFrame" aria-hidden="true" hidden></div>
-      <div id="marks" aria-hidden="true"></div><div id="ghost" aria-hidden="true" hidden></div>
+      <div id="marks" aria-hidden="true"></div><div id="areas" aria-hidden="true"></div><div id="ghost" aria-hidden="true" hidden></div>
     </div>
   </section>
   <div id="tools"><button type="button" id="swap" aria-pressed="false" hidden data-t="swap">更换照片</button><button type="button" id="zoom" aria-pressed="false"></button></div>
@@ -215,6 +229,7 @@
     <div><dt data-t="mix">混入更大的拼块</dt><dd data-demo="mix"></dd><dd data-t="dMix">混入边长为两倍、三倍或四倍的照片。面积设置决定数量。大拼块会优先放在主图较平静的区域。</dd></div>
     <div><dt data-t="tilt">旋转照片</dt><dd data-demo="tilt"></dd><dd data-t="dTilt">将每张照片在此角度内随机旋转，像散放的相片一样相互重叠。0° 时照片保持平直。角度越大，主图越不清晰。</dd></div>
     <div><dt data-t="brush">点击放置拼块</dt><dd data-demo="brush"></dd><dd data-t="dBrush">选择尺寸后点击预览，即可在该处固定一个拼块，再次点击可移除。用 1 × 1 可以保留细节，例如眼睛。键盘操作使用方向键和回车键。点“重新排列”后，已放置的拼块仍会保留。</dd></div>
+    <div><dt data-t="focus">面部与细节</dt><dd data-demo="focus"></dd><dd data-t="dFocus">在预览中标记面部或其他细节丰富的位置。那里的拼块会缩小到二分之一或四分之一，每张照片也会裁剪出最匹配的部分。其他拼块大小不变。取消勾选即可对比，标记会保留。</dd></div>
     <div><dt data-t="swap">更换照片</dt><dd data-demo="swap"></dd><dd data-t="dSwap">打开预览上方的“更换照片”，点击一个拼块，即可换成其他照片或固定当前照片。其他拼块保持不变。键盘操作使用方向键和回车键。</dd></div>
     <div><dt data-t="repeats">重复</dt><dd data-demo="repeats"></dd><dd data-t="dRepeats">设置相同照片之间的距离，以及每张照片最多出现几次。照片太少时，相同照片会尽量远离。您自己选择的照片始终保留。</dd></div>
     <div><dt data-t="bright">亮度</dt><dd data-demo="bright"></dd><dd data-t="dBright">让每张照片的亮度接近主图。数值越高，主体越清楚；越低，照片越自然。</dd></div>

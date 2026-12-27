@@ -32,15 +32,15 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/es/","description":"Convierte tus fotos en una gran imagen, lista para imprimir hasta A0. Gratis, sin anuncios, sin subir nada y sin cuenta. Todo ocurre en tu navegador.","inLanguage":"es","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["Sin anuncios. Sin banners, sin rastreadores, sin marca de agua. Ves tus imágenes y nada más.","Local. Tu propio dispositivo hace todos los cálculos, en el navegador. No hay nada que instalar.","Privado. Tus imágenes nunca se suben. La página incluso indica al navegador que bloquee cualquier transferencia.","Potente. Cientos de fotos, archivos ZIP completos, bloques de varios tamaños, fotos inclinadas. El único límite es la memoria de tu dispositivo.","Listo para imprimir. Desde una copia de 10 × 15 cm hasta un póster A0, con hasta 300 dpi.","Gratis. Sin cuenta, sin periodo de prueba, sin versión de pago."]}</script>
 <!-- /seo -->
-<link rel="icon" href="../icon.svg?v=a519a446">
-<link rel="stylesheet" href="../style.css?v=a519a446">
-<script type="module" src="../app.js?v=a519a446"></script>
+<link rel="icon" href="../icon.svg?v=7909ce79">
+<link rel="stylesheet" href="../style.css?v=7909ce79">
+<script type="module" src="../app.js?v=7909ce79"></script>
 </head>
 <body>
 <form id="panel" autocomplete="off">
   <header>
     <div class="top">
-      <h1><img src="../logo.svg?v=a519a446" alt="PhotoMosaic"> <span data-t="h1">Crea mosaicos de fotos gratis</span></h1>
+      <h1><img src="../logo.svg?v=7909ce79" alt="PhotoMosaic"> <span data-t="h1">Crea mosaicos de fotos gratis</span></h1>
       <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
     </div>
     <div class="top">
@@ -102,6 +102,20 @@
   </fieldset>
 
   <fieldset>
+    <legend data-t="focus">Caras y detalles</legend>
+    <label class="check"><input type="checkbox" id="focusOn" checked><span data-t="focusOn">Mostrar las zonas marcadas con teselas más pequeñas</span></label>
+    <div id="focusEdit">
+      <button type="button" id="focusMark" aria-pressed="false" disabled data-t="focusMark">Marcar zonas</button>
+      <p id="focusHint" hidden data-t="focusHint">Arrastra un óvalo sobre una cara en la vista previa. Arrástralo para moverlo, haz clic en él para quitarlo. Con el teclado: Intro añade uno, las flechas lo mueven, + y − cambian el tamaño, Supr lo quita.</p>
+      <div class="chips" role="radiogroup" aria-labelledby="fineLabel">
+        <span id="fineLabel" data-t="fine">Tesela más pequeña</span>
+        <label class="chip"><input type="radio" name="fine" value="2"><span>½</span></label><label class="chip"><input type="radio" name="fine" value="4" checked><span>¼</span></label>
+      </div>
+      <button type="button" id="focusDrop" hidden></button>
+    </div>
+  </fieldset>
+
+  <fieldset>
     <legend data-t="repeats">Repeticiones</legend>
     <label><span><span data-t="gap">Teselas libres entre fotos iguales</span> <output for="gap"></output></span><input type="range" id="gap" min="-1" max="15" value="-1"></label>
     <label><span><span data-t="max">Usos máximos por foto</span> <output for="max"></output></span><input type="range" id="max" min="0" max="20" value="0"></label>
@@ -158,7 +172,7 @@
       <span id="dimW"></span><span id="dimH"></span>
       <canvas id="preview" role="img" data-aria="previewAlt"></canvas>
       <canvas id="textLayer" aria-hidden="true"></canvas><div id="textFrame" aria-hidden="true" hidden></div>
-      <div id="marks" aria-hidden="true"></div><div id="ghost" aria-hidden="true" hidden></div>
+      <div id="marks" aria-hidden="true"></div><div id="areas" aria-hidden="true"></div><div id="ghost" aria-hidden="true" hidden></div>
     </div>
   </section>
   <div id="tools"><button type="button" id="swap" aria-pressed="false" hidden data-t="swap">Cambiar fotos</button><button type="button" id="zoom" aria-pressed="false"></button></div>
@@ -215,6 +229,7 @@
     <div><dt data-t="mix">Mezclar bloques más grandes</dt><dd data-demo="mix"></dd><dd data-t="dMix">Añade fotos con el lado dos, tres o cuatro veces mayor. La superficie determina cuántas. Los bloques grandes van sobre todo a zonas tranquilas de la imagen principal.</dd></div>
     <div><dt data-t="tilt">Girar fotos</dt><dd data-demo="tilt"></dd><dd data-t="dTilt">Gira cada foto al azar hasta este ángulo, de modo que se solapan como copias sueltas. Con 0° quedan rectas. Un giro fuerte resta nitidez a la imagen principal.</dd></div>
     <div><dt data-t="brush">Colocar bloques con un clic</dt><dd data-demo="brush"></dd><dd data-t="dBrush">Elige un tamaño y haz clic en la vista previa para fijar ahí un bloque. Otro clic lo quita. Con 1 × 1 mantienes fina una zona, por ejemplo los ojos. Con el teclado, usa las flechas e Intro. Los bloques colocados siguen tras «Mezclar».</dd></div>
+    <div><dt data-t="focus">Caras y detalles</dt><dd data-demo="focus"></dd><dd data-t="dFocus">Marca caras u otras zonas finas en la vista previa. Allí las teselas se reducen a la mitad o a un cuarto y de cada foto se muestra el recorte que mejor encaja. Las demás teselas conservan su tamaño. Quita la marca de la casilla para comparar: las zonas se conservan.</dd></div>
     <div><dt data-t="swap">Cambiar fotos</dt><dd data-demo="swap"></dd><dd data-t="dSwap">Activa «Cambiar fotos» sobre la vista previa y haz clic en una tesela para darle otra foto o mantener la que tiene. Las demás teselas no cambian. Con el teclado, usa las flechas e Intro.</dd></div>
     <div><dt data-t="repeats">Repeticiones</dt><dd data-demo="repeats"></dd><dd data-t="dRepeats">Define la distancia entre fotos iguales y cuántas veces puede aparecer cada una. Si hay pocas fotos, las iguales quedan lo más separadas posible. Las fotos que elijas tú siempre se quedan.</dd></div>
     <div><dt data-t="bright">Brillo</dt><dd data-demo="bright"></dd><dd data-t="dBright">Ajusta cada foto al brillo de la imagen principal. Más alto hace el motivo más claro; más bajo deja las fotos más naturales.</dd></div>
