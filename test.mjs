@@ -10,7 +10,9 @@ import { photoSide, viewerPage } from './viewer.js';
 import { pages } from './pages.mjs';
 import libheif from './libheif/libheif.mjs';
 import { decodeHeic, isHeic } from './heic.js';
-import { findFaces } from './faces.js';
+import { findFaces, look } from './faces.js';
+
+const near = (a, b, e = 1.5) => a.forEach((v, i) => assert(Math.abs(v - b[i]) < e, `${a} vs ${b}`));
 
 // crop
 assert.deepEqual(c.coverCrop(200, 100, 1, 0.5, 0.5, 2), { x: 75, y: 25, w: 50, h: 50 });
@@ -26,16 +28,26 @@ assert.deepEqual(c.coverCrop(100, 200, 1, 0.5, 1), { x: 0, y: 100, w: 100, h: 10
   assert.equal(crop(faces([0.3, 0, 0.6, 0.2]), 100, 200, 1).y, 0, 'a head at the top edge');
   const two = crop(faces([0.02, 0.2, 0.2, 0.5], [0.4, 0.2, 0.5, 0.4]), 200, 100, 1); assert(two.x <= 4 && two.x + two.w >= 100, 'both fit');
   const far = crop(faces([0.7, 0.2, 0.95, 0.5], [0, 0.2, 0.1, 0.4]), 200, 100, 1); assert(far.x <= 140 && far.x + far.w >= 190, 'the larger one');
+  // a selfie: a man cut by the top edge, a woman, and a child further down, so the crop has to start at the top
+  const family = crop(faces([0.08, 0, 0.5, 0.33], [0.48, 0.06, 0.85, 0.48], [0.41, 0.43, 0.65, 0.71]), 360, 427, 1); assert(family.y < 3, `top ${family.y}`);
+  const low = crop(faces([0.1, 0, 0.5, 0.3], [0.4, 0.7, 0.6, 0.85]), 100, 200, 1); assert(low.y <= 1, 'a large face is not cut for a small one');
+  const most = crop(faces([0.3, 0.2, 0.5, 0.6], [0.55, 0.2, 0.85, 0.45]), 200, 100, 1); assert(most.x <= 60.001 && most.x >= 55, `as much of both as possible ${most.x}`);
   const w = 96, h = 192, data = new Uint8ClampedArray(w * h * 4).fill(200);
   for (let y = 10; y < 50; y++) for (let x = 20; x < 70; x++) data.set((x >> 2) + (y >> 2) & 1 ? [200, 20, 20] : [20, 20, 20], (y * w + x) * 4);
   const s = crop({ faces: [], ...c.detailProfile(data, w, h) }, w, h, 1); assert(s.y <= 10 && s.y + s.h >= 50, 'detail');
   const plain = new Uint8ClampedArray(w * h * 4).fill(200); assert.deepEqual(crop({ faces: [], ...c.detailProfile(plain, w, h) }, w, h, 1), c.coverCrop(w, h, 1));
   assert.deepEqual(await findFaces(plain, w, h), []);
+  // the network gives what the original model gives in ONNX Runtime for this made-up picture: least, most and mean of every output
+  const made = new Uint8ClampedArray(96 * 64 * 4); for (let y = 0; y < 64; y++) for (let x = 0; x < 96; x++) made.set([y * x % 256, (y * 7 + x * 3) % 256, (x * x + y) % 256, 255], (y * 96 + x) * 4);
+  const wanted = [[[0.4714, 0.684, 0.5494], [0.443, 0.5524, 0.4896], [0.4745, 0.5098, 0.4905]], [[-0.2903, 1.9524, 0.8397], [-0.1314, 0.6242, 0.2518], [0.2882, 1.0487, 0.7226]], [[0.0, 0.0004, 0.0], [0.0, 0.0004, 0.0], [0.0, 0.0003, 0.0001]]];
+  (await look(made, 96, 64)).forEach((three, k) => three.forEach((g, i) => {
+    const v = [...g.v].map(s => k === 1 ? s : 1 / (1 + Math.exp(-s)));
+    near([Math.min(...v), Math.max(...v), v.reduce((a, b) => a + b) / v.length], wanted[k][i], 2e-3);
+  }));
 }
 
 // correction: applying multiply then screen to the mean must hit the target
 const apply = (m, { mul, scr }) => m.map((v, i) => { const a = v * mul[i] / 255; return 255 - (255 - a) * (255 - scr[i]) / 255; });
-const near = (a, b, e = 1.5) => a.forEach((v, i) => assert(Math.abs(v - b[i]) < e, `${a} vs ${b}`));
 const luma = ([r, g, b]) => 0.299 * r + 0.587 * g + 0.114 * b;
 for (const [m, t] of [[[200, 100, 50], [30, 60, 90]], [[20, 40, 60], [220, 200, 180]], [[0, 0, 0], [255, 255, 255]], [[255, 255, 255], [0, 0, 0]]]) {
   near(apply(m, c.correction(m, t, 1, 1)), t);
