@@ -299,6 +299,16 @@ export function traceMaps(now, want, strength) {
 /** How many fields per tile the main picture shows through on: at least SUB, about 400 along the long side however few tiles there are. With tiles split by div, enough for SUB in the smallest, too. */
 export const traceSub = (cols, rows, div = 1) => { const k = 400 / SUB / div / Math.max(cols, rows); return SUB * div * Math.max(1, div > 1 ? Math.ceil(k) : Math.round(k)); };
 
+/** How far each field of a w x h grid lies inside the marked areas: 1 in the middle, fading to 0 across the rim, so no edge shows. */
+export function areaWeights(areas, w, h) {
+  const out = new Float32Array(w * h);
+  for (const a of areas) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const d = Math.hypot(((x + 0.5) / w - a.x) / a.rx, ((y + 0.5) / h - a.y) / a.ry), p = y * w + x;
+    out[p] = Math.max(out[p], Math.min(1, Math.max(0, (1.15 - d) / 0.3)));
+  }
+  return out;
+}
+
 /** Local contrast on a w x h RGB mean grid: pushes each field away from the brightness around it, so eyes and mouths stand out. */
 export function boostDetail(means, w, h, amount = 0.4) {
   const R = Math.max(1, Math.round(Math.max(w, h) / 20)), sum = new Float64Array((w + 1) * (h + 1)), out = new Float32Array(means.length);
@@ -326,10 +336,11 @@ export function shrinkMeans(means, w, h, k) {
  * Let the main picture show through a finished mosaic: a soft correction, so shapes finer than a tile appear while the
  * photos keep their detail. want holds the main picture's means on any whole number of fields per tile. Only the mosaic's
  * coarse tones (SUB x SUB per tile) are replaced; what is finer in the photos stays and the main picture's detail is added.
+ * In the marked areas (fractions of the sheet) more (0..1) also replaces the photos' own patterns, which would hide eyes and mouths.
  * Returns the small canvases it laid over the mosaic, as [blend mode, canvas].
  */
-export function trace(ctx, { cols, rows }, want, strength) {
-  if (!strength) return [];
+export function trace(ctx, { cols, rows }, want, strength, areas = [], more = 0) {
+  if (!strength && !(more && areas.length)) return [];
   const { width: W, height: H } = ctx.canvas, sub = Math.sqrt(want.length / 3 / (cols * rows)), w = cols * sub, h = rows * sub, cw = cols * SUB, ch = rows * SUB;
   const make = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c.getContext('2d', { willReadFrequently: true }); };
   const k = Math.min(1, 1800 / Math.max(W, H)), small = make(Math.round(W * k), Math.round(H * k)); // print sizes are too large to read back
@@ -347,6 +358,11 @@ export function trace(ctx, { cols, rows }, want, strength) {
     };
     const has = soft(now), needs = soft(want), fine = Math.sqrt(strength); // eyes and mouths need more force than the tones
     goal = now.map((v, i) => { const p = Math.floor(i / 3) * 4 + i % 3; return v + strength * (needs[p] - has[p]) + fine * (want[i] - needs[p]); });
+    force = 1;
+  }
+  if (more && areas.length) {
+    const inside = areaWeights(areas, w, h);
+    goal = now.map((v, i) => { const base = v + force * (goal[i] - v); return base + more * inside[Math.floor(i / 3)] * (want[i] - base); });
     force = 1;
   }
   const maps = traceMaps(now, goal, force);

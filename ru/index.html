@@ -32,15 +32,15 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/ru/","description":"Соберите из своих фотографий одну большую картину для печати до формата A0. Бесплатно, без рекламы, загрузки и регистрации. Всё работает в браузере.","inLanguage":"ru","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["Без рекламы. Ни баннеров, ни трекеров, ни водяных знаков. Вы видите только свои изображения.","Локально. Все вычисления выполняет ваше устройство прямо в браузере. Ничего не нужно устанавливать.","Конфиденциально. Ваши изображения никуда не загружаются. Страница даже предписывает браузеру блокировать любую передачу.","Мощно. Сотни фотографий, целые ZIP-архивы, блоки разных размеров, наклонённые снимки. Предел задаёт только память вашего устройства.","Готово к печати. От снимка 10 × 15 см до плаката A0, до 300 dpi.","Бесплатно. Без регистрации, пробного периода и платной версии."]}</script>
 <!-- /seo -->
-<link rel="icon" href="../icon.svg?v=7909ce79">
-<link rel="stylesheet" href="../style.css?v=7909ce79">
-<script type="module" src="../app.js?v=7909ce79"></script>
+<link rel="icon" href="../icon.svg?v=00f70515">
+<link rel="stylesheet" href="../style.css?v=00f70515">
+<script type="module" src="../app.js?v=00f70515"></script>
 </head>
 <body>
 <form id="panel" autocomplete="off">
   <header>
     <div class="top">
-      <h1><img src="../logo.svg?v=7909ce79" alt="PhotoMosaic"> <span data-t="h1">Создать фотомозаику бесплатно</span></h1>
+      <h1><img src="../logo.svg?v=00f70515" alt="PhotoMosaic"> <span data-t="h1">Создать фотомозаику бесплатно</span></h1>
       <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
     </div>
     <div class="top">
@@ -111,6 +111,7 @@
         <span id="fineLabel" data-t="fine">Самая мелкая плитка</span>
         <label class="chip"><input type="radio" name="fine" value="2"><span>½</span></label><label class="chip"><input type="radio" name="fine" value="4" checked><span>¼</span></label>
       </div>
+      <label><span><span data-t="focusThrough">Сильнее просвечивать главное изображение здесь</span> <output for="focusThrough"></output></span><input type="range" id="focusThrough" min="0" max="100" value="60"></label>
       <button type="button" id="focusDrop" hidden></button>
     </div>
   </fieldset>

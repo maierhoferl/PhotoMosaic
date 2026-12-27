@@ -32,15 +32,15 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/hi/","description":"अपनी फ़ोटो से एक बड़ी तस्वीर बनाएँ, A0 तक प्रिंट के लिए तैयार। मुफ़्त, बिना विज्ञापन, अपलोड या खाते के। सब कुछ आपके ब्राउज़र में चलता है।","inLanguage":"hi","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["बिना विज्ञापन। न बैनर, न ट्रैकर, न वॉटरमार्क। आपको सिर्फ़ अपनी तस्वीरें दिखती हैं।","लोकल। सारी गणना आपका अपना डिवाइस ब्राउज़र में ही करता है। कुछ भी इंस्टॉल नहीं करना पड़ता।","निजी। आपकी तस्वीरें कभी अपलोड नहीं होतीं। पेज ब्राउज़र को हर ट्रांसफ़र रोकने का निर्देश भी देता है।","दमदार। सैकड़ों फ़ोटो, पूरी ZIP फ़ाइलें, अलग-अलग आकार के ब्लॉक, तिरछी फ़ोटो। सीमा सिर्फ़ आपके डिवाइस की मेमोरी है।","प्रिंट के लिए तैयार। 10 × 15 सेमी की फ़ोटो से A0 पोस्टर तक, 300 dpi तक।","मुफ़्त। न खाता, न ट्रायल अवधि, न सशुल्क संस्करण।"]}</script>
 <!-- /seo -->
-<link rel="icon" href="../icon.svg?v=7909ce79">
-<link rel="stylesheet" href="../style.css?v=7909ce79">
-<script type="module" src="../app.js?v=7909ce79"></script>
+<link rel="icon" href="../icon.svg?v=00f70515">
+<link rel="stylesheet" href="../style.css?v=00f70515">
+<script type="module" src="../app.js?v=00f70515"></script>
 </head>
 <body>
 <form id="panel" autocomplete="off">
   <header>
     <div class="top">
-      <h1><img src="../logo.svg?v=7909ce79" alt="PhotoMosaic"> <span data-t="h1">मुफ़्त फ़ोटो मोज़ेक बनाएँ</span></h1>
+      <h1><img src="../logo.svg?v=00f70515" alt="PhotoMosaic"> <span data-t="h1">मुफ़्त फ़ोटो मोज़ेक बनाएँ</span></h1>
       <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
     </div>
     <div class="top">
@@ -111,6 +111,7 @@
         <span id="fineLabel" data-t="fine">सबसे छोटी टाइल</span>
         <label class="chip"><input type="radio" name="fine" value="2"><span>½</span></label><label class="chip"><input type="radio" name="fine" value="4" checked><span>¼</span></label>
       </div>
+      <label><span><span data-t="focusThrough">यहाँ मुख्य तस्वीर ज़्यादा झलकाएँ</span> <output for="focusThrough"></output></span><input type="range" id="focusThrough" min="0" max="100" value="60"></label>
       <button type="button" id="focusDrop" hidden></button>
     </div>
   </fieldset>

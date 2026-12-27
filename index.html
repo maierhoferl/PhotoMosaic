@@ -32,15 +32,15 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/","description":"Turn your photos into one big picture, ready to print up to A0. Free, without ads, upload or account. Everything runs locally in your browser.","inLanguage":"en","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["Ad-free. No banners, no trackers, no watermark. You see your pictures and nothing else.","Local. Your own device does all the computing, right in the browser. Nothing to install.","Private. Your pictures are never uploaded. The page even tells the browser to block every transfer.","Powerful. Hundreds of photos, whole ZIP archives, mixed block sizes, tilted prints. Only your device's memory sets the limit.","Ready to print. From a 10 × 15 cm print to an A0 poster, at up to 300 dpi.","Free. No account, no trial period, no paid version."]}</script>
 <!-- /seo -->
-<link rel="icon" href="icon.svg?v=7909ce79">
-<link rel="stylesheet" href="style.css?v=7909ce79">
-<script type="module" src="app.js?v=7909ce79"></script>
+<link rel="icon" href="icon.svg?v=00f70515">
+<link rel="stylesheet" href="style.css?v=00f70515">
+<script type="module" src="app.js?v=00f70515"></script>
 </head>
 <body>
 <form id="panel" autocomplete="off">
   <header>
     <div class="top">
-      <h1><img src="logo.svg?v=7909ce79" alt="PhotoMosaic"> <span data-t="h1">Free photo mosaic maker</span></h1>
+      <h1><img src="logo.svg?v=00f70515" alt="PhotoMosaic"> <span data-t="h1">Free photo mosaic maker</span></h1>
       <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
     </div>
     <div class="top">
@@ -111,6 +111,7 @@
         <span id="fineLabel" data-t="fine">Smallest tile</span>
         <label class="chip"><input type="radio" name="fine" value="2"><span>½</span></label><label class="chip"><input type="radio" name="fine" value="4" checked><span>¼</span></label>
       </div>
+      <label><span><span data-t="focusThrough">Main picture shows through more here</span> <output for="focusThrough"></output></span><input type="range" id="focusThrough" min="0" max="100" value="60"></label>
       <button type="button" id="focusDrop" hidden></button>
     </div>
   </fieldset>

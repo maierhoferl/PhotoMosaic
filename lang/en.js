@@ -21,7 +21,7 @@ export default {
   brush: "Place blocks by click", off: "Off",
   brushHint: "Click the preview to place a block. Click a placed block of the same size to remove it.",
   unpin: "Remove placed blocks ({n})", infoEach: "Tiles: {n}, each {a}", infoRange: "Tiles: {n}, from {a} to {b}",
-  focus: "Faces and details", focusOn: "Show marked areas in smaller tiles", focusMark: "Mark areas", focusHint: "Drag an oval over a face in the preview. Drag it to move it, click it to remove it. On the keyboard: Enter adds one, arrow keys move it, + and − resize it, Delete removes it.", fine: "Smallest tile", focusDrop: "Remove marked areas ({n})",
+  focus: "Faces and details", focusOn: "Show marked areas in smaller tiles", focusMark: "Mark areas", focusHint: "Drag an oval over a face in the preview. Drag it to move it, click it to remove it. On the keyboard: Enter adds one, arrow keys move it, + and − resize it, Delete removes it.", fine: "Smallest tile", focusThrough: "Main picture shows through more here", focusDrop: "Remove marked areas ({n})",
   swap: "Swap photos",
   swapTitle: "Another photo for this tile",
   swapHint: "Best matches come first. The photo you choose stays here, even after “{shuffle}”.",

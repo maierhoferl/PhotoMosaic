@@ -20,7 +20,7 @@ export default {
   brush: "Blöcke per Klick setzen", off: "Aus",
   brushHint: "Klick in die Vorschau setzt einen Block. Klick auf einen gesetzten Block gleicher Größe entfernt ihn.",
   unpin: "Gesetzte Blöcke entfernen ({n})", infoEach: "Kacheln: {n}, je {a}", infoRange: "Kacheln: {n}, von {a} bis {b}",
-  focus: "Gesichter und Details", focusOn: "Markierte Bereiche mit kleineren Kacheln zeigen", focusMark: "Bereiche markieren", focusHint: "Zieh in der Vorschau ein Oval über ein Gesicht. Ziehen verschiebt es, ein Klick entfernt es. Per Tastatur: Enter fügt eins hinzu, Pfeiltasten verschieben, + und − ändern die Größe, Entf löscht.", fine: "Kleinste Kachel", focusDrop: "Markierte Bereiche entfernen ({n})",
+  focus: "Gesichter und Details", focusOn: "Markierte Bereiche mit kleineren Kacheln zeigen", focusMark: "Bereiche markieren", focusHint: "Zieh in der Vorschau ein Oval über ein Gesicht. Ziehen verschiebt es, ein Klick entfernt es. Per Tastatur: Enter fügt eins hinzu, Pfeiltasten verschieben, + und − ändern die Größe, Entf löscht.", fine: "Kleinste Kachel", focusThrough: "Hauptbild hier stärker durchscheinen", focusDrop: "Markierte Bereiche entfernen ({n})",
   swap: "Fotos tauschen",
   swapTitle: "Anderes Foto für diese Kachel",
   swapHint: "Die passendsten stehen vorn. Das gewählte Foto bleibt hier, auch nach „{shuffle}“.",

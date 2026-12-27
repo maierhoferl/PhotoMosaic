@@ -32,15 +32,15 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/de/","description":"Mach aus deinen Fotos ein großes Bild, druckfertig bis A0. Kostenlos, ohne Werbung, Upload oder Konto. Alles läuft lokal in deinem Browser.","inLanguage":"de","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["Werbefrei. Keine Banner, keine Tracker, kein Wasserzeichen. Du siehst deine Bilder und sonst nichts.","Lokal. Dein eigenes Gerät rechnet, direkt im Browser. Du musst nichts installieren.","Privat. Deine Bilder werden nie hochgeladen. Die Seite weist den Browser sogar an, jede Übertragung zu blockieren.","Leistungsstark. Hunderte Fotos, ganze ZIP-Archive, gemischte Blockgrößen, gekippte Abzüge. Die Grenze setzt nur der Speicher deines Geräts.","Druckfertig. Vom Abzug in 10 × 15 cm bis zum A0-Poster, mit bis zu 300 dpi.","Kostenlos. Kein Konto, keine Testphase, keine Bezahlversion."]}</script>
 <!-- /seo -->
-<link rel="icon" href="../icon.svg?v=7909ce79">
-<link rel="stylesheet" href="../style.css?v=7909ce79">
-<script type="module" src="../app.js?v=7909ce79"></script>
+<link rel="icon" href="../icon.svg?v=00f70515">
+<link rel="stylesheet" href="../style.css?v=00f70515">
+<script type="module" src="../app.js?v=00f70515"></script>
 </head>
 <body>
 <form id="panel" autocomplete="off">
   <header>
     <div class="top">
-      <h1><img src="../logo.svg?v=7909ce79" alt="PhotoMosaic"> <span data-t="h1">Fotomosaik kostenlos erstellen</span></h1>
+      <h1><img src="../logo.svg?v=00f70515" alt="PhotoMosaic"> <span data-t="h1">Fotomosaik kostenlos erstellen</span></h1>
       <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
     </div>
     <div class="top">
@@ -111,6 +111,7 @@
         <span id="fineLabel" data-t="fine">Kleinste Kachel</span>
         <label class="chip"><input type="radio" name="fine" value="2"><span>½</span></label><label class="chip"><input type="radio" name="fine" value="4" checked><span>¼</span></label>
       </div>
+      <label><span><span data-t="focusThrough">Hauptbild hier stärker durchscheinen</span> <output for="focusThrough"></output></span><input type="range" id="focusThrough" min="0" max="100" value="60"></label>
       <button type="button" id="focusDrop" hidden></button>
     </div>
   </fieldset>
