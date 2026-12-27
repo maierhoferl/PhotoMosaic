@@ -1,7 +1,7 @@
 // **bold**, [host] becomes a link, {name} is a value or another key of this file.
 export default {
   title: "Photo Mosaic Maker: Free, Ad-Free, Private | PhotoMosaic",
-  desc: "Turn your photos into one big picture, ready to print up to A0. Free, without ads, upload or account. Everything runs locally in your browser.",
+  desc: "Turn your photos into one big picture, up to A0. Clear faces, text, PDF poster or zoomable HTML. Free, no ads, upload or account: all in your browser.",
   h1: "Free photo mosaic maker", privacy: "No ads, no upload, no account. Your pictures stay on this device.",
   guide: "Guide", close: "Close", language: "Language",
   hWhy: "Why PhotoMosaic",
@@ -11,6 +11,10 @@ export default {
   why4: "**Powerful.** Hundreds of photos, whole ZIP archives, mixed block sizes, tilted prints. Only your device's memory sets the limit.",
   why5: "**Ready to print.** From a 10 × 15 cm print to an A0 poster, at up to 300 dpi.",
   why6: "**Free.** No account, no trial period, no paid version.",
+  why7: "**Clear faces.** Photos are centred on faces, and areas you mark appear in smaller tiles.",
+  why8: "**Your choice.** Swap single photos, limit repeats, move any crop, and add text over or in the mosaic.",
+  why9: "**Easy to share.** Save as JPEG, PNG or PDF, as a poster on A4 sheets, or as one HTML file to zoom into.",
+  why10: "**Made for iPhone photos too.** HEIC opens in every browser, one by one or from a ZIP file.",
   mainPick: "**Choose main picture**", mainDrop: "or drag it here", mainSwap: "{name}: click to replace",
   mainBad: "{name} can't be opened. Use a JPEG, PNG or WebP.",
   output: "Output", format: "Format", width: "Width", height: "Height", unit: "Unit", cm: "cm", longSide: "Long side in cm",

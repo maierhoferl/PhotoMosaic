@@ -1,5 +1,5 @@
 import libheif from './libheif/libheif.mjs';
-import { decodeHeic } from './heic.js?v=46118c70';
+import { decodeHeic } from './heic.js?v=729fa397';
 
 const lib = libheif();
 onmessage = async ({ data: blob }) => {
