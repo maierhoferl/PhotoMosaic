@@ -20,7 +20,7 @@ export default {
   brush: "Colocar bloques con un clic", off: "No",
   brushHint: "Haz clic en la vista previa para colocar un bloque. Haz clic en un bloque colocado del mismo tamaño para quitarlo.",
   unpin: "Quitar bloques colocados ({n})", infoEach: "Teselas: {n}, cada una {a}", infoRange: "Teselas: {n}, de {a} a {b}",
-  focus: "Caras y detalles", focusOn: "Mostrar las zonas marcadas con teselas más pequeñas", focusMark: "Marcar zonas", focusHint: "Arrastra un óvalo sobre una cara en la vista previa. Arrástralo para moverlo, haz clic en él para quitarlo. Con el teclado: Intro añade uno, las flechas lo mueven, + y − cambian el tamaño, Supr lo quita.", fine: "Tesela más pequeña", focusDrop: "Quitar zonas marcadas ({n})",
+  focus: "Caras y detalles", focusOn: "Mostrar las zonas marcadas con teselas más pequeñas", focusMark: "Marcar zonas", focusHint: "Arrastra un óvalo sobre una cara en la vista previa. Arrástralo para moverlo, haz clic en él para quitarlo. Con el teclado: Intro añade uno, las flechas lo mueven, + y − cambian el tamaño, Supr lo quita.", fine: "Tesela más pequeña", focusThrough: "Transparentar más la imagen principal aquí", focusDrop: "Quitar zonas marcadas ({n})",
   swap: "Cambiar fotos",
   swapTitle: "Otra foto para esta tesela",
   swapHint: "Primero aparecen las que mejor encajan. La foto elegida se queda aquí, incluso tras «{shuffle}».",

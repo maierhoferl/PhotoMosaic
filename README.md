@@ -8,7 +8,7 @@ Baut aus einem Hauptbild und beliebig vielen Fotos ein druckfähiges Mosaik. All
 
 - Hauptbild zoomen (bis 400 %) und Ausschnitt per Rahmen verschieben
 - Kacheln einheitlich oder gemischt mit größeren Blöcken (2 × 2, 3 × 3, 4 × 4), Flächenanteil einstellbar, einzelne Blöcke per Klick in die Vorschau setzbar
-- Gesichter und Details: Bereiche in der Vorschau markieren, dort werden die Kacheln bis auf ein Viertel kleiner und zeigen den passendsten Ausschnitt ihres Fotos. Abwählbar, die Markierungen bleiben erhalten
+- Gesichter und Details: Bereiche in der Vorschau markieren, dort werden die Kacheln bis auf ein Viertel kleiner und zeigen den passendsten Ausschnitt ihres Fotos. Wie stark das Hauptbild dort durchscheint, ist eigens einstellbar. Abwählbar, die Markierungen bleiben erhalten
 - Fotos auf Wunsch zufällig gedreht und überlappend, wie lose hingelegte Abzüge
 - Hauptbild scheint auf Wunsch durch: feine Konturen erscheinen auch innerhalb der Kacheln, Stärke einstellbar
 - Einzelne Kacheln tauschen: „Fotos tauschen“ einschalten, Kachel anklicken, anderes Foto wählen oder das jetzige festhalten. Der Rest des Mosaiks bleibt

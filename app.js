@@ -1,13 +1,13 @@
-import { cellRect, paintPhoto, trace, traceSub, splitBlocks, cropsOf, boostDetail, shrinkMeans, tiltScale, pinnedBlocks, placePins, releasePin, rankPhotos, tiltOf, correction, overlaps, SUB, FEAT, coverCrop, gridFor, boxMeans, layoutBlocks, blockFeatures, meanRGB, fingerprint, isDuplicate, jpegDpiHeader, pngDpiChunk } from './core.js?v=7909ce79';
-import { listZipImages } from './zip.js?v=7909ce79';
-import { openImage } from './heic.js?v=7909ce79';
-import { FONTS, drawTexts, hitsText, measureText } from './text.js?v=7909ce79';
-import { a4Sheets, buildPdf, onePage } from './pdf.js?v=7909ce79';
-import { photoSide, viewerPage } from './viewer.js?v=7909ce79';
-import { eyeColor } from './eye.js?v=7909ce79';
-import { openGuide } from './guide.js?v=7909ce79';
-import { readState, readStoredPhoto, writeSession, forgetSession } from './store.js?v=7909ce79';
-import { LANGS, FLAGS, RTL, setLang, startLang, pageOf, t, iso, rich, num, pct } from './i18n.js?v=7909ce79';
+import { cellRect, paintPhoto, trace, traceSub, splitBlocks, cropsOf, boostDetail, shrinkMeans, tiltScale, pinnedBlocks, placePins, releasePin, rankPhotos, tiltOf, correction, overlaps, SUB, FEAT, coverCrop, gridFor, boxMeans, layoutBlocks, blockFeatures, meanRGB, fingerprint, isDuplicate, jpegDpiHeader, pngDpiChunk } from './core.js?v=00f70515';
+import { listZipImages } from './zip.js?v=00f70515';
+import { openImage } from './heic.js?v=00f70515';
+import { FONTS, drawTexts, hitsText, measureText } from './text.js?v=00f70515';
+import { a4Sheets, buildPdf, onePage } from './pdf.js?v=00f70515';
+import { photoSide, viewerPage } from './viewer.js?v=00f70515';
+import { eyeColor } from './eye.js?v=00f70515';
+import { openGuide } from './guide.js?v=00f70515';
+import { readState, readStoredPhoto, writeSession, forgetSession } from './store.js?v=00f70515';
+import { LANGS, FLAGS, RTL, setLang, startLang, pageOf, t, iso, rich, num, pct } from './i18n.js?v=00f70515';
 
 const $ = id => document.getElementById(id);
 const MINI = 96, CACHE = 512, MAIN = 1600, PREVIEW = 1800;
@@ -304,9 +304,9 @@ function match() {
   for (const b of loose) old.delete(b);
   for (const { block, pin } of all) if (index.has(pin.photo)) old.set(block.join(), index.get(pin.photo));
   const keep = old.size ? Int32Array.from(g.blocks, b => old.get(b.join()) ?? -1) : null;
-  const pending = { g, seed, photos: [...photos], want, cellFeat, photoFeat }, id = ++jobId;
+  const pending = { g, seed, photos: [...photos], want, spots, cellFeat, photoFeat }, id = ++jobId;
   worker?.terminate(); // an outdated run would only delay this one
-  worker = new Worker(new URL('worker.js?v=7909ce79', import.meta.url), { type: 'module' });
+  worker = new Worker(new URL('worker.js?v=00f70515', import.meta.url), { type: 'module' });
   worker.onerror = () => { $('busy').hidden = true; say('failed'); };
   worker.onmessage = ({ data: r }) => {
     if (r.id !== id || id !== jobId) return;
@@ -334,7 +334,7 @@ function tightCrops({ g, photos, cells, cellFeat }) {
   return zoom;
 }
 
-const look = () => ({ bright: $('bright').value / 100, colour: $('colour').value / 100, through: $('through').value / 100, tilt: $('tilt').value * Math.PI / 180 });
+const look = () => ({ bright: $('bright').value / 100, colour: $('colour').value / 100, through: $('through').value / 100, faces: $('focusThrough').value / 100, tilt: $('tilt').value * Math.PI / 180 });
 
 function previewContext(g) {
   const c = $('preview'), s = Math.min(1, PREVIEW / Math.max(g.W, g.H));
@@ -350,7 +350,7 @@ function repaint() { // sliders that only change the look: same photo in every t
     if (!job) return;
     const ctx = previewContext(job.g), { width: W, height: H } = ctx.canvas, now = look();
     job.photos.forEach((p, i) => paintPhoto(ctx, job, i, p.mini, p.mini.width, p.mini.height, W, H, now));
-    trace(ctx, job.g, job.want, now.through); paintTexts();
+    trace(ctx, job.g, job.want, now.through, job.spots, now.faces); paintTexts();
   });
 }
 
@@ -707,7 +707,7 @@ async function save() {
       bmp.close();
       if (i % 10 === 0) { say('computing', { p: pct.format(i / j.photos.length) }); await new Promise(r => setTimeout(r)); }
     }
-    const layers = trace(ctx, g, j.want, now.through); drawTexts(ctx, over, W, H);
+    const layers = trace(ctx, g, j.want, now.through, j.spots, now.faces); drawTexts(ctx, over, W, H);
     say('writing', { kind: name });
     const blob = await (async () => zoomable ? writeViewer(canvas, j, pictures, layers, over, now) : writeFile(canvas, kind, g))().catch(() => { throw { say: ['writeBad', { kind: name }] }; });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
@@ -808,7 +808,7 @@ const buttons = () => {
   $('busy').hidden = !!job || !main || !photos.length; // matching runs until there is a job
   $('save').disabled = !job || saving; $('shuffle').disabled = !main || !photos.length;
   $('focusMark').disabled = !main; $('swap').hidden = !main || !photos.length; if ($('swap').hidden && swapping) setSwapping(false);
-  for (const id of ['bright', 'colour', 'through', 'tilt']) $(id).disabled = !job; // they only act on a finished mosaic
+  for (const id of ['bright', 'colour', 'through', 'tilt', 'focusThrough']) $(id).disabled = !job; // they only act on a finished mosaic
 };
 
 $('panel').addEventListener('submit', e => e.preventDefault());
@@ -819,7 +819,7 @@ $('panel').addEventListener('input', e => {
   if (e.target.id === 'kind') return; // only matters when saving
   if (marking && (e.target.id === 'focusOn' || e.target.name === 'brush')) setMarking(false);
   if (e.target.name === 'brush') { cursor = null; swapping = false; $('swap').ariaPressed = false; showPins(grid()); return paintTexts(); }
-  if (['bright', 'colour', 'through', 'tilt'].includes(e.target.id)) repaint(); else update();
+  if (['bright', 'colour', 'through', 'tilt', 'focusThrough'].includes(e.target.id)) repaint(); else update();
 });
 $('mainFile').onchange = e => { setMain(e.target.files[0]); e.target.value = ''; };
 $('libFiles').onchange = e => { addPhotos(e.target.files); e.target.value = ''; };

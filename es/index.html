@@ -32,15 +32,15 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/es/","description":"Convierte tus fotos en una gran imagen, lista para imprimir hasta A0. Gratis, sin anuncios, sin subir nada y sin cuenta. Todo ocurre en tu navegador.","inLanguage":"es","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["Sin anuncios. Sin banners, sin rastreadores, sin marca de agua. Ves tus imágenes y nada más.","Local. Tu propio dispositivo hace todos los cálculos, en el navegador. No hay nada que instalar.","Privado. Tus imágenes nunca se suben. La página incluso indica al navegador que bloquee cualquier transferencia.","Potente. Cientos de fotos, archivos ZIP completos, bloques de varios tamaños, fotos inclinadas. El único límite es la memoria de tu dispositivo.","Listo para imprimir. Desde una copia de 10 × 15 cm hasta un póster A0, con hasta 300 dpi.","Gratis. Sin cuenta, sin periodo de prueba, sin versión de pago."]}</script>
 <!-- /seo -->
-<link rel="icon" href="../icon.svg?v=7909ce79">
-<link rel="stylesheet" href="../style.css?v=7909ce79">
-<script type="module" src="../app.js?v=7909ce79"></script>
+<link rel="icon" href="../icon.svg?v=00f70515">
+<link rel="stylesheet" href="../style.css?v=00f70515">
+<script type="module" src="../app.js?v=00f70515"></script>
 </head>
 <body>
 <form id="panel" autocomplete="off">
   <header>
     <div class="top">
-      <h1><img src="../logo.svg?v=7909ce79" alt="PhotoMosaic"> <span data-t="h1">Crea mosaicos de fotos gratis</span></h1>
+      <h1><img src="../logo.svg?v=00f70515" alt="PhotoMosaic"> <span data-t="h1">Crea mosaicos de fotos gratis</span></h1>
       <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
     </div>
     <div class="top">
@@ -111,6 +111,7 @@
         <span id="fineLabel" data-t="fine">Tesela más pequeña</span>
         <label class="chip"><input type="radio" name="fine" value="2"><span>½</span></label><label class="chip"><input type="radio" name="fine" value="4" checked><span>¼</span></label>
       </div>
+      <label><span><span data-t="focusThrough">Transparentar más la imagen principal aquí</span> <output for="focusThrough"></output></span><input type="range" id="focusThrough" min="0" max="100" value="60"></label>
       <button type="button" id="focusDrop" hidden></button>
     </div>
   </fieldset>

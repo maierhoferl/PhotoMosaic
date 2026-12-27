@@ -15,6 +15,6 @@
 
 **Approaches** (measured on three pictures: likeness of the face / how recognisable its photos stay)
 1. Smaller tiles in marked areas plus the best crop: 0.59 to 0.70 / 0.91 to 0.96. **Chosen.** The version before: 0.45 to 0.59 / 0.84 to 0.91.
-2. Let the main picture show through more in the area: 0.56 to 0.69 / 0.70 to 0.77. Drowns the photos.
+2. Let the main picture show through more in the area: 0.56 to 0.69 / 0.70 to 0.77. Drowns the photos. Added on 2026-12-27 on top of 1, as a slider: eyes were still hard to make out, and 0 % gives the old look.
 3. Smaller tiles wherever there is detail: 0.50 to 0.64 / 0.85 to 0.93. Spends them on flags and patterns, too.
 4. More local contrast: hardly any gain.

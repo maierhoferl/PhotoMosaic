@@ -20,7 +20,7 @@ export default {
   brush: "Colocar blocos com um clique", off: "Não",
   brushHint: "Clique na prévia para colocar um bloco. Clique em um bloco colocado do mesmo tamanho para removê-lo.",
   unpin: "Remover blocos colocados ({n})", infoEach: "Peças: {n}, cada uma {a}", infoRange: "Peças: {n}, de {a} a {b}",
-  focus: "Rostos e detalhes", focusOn: "Mostrar áreas marcadas com peças menores", focusMark: "Marcar áreas", focusHint: "Arraste um oval sobre um rosto na prévia. Arraste-o para mover, clique nele para remover. No teclado: Enter adiciona um, as setas movem, + e − mudam o tamanho, Delete remove.", fine: "Menor peça", focusDrop: "Remover áreas marcadas ({n})",
+  focus: "Rostos e detalhes", focusOn: "Mostrar áreas marcadas com peças menores", focusMark: "Marcar áreas", focusHint: "Arraste um oval sobre um rosto na prévia. Arraste-o para mover, clique nele para remover. No teclado: Enter adiciona um, as setas movem, + e − mudam o tamanho, Delete remove.", fine: "Menor peça", focusThrough: "Transparecer mais a imagem principal aqui", focusDrop: "Remover áreas marcadas ({n})",
   swap: "Trocar fotos",
   swapTitle: "Outra foto para esta peça",
   swapHint: "As que melhor combinam vêm primeiro. A foto escolhida fica aqui, mesmo após “{shuffle}”.",

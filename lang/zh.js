@@ -20,7 +20,7 @@ export default {
   brush: "点击放置拼块", off: "关",
   brushHint: "点击预览可放置拼块。点击已放置的同尺寸拼块可将其移除。",
   unpin: "移除已放置的拼块（{n}）", infoEach: "拼块：{n}，每块 {a}", infoRange: "拼块：{n}，{a} 至 {b}",
-  focus: "面部与细节", focusOn: "用更小的拼块显示标记区域", focusMark: "标记区域", focusHint: "在预览中拖出椭圆，圈住面部。拖动可移动，点击可移除。键盘操作：回车键添加，方向键移动，+ 和 − 调整大小，Delete 键删除。", fine: "最小拼块", focusDrop: "移除标记区域（{n}）",
+  focus: "面部与细节", focusOn: "用更小的拼块显示标记区域", focusMark: "标记区域", focusHint: "在预览中拖出椭圆，圈住面部。拖动可移动，点击可移除。键盘操作：回车键添加，方向键移动，+ 和 − 调整大小，Delete 键删除。", fine: "最小拼块", focusThrough: "在此处更多地透出主图", focusDrop: "移除标记区域（{n}）",
   swap: "更换照片",
   swapTitle: "为此拼块选择其他照片",
   swapHint: "最匹配的排在前面。所选照片会固定在这里，点“{shuffle}”后也不变。",

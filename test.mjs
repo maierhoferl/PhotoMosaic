@@ -218,6 +218,13 @@ assert.equal(Buffer.from(c.pngDpiChunk(300)).toString('hex'), '00000009704859730
   for (const [w, h, n] of [[10, 15, 1], [19, 27.7, 1], [27.7, 19, 1], [19.1, 27.7, 2], [37, 27.7, 2], [30, 40, 4]]) assert.equal(a4Sheets(w * cm, h * cm).length, n, `${w} x ${h}`);
 }
 
+// marked areas show more of the main picture: fully in the middle, nothing outside, a soft rim, overlapping ones do not add up
+{
+  const a = { x: 0.5, y: 0.5, rx: 0.2, ry: 0.3 }, m = c.areaWeights([a, a], 40, 20);
+  assert.equal(m[10 * 40 + 20], 1); assert.equal(m[0], 0); assert(m.some(v => v > 0 && v < 1) && m.every(v => v <= 1));
+  assert(c.areaWeights([], 4, 4).every(v => v === 0));
+}
+
 // finer show-through: whole multiple of SUB, about 400 fields; boost keeps flat areas, widens an edge, stays in range
 {
   for (const [cols, rows] of [[20, 15], [10, 40], [50, 30], [150, 100]]) assert.equal(c.traceSub(cols, rows) % c.SUB, 0);

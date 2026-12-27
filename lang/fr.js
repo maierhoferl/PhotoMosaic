@@ -20,7 +20,7 @@ export default {
   brush: "Placer des blocs d’un clic", off: "Non",
   brushHint: "Cliquez dans l’aperçu pour placer un bloc. Cliquez sur un bloc placé de même taille pour le retirer.",
   unpin: "Retirer les blocs placés ({n})", infoEach: "Tuiles : {n}, chacune {a}", infoRange: "Tuiles : {n}, de {a} à {b}",
-  focus: "Visages et détails", focusOn: "Afficher les zones marquées avec des tuiles plus petites", focusMark: "Marquer des zones", focusHint: "Tracez un ovale sur un visage dans l’aperçu. Faites-le glisser pour le déplacer, cliquez dessus pour le retirer. Au clavier : Entrée en ajoute un, les flèches le déplacent, + et − changent sa taille, Suppr le retire.", fine: "Plus petite tuile", focusDrop: "Retirer les zones marquées ({n})",
+  focus: "Visages et détails", focusOn: "Afficher les zones marquées avec des tuiles plus petites", focusMark: "Marquer des zones", focusHint: "Tracez un ovale sur un visage dans l’aperçu. Faites-le glisser pour le déplacer, cliquez dessus pour le retirer. Au clavier : Entrée en ajoute un, les flèches le déplacent, + et − changent sa taille, Suppr le retire.", fine: "Plus petite tuile", focusThrough: "Image principale plus visible ici", focusDrop: "Retirer les zones marquées ({n})",
   swap: "Échanger des photos",
   swapTitle: "Une autre photo pour cette tuile",
   swapHint: "Les plus adaptées sont en premier. La photo choisie reste ici, même après « {shuffle} ».",
