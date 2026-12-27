@@ -1,6 +1,6 @@
 export default {
   title: "Mosaïque photo gratuite et sans publicité | PhotoMosaic",
-  desc: "Transformez vos photos en une grande image, prête à imprimer jusqu’au A0. Gratuit, sans publicité, sans envoi ni compte. Tout reste dans votre navigateur.",
+  desc: "Transformez vos photos en une grande image jusqu’au A0. Visages nets, texte, poster PDF ou HTML zoomable. Gratuit, sans publicité, sans envoi ni compte.",
   h1: "Créer une mosaïque photo gratuite", privacy: "Sans publicité, sans envoi, sans compte. Vos images restent sur cet appareil.",
   guide: "Mode d’emploi", close: "Fermer", language: "Langue",
   hWhy: "Pourquoi PhotoMosaic",
@@ -10,6 +10,10 @@ export default {
   why4: "**Puissant.** Des centaines de photos, des archives ZIP entières, des blocs de tailles variées, des photos inclinées. Seule la mémoire de votre appareil fixe la limite.",
   why5: "**Prêt à imprimer.** Du tirage 10 × 15 cm au poster A0, jusqu’à 300 dpi.",
   why6: "**Gratuit.** Pas de compte, pas de période d’essai, pas de version payante.",
+  why7: "**Des visages clairs.** Les photos sont centrées sur les visages et les zones marquées s’affichent avec des tuiles plus petites.",
+  why8: "**À vous de choisir.** Remplacez une photo, limitez les répétitions, déplacez les cadrages et ajoutez du texte sur ou dans la mosaïque.",
+  why9: "**Facile à partager.** Enregistrez en JPEG, PNG ou PDF, en poster sur feuilles A4 ou en un seul fichier HTML zoomable.",
+  why10: "**Aussi pour les photos d’iPhone.** Le HEIC s’ouvre dans tous les navigateurs, à l’unité ou depuis un ZIP.",
   mainPick: "**Choisir l’image principale**", mainDrop: "ou la glisser ici", mainSwap: "{name} : cliquer pour remplacer",
   mainBad: "Impossible d’ouvrir {name}. Utilisez un fichier JPEG, PNG ou WebP.",
   output: "Sortie", format: "Format", width: "Largeur", height: "Hauteur", unit: "Unité", cm: "cm", longSide: "Grand côté en cm",

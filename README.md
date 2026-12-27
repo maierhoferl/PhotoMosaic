@@ -1,28 +1,101 @@
-# PhotoMosaic: Fotomosaik kostenlos erstellen
+<p align="center">
+  <a href="https://maierhoferl.github.io/PhotoMosaic/"><img src="og.png" alt="PhotoMosaic logo next to an eye made of coloured mosaic tiles" width="800"></a>
+</p>
 
-**[Direkt im Browser öffnen](https://maierhoferl.github.io/PhotoMosaic/de/)** · [English](https://maierhoferl.github.io/PhotoMosaic/)
+<h1 align="center">PhotoMosaic: free photo mosaic maker</h1>
 
-**Werbefrei. Lokal. Privat. Leistungsstark.** Kein Upload, kein Konto, kein Wasserzeichen.
+<p align="center"><b>Ad-free. Local. Private. Powerful.</b><br>
+Turn hundreds of your photos into one big picture, ready to print up to A0. Everything runs in your browser.</p>
 
-Baut aus einem Hauptbild und beliebig vielen Fotos ein druckfähiges Mosaik. Alles läuft im Browser, kein Bild verlässt das Gerät.
+<p align="center"><b><a href="https://maierhoferl.github.io/PhotoMosaic/">Open PhotoMosaic</a></b></p>
 
-- Hauptbild zoomen (bis 400 %) und Ausschnitt per Rahmen verschieben
-- Kacheln einheitlich oder gemischt mit größeren Blöcken (2 × 2, 3 × 3, 4 × 4), Flächenanteil einstellbar, einzelne Blöcke per Klick in die Vorschau setzbar
-- Gesichter und Details: Bereiche in der Vorschau markieren, dort werden die Kacheln bis auf ein Viertel kleiner und zeigen den passendsten Ausschnitt ihres Fotos. Wie stark das Hauptbild dort durchscheint, ist eigens einstellbar. Abwählbar, die Markierungen bleiben erhalten
-- Fotos werden auf Gesichter oder das auffälligste Detail zentriert, damit beim Zuschnitt auf die Kachel nichts Wichtiges fehlt (abschaltbar). Klick auf ein Foto in der Liste oder „Ausschnitt“ beim Tauschen verschiebt den Bildausschnitt von Hand. Passen nicht alle Gesichter hinein, bleibt möglichst viel von allen sichtbar, große zählen mehr. Gesichter findet das kleine neuronale Netz YuNet, gerechnet in `faces.js`, Gewichte in `yunet/` (MIT, Lizenz liegt daneben)
-- Fotos auf Wunsch zufällig gedreht und überlappend, wie lose hingelegte Abzüge
-- Hauptbild scheint auf Wunsch durch: feine Konturen erscheinen auch innerhalb der Kacheln, Stärke einstellbar
-- Einzelne Kacheln tauschen: „Fotos tauschen“ einschalten, Kachel anklicken, anderes Foto wählen oder das jetzige festhalten. Der Rest des Mosaiks bleibt
-- Wiederholungen steuern: Abstand zwischen gleichen Fotos und Höchstzahl pro Foto
-- Zoombares Mosaik als eine HTML-Datei zum Teilen: läuft offline in jedem Browser, Foto antippen zeigt es groß. Sie enthält alle verwendeten Fotos (verkleinert), Empfänger können sie also ansehen und speichern
-- Speichern als JPEG, PNG, WebP (nicht in Safari) oder PDF in Originalgröße, dazu PDF-Poster auf A4-Blättern mit Schnittmarken für den Drucker daheim
-- Beliebig viele Textfelder, frei platzierbar, in acht Schriftarten: scharf über dem Mosaik oder aus den Fotos geformt. Genutzt werden Systemschriften, das Aussehen hängt daher leicht vom Gerät ab
-- Fotos einzeln oder als ZIP (z. B. Export aus Google Fotos oder iCloud), Anleitung in der App
-- HEIC-Fotos (iPhone) in jedem Browser: Kann der Browser sie nicht selbst öffnen, lädt die App den Decoder aus `libheif/` nach (libheif-js 1.23.7, `libheif-bundle.mjs` unverändert, LGPL-3.0, Lizenz liegt daneben)
-- Oberfläche in 11 Sprachen (Englisch, Chinesisch, Hindi, Spanisch, Französisch, Arabisch, Bengalisch, Portugiesisch, Russisch, Urdu, Deutsch), Texte in `lang/`. Neue Sprache: Datei dort anlegen, in `i18n.js` eintragen, `node pages.mjs`
-- Suchmaschinen: `node pages.mjs` schreibt Texte und Meta-Angaben in `index.html`, eine Seite je Sprache (`de/`, `fr/` …) und `sitemap.xml`. Nach jeder Änderung ausführen, auch an Skripten oder `style.css`: Das Skript hängt dabei eine neue Versionsnummer (`?v=…`) an alle Adressen, damit Browser keine alten Dateien aus dem Cache nehmen. `node test.mjs` schlägt fehl, wenn das vergessen wurde. Adresse der Website steht oben in `pages.mjs`
-- Auf Wunsch (Schalter in den Einstellungen, standardmäßig aus) bleiben Hauptbild, verkleinerte Fotos und Einstellungen lokal im Browser (IndexedDB). Beim nächsten Öffnen fragt die App: weiterverwenden oder löschen
-- Fotozahl ohne festes Limit, Grenze ist der Arbeitsspeicher
-- Lokal starten: `python3 -m http.server`, dann http://localhost:8000 öffnen (per Doppelklick auf `index.html` laden die Module nicht)
-- Test: `node test.mjs`
-- Veröffentlichen: Repo auf GitHub, Settings > Pages > Deploy from a branch > `main` / root. Kein Build nötig.
+<p align="center">
+  <a href="https://maierhoferl.github.io/PhotoMosaic/">English</a> ·
+  <a href="https://maierhoferl.github.io/PhotoMosaic/de/">Deutsch</a> ·
+  <a href="https://maierhoferl.github.io/PhotoMosaic/es/">Español</a> ·
+  <a href="https://maierhoferl.github.io/PhotoMosaic/fr/">Français</a> ·
+  <a href="https://maierhoferl.github.io/PhotoMosaic/pt/">Português</a> ·
+  <a href="https://maierhoferl.github.io/PhotoMosaic/ru/">Русский</a> ·
+  <a href="https://maierhoferl.github.io/PhotoMosaic/zh/">中文</a> ·
+  <a href="https://maierhoferl.github.io/PhotoMosaic/hi/">हिन्दी</a> ·
+  <a href="https://maierhoferl.github.io/PhotoMosaic/bn/">বাংলা</a> ·
+  <a href="https://maierhoferl.github.io/PhotoMosaic/ar/">العربية</a> ·
+  <a href="https://maierhoferl.github.io/PhotoMosaic/ur/">اردو</a>
+</p>
+
+PhotoMosaic rebuilds a main picture out of your own photos. There is no upload, no account, no watermark and nothing to install. The page's security policy tells the browser to block outgoing connections, so your pictures stay on your device.
+
+## How it works
+
+1. **Choose a main picture.** Clear subjects with strong contrast work best, such as a face.
+2. **Add photos.** Pick single files or whole ZIP archives, for example an export from Google Photos or iCloud. Obvious duplicates are sorted out.
+3. **Adjust.** The preview shows every change.
+4. **Save** in full resolution, for a photo service, your own printer or the web.
+
+The app has an animated guide that also explains how to export photos from Google and Apple.
+
+## Features
+
+### Layout
+
+- 10 to 150 tiles per row, square, landscape or portrait
+- Larger blocks (2 × 2, 3 × 3, 4 × 4) mixed in, or placed by clicking the preview
+- Photos tilted at random so they overlap like loose prints
+- Main picture zoom up to 400 %, with a frame to move the crop
+- Print formats from 10 × 15 cm to A0, screen formats and custom sizes, at up to 300 dpi
+
+### Faces and details
+
+- Photos are centred on faces or their most striking detail. If not all faces fit, as much of them as possible stays visible
+- Any crop can be moved by hand
+- Mark areas such as faces in the preview to show them in tiles down to a quarter of the size
+
+### Look and control
+
+- Match brightness and colour to the main picture, or let it show through the tiles
+- Swap single photos or keep them in place, without changing the rest of the mosaic
+- Set the distance between copies of a photo and the most uses per photo
+- Add any number of text boxes in eight font styles, sharp over the mosaic or formed by the photos
+
+### Files
+
+| Save as | Good for |
+| --- | --- |
+| JPEG | Photo services |
+| PNG | Lossless quality |
+| WebP | Small files for the web (not in Safari) |
+| PDF, one page | Printing in original size |
+| PDF, A4 sheets | A poster from your own printer, with cutting marks |
+| HTML, one file | Zooming and sharing, even offline |
+
+The HTML file contains reduced copies of all photos used, so anyone who receives it can view and save them.
+
+HEIC photos from an iPhone open in every browser. The number of photos has no fixed limit, only your device's memory sets one.
+
+### Privacy
+
+- All computing happens on your device, including face detection
+- Nothing is kept after you close the page, unless you switch on "Keep pictures on this device". It stores them in this browser only, and switching it off deletes them
+
+## Development
+
+Plain JavaScript modules, no build step and no packages to install.
+
+```sh
+python3 -m http.server   # then open http://localhost:8000
+node test.mjs            # tests
+node pages.mjs           # run after every change to texts, scripts or styles
+```
+
+Opening `index.html` with a double click does not work, because browsers only load modules from a server.
+
+`pages.mjs` writes the texts and search engine tags into `index.html`, creates one page per language and `sitemap.xml`, and stamps a version on script and style addresses so browsers don't mix old and new files. `test.mjs` fails if you forget to run it. The site address is set at the top of `pages.mjs`.
+
+**Add a language:** create a file in `lang/`, register it in `i18n.js`, then run `node pages.mjs`.
+
+**Publish:** on GitHub, open Settings > Pages, choose "Deploy from a branch", then `main` and root.
+
+## Third-party components
+
+- [libheif-js](https://github.com/catdad-experiments/libheif-js) 1.23.7 in `libheif/`, unmodified, LGPL-3.0 ([license](libheif/LICENSE)). It is only loaded if the browser can't open HEIC itself
+- YuNet face detection weights in `yunet/`, MIT ([license](yunet/LICENSE)). The network runs in `faces.js`

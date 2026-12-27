@@ -1,6 +1,6 @@
 export default {
   title: "Crear mosaico de fotos gratis y sin anuncios | PhotoMosaic",
-  desc: "Convierte tus fotos en una gran imagen, lista para imprimir hasta A0. Gratis, sin anuncios, sin subir nada y sin cuenta. Todo ocurre en tu navegador.",
+  desc: "Convierte tus fotos en una gran imagen de hasta A0. Caras nítidas, texto, póster en PDF o HTML con zoom. Gratis, sin anuncios, sin subir nada y sin cuenta.",
   h1: "Crea mosaicos de fotos gratis", privacy: "Sin anuncios, sin subidas, sin cuenta. Tus imágenes se quedan en este dispositivo.",
   guide: "Guía", close: "Cerrar", language: "Idioma",
   hWhy: "Por qué PhotoMosaic",
@@ -10,6 +10,10 @@ export default {
   why4: "**Potente.** Cientos de fotos, archivos ZIP completos, bloques de varios tamaños, fotos inclinadas. El único límite es la memoria de tu dispositivo.",
   why5: "**Listo para imprimir.** Desde una copia de 10 × 15 cm hasta un póster A0, con hasta 300 dpi.",
   why6: "**Gratis.** Sin cuenta, sin periodo de prueba, sin versión de pago.",
+  why7: "**Caras claras.** Las fotos se centran en las caras y las zonas que marques aparecen con teselas más pequeñas.",
+  why8: "**Tú decides.** Cambia fotos sueltas, limita las repeticiones, mueve los recortes y añade texto sobre el mosaico o dentro de él.",
+  why9: "**Fácil de compartir.** Guarda en JPEG, PNG o PDF, como póster en hojas A4 o como un archivo HTML para ampliar.",
+  why10: "**También para fotos de iPhone.** Los HEIC se abren en cualquier navegador, sueltos o desde un ZIP.",
   mainPick: "**Elegir imagen principal**", mainDrop: "o arrástrala aquí", mainSwap: "{name}: haz clic para cambiarla",
   mainBad: "No se puede abrir {name}. Usa un JPEG, PNG o WebP.",
   output: "Salida", format: "Formato", width: "Ancho", height: "Alto", unit: "Unidad", cm: "cm", longSide: "Lado largo en cm",

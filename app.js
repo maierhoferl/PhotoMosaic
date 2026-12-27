@@ -1,14 +1,14 @@
-import { cellRect, paintPhoto, trace, traceSub, splitBlocks, cropsOf, aimAt, detailProfile, boostDetail, shrinkMeans, tiltScale, pinnedBlocks, placePins, releasePin, rankPhotos, tiltOf, correction, overlaps, SUB, FEAT, coverCrop, gridFor, boxMeans, layoutBlocks, blockFeatures, meanRGB, fingerprint, isDuplicate, jpegDpiHeader, pngDpiChunk } from './core.js?v=46118c70';
-import { listZipImages } from './zip.js?v=46118c70';
-import { findFaces } from './faces.js?v=46118c70';
-import { openImage } from './heic.js?v=46118c70';
-import { FONTS, drawTexts, hitsText, measureText } from './text.js?v=46118c70';
-import { a4Sheets, buildPdf, onePage } from './pdf.js?v=46118c70';
-import { photoSide, viewerPage } from './viewer.js?v=46118c70';
-import { eyeColor } from './eye.js?v=46118c70';
-import { openGuide } from './guide.js?v=46118c70';
-import { readState, readStoredPhoto, writeSession, forgetSession } from './store.js?v=46118c70';
-import { LANGS, FLAGS, RTL, setLang, startLang, pageOf, t, iso, rich, num, pct } from './i18n.js?v=46118c70';
+import { cellRect, paintPhoto, trace, traceSub, splitBlocks, cropsOf, aimAt, detailProfile, boostDetail, shrinkMeans, tiltScale, pinnedBlocks, placePins, releasePin, rankPhotos, tiltOf, correction, overlaps, SUB, FEAT, coverCrop, gridFor, boxMeans, layoutBlocks, blockFeatures, meanRGB, fingerprint, isDuplicate, jpegDpiHeader, pngDpiChunk } from './core.js?v=729fa397';
+import { listZipImages } from './zip.js?v=729fa397';
+import { findFaces } from './faces.js?v=729fa397';
+import { openImage } from './heic.js?v=729fa397';
+import { FONTS, drawTexts, hitsText, measureText } from './text.js?v=729fa397';
+import { a4Sheets, buildPdf, onePage } from './pdf.js?v=729fa397';
+import { photoSide, viewerPage } from './viewer.js?v=729fa397';
+import { eyeColor } from './eye.js?v=729fa397';
+import { openGuide } from './guide.js?v=729fa397';
+import { readState, readStoredPhoto, writeSession, forgetSession } from './store.js?v=729fa397';
+import { LANGS, FLAGS, RTL, setLang, startLang, pageOf, t, iso, rich, num, pct } from './i18n.js?v=729fa397';
 
 const $ = id => document.getElementById(id);
 const MINI = 96, CACHE = 512, MAIN = 1600, PREVIEW = 1800;
@@ -345,7 +345,7 @@ function match() {
   const keep = old.size ? Int32Array.from(g.blocks, b => old.get(b.join()) ?? -1) : null;
   const pending = { g, seed, photos: [...photos], at: photos.map(p => aimOf(p, g.aspect)), whole: photos.map(p => !!p.at || $('center').checked && p.focus.faces.length > 0), want, spots, cellFeat, photoFeat }, id = ++jobId;
   worker?.terminate(); // an outdated run would only delay this one
-  worker = new Worker(new URL('worker.js?v=46118c70', import.meta.url), { type: 'module' });
+  worker = new Worker(new URL('worker.js?v=729fa397', import.meta.url), { type: 'module' });
   worker.onerror = () => { $('busy').hidden = true; say('failed'); };
   worker.onmessage = ({ data: r }) => {
     if (r.id !== id || id !== jobId) return;

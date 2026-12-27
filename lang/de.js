@@ -1,6 +1,6 @@
 export default {
   title: "Fotomosaik erstellen: kostenlos & werbefrei | PhotoMosaic",
-  desc: "Mach aus deinen Fotos ein großes Bild, druckfertig bis A0. Kostenlos, ohne Werbung, Upload oder Konto. Alles läuft lokal in deinem Browser.",
+  desc: "Mach aus deinen Fotos ein großes Bild bis A0. Klare Gesichter, Text, PDF-Poster oder HTML zum Zoomen. Kostenlos, ohne Werbung, Upload oder Konto.",
   h1: "Fotomosaik kostenlos erstellen", privacy: "Keine Werbung, kein Upload, kein Konto. Deine Bilder bleiben auf diesem Gerät.",
   guide: "Anleitung", close: "Schließen", language: "Sprache",
   hWhy: "Warum PhotoMosaic",
@@ -10,6 +10,10 @@ export default {
   why4: "**Leistungsstark.** Hunderte Fotos, ganze ZIP-Archive, gemischte Blockgrößen, gekippte Abzüge. Die Grenze setzt nur der Speicher deines Geräts.",
   why5: "**Druckfertig.** Vom Abzug in 10 × 15 cm bis zum A0-Poster, mit bis zu 300 dpi.",
   why6: "**Kostenlos.** Kein Konto, keine Testphase, keine Bezahlversion.",
+  why7: "**Klare Gesichter.** Fotos werden auf Gesichter zentriert, und markierte Bereiche erscheinen in kleineren Kacheln.",
+  why8: "**Du bestimmst.** Einzelne Fotos tauschen, Wiederholungen begrenzen, Ausschnitte verschieben und Text über oder in das Mosaik setzen.",
+  why9: "**Leicht zu teilen.** Speichern als JPEG, PNG oder PDF, als Poster auf A4-Blättern oder als eine HTML-Datei zum Hineinzoomen.",
+  why10: "**Auch für iPhone-Fotos.** HEIC öffnet sich in jedem Browser, einzeln oder aus einer ZIP-Datei.",
   mainPick: "**Hauptbild wählen**", mainDrop: "oder hierher ziehen", mainSwap: "{name}: klicken zum Austauschen",
   mainBad: "{name} lässt sich nicht öffnen. Nimm ein JPEG, PNG oder WebP.",
   output: "Ausgabe", format: "Format", width: "Breite", height: "Höhe", unit: "Einheit", cm: "cm", longSide: "Lange Seite in cm",
