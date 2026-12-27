@@ -17,6 +17,8 @@ export default {
   cropHint: "Arraste a moldura ou clique nela e use as teclas de seta.",
   fmtMain: "Proporção da imagem principal", fmtCustom: "Tamanho próprio", fmtPrint: "Foto impressa e pôster", fmtScreen: "Tela", square: "Quadrado",
   tiles: "Peças", cols: "Peças por linha", shape: "Forma", blocks: "Blocos", mix: "Misturar blocos maiores", share: "Área dos blocos grandes", tilt: "Girar fotos",
+  center: "Centralizar em rostos e detalhes", shift: "Mover o recorte de {name}",
+  centerHint: "Evita que rostos sejam cortados. Clique em uma foto da lista para mover o recorte dela.",
   brush: "Colocar blocos com um clique", off: "Não",
   brushHint: "Clique na prévia para colocar um bloco. Clique em um bloco colocado do mesmo tamanho para removê-lo.",
   unpin: "Remover blocos colocados ({n})", infoEach: "Peças: {n}, cada uma {a}", infoRange: "Peças: {n}, de {a} a {b}",

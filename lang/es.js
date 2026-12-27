@@ -17,6 +17,8 @@ export default {
   cropHint: "Arrastra el marco o haz clic en él y usa las teclas de flecha.",
   fmtMain: "Proporción de la imagen principal", fmtCustom: "Tamaño propio", fmtPrint: "Copia fotográfica y póster", fmtScreen: "Pantalla", square: "Cuadrado",
   tiles: "Teselas", cols: "Teselas por fila", shape: "Forma", blocks: "Bloques", mix: "Mezclar bloques más grandes", share: "Superficie de bloques grandes", tilt: "Girar fotos",
+  center: "Centrar en caras y detalles", shift: "Mover el recorte de {name}",
+  centerHint: "Evita que se corten las caras. Haz clic en una foto de la lista para mover tú mismo su recorte.",
   brush: "Colocar bloques con un clic", off: "No",
   brushHint: "Haz clic en la vista previa para colocar un bloque. Haz clic en un bloque colocado del mismo tamaño para quitarlo.",
   unpin: "Quitar bloques colocados ({n})", infoEach: "Teselas: {n}, cada una {a}", infoRange: "Teselas: {n}, de {a} a {b}",

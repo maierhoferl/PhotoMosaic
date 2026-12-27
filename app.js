@@ -1,13 +1,14 @@
-import { cellRect, paintPhoto, trace, traceSub, splitBlocks, cropsOf, boostDetail, shrinkMeans, tiltScale, pinnedBlocks, placePins, releasePin, rankPhotos, tiltOf, correction, overlaps, SUB, FEAT, coverCrop, gridFor, boxMeans, layoutBlocks, blockFeatures, meanRGB, fingerprint, isDuplicate, jpegDpiHeader, pngDpiChunk } from './core.js?v=00f70515';
-import { listZipImages } from './zip.js?v=00f70515';
-import { openImage } from './heic.js?v=00f70515';
-import { FONTS, drawTexts, hitsText, measureText } from './text.js?v=00f70515';
-import { a4Sheets, buildPdf, onePage } from './pdf.js?v=00f70515';
-import { photoSide, viewerPage } from './viewer.js?v=00f70515';
-import { eyeColor } from './eye.js?v=00f70515';
-import { openGuide } from './guide.js?v=00f70515';
-import { readState, readStoredPhoto, writeSession, forgetSession } from './store.js?v=00f70515';
-import { LANGS, FLAGS, RTL, setLang, startLang, pageOf, t, iso, rich, num, pct } from './i18n.js?v=00f70515';
+import { cellRect, paintPhoto, trace, traceSub, splitBlocks, cropsOf, aimAt, detailProfile, boostDetail, shrinkMeans, tiltScale, pinnedBlocks, placePins, releasePin, rankPhotos, tiltOf, correction, overlaps, SUB, FEAT, coverCrop, gridFor, boxMeans, layoutBlocks, blockFeatures, meanRGB, fingerprint, isDuplicate, jpegDpiHeader, pngDpiChunk } from './core.js?v=27b5fde2';
+import { listZipImages } from './zip.js?v=27b5fde2';
+import { findFaces } from './faces.js?v=27b5fde2';
+import { openImage } from './heic.js?v=27b5fde2';
+import { FONTS, drawTexts, hitsText, measureText } from './text.js?v=27b5fde2';
+import { a4Sheets, buildPdf, onePage } from './pdf.js?v=27b5fde2';
+import { photoSide, viewerPage } from './viewer.js?v=27b5fde2';
+import { eyeColor } from './eye.js?v=27b5fde2';
+import { openGuide } from './guide.js?v=27b5fde2';
+import { readState, readStoredPhoto, writeSession, forgetSession } from './store.js?v=27b5fde2';
+import { LANGS, FLAGS, RTL, setLang, startLang, pageOf, t, iso, rich, num, pct } from './i18n.js?v=27b5fde2';
 
 const $ = id => document.getElementById(id);
 const MINI = 96, CACHE = 512, MAIN = 1600, PREVIEW = 1800;
@@ -83,40 +84,74 @@ async function setMain(file) {
 
 const mainCrop = g => coverCrop(main.canvas.width, main.canvas.height, g.W / g.H, crop.x, crop.y, $('cropZoom').value / 100);
 
+const placeFrame = (frame, s, w, h) => Object.assign(frame.style, { left: `${100 * s.x / w}%`, top: `${100 * s.y / h}%`, width: `${100 * s.w / w}%`, height: `${100 * s.h / h}%` });
+
 function showCrop(g) {
   $('cropSet').hidden = !main;
   if (!main) return;
-  const { width: w, height: h } = main.canvas, s = mainCrop(g);
-  Object.assign($('cropFrame').style, { left: `${100 * s.x / w}%`, top: `${100 * s.y / h}%`, width: `${100 * s.w / w}%`, height: `${100 * s.h / h}%` });
+  const { width: w, height: h } = main.canvas;
+  placeFrame($('cropFrame'), mainCrop(g), w, h);
   $('cropReset').disabled = crop.x === 0.5 && crop.y === 0.5 && +$('cropZoom').value === 100;
 }
 
 function moveCrop(dx, dy) { // from where the frame is seen, not from a centre beyond its reach
-  const { width: w, height: h } = main.canvas, s = mainCrop(output());
-  const to = (at, part, by) => Math.min(1 - part / 2, Math.max(part / 2, at + part / 2 + by));
-  crop = { x: to(s.x / w, s.w / w, dx), y: to(s.y / h, s.h / h, dy) };
+  crop = shifted(mainCrop(output()), main.canvas.width, main.canvas.height, dx, dy);
   update();
 }
 
-let grip = null; // last pointer position while the frame is dragged
-$('cropBox').onpointerdown = e => {
-  if (!e.isPrimary || e.button) return;
-  e.preventDefault(); $('cropFrame').focus({ preventScroll: true });
-  grip = [e.clientX, e.clientY]; $('cropBox').setPointerCapture(e.pointerId);
-};
-$('cropBox').onpointermove = e => {
-  if (!grip || !e.isPrimary) return;
-  const r = $('cropView').getBoundingClientRect(), [x, y] = grip;
-  grip = [e.clientX, e.clientY]; moveCrop((e.clientX - x) / r.width, (e.clientY - y) / r.height);
-};
-$('cropBox').onpointerup = $('cropBox').onpointercancel = e => { if (e.isPrimary) grip = null; };
-$('cropFrame').onkeydown = e => {
-  const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
-  if (!step) return;
-  e.preventDefault(); const by = e.shiftKey ? 0.05 : 0.01;
-  moveCrop(step[0] * by, step[1] * by);
-};
+/** The new centre when crop s of a w x h picture moves by fractions of the picture, but not beyond its edge. */
+function shifted(s, w, h, dx, dy) {
+  const to = (at, part, by) => Math.min(1 - part / 2, Math.max(part / 2, at + part / 2 + by));
+  return { x: to(s.x / w, s.w / w, dx), y: to(s.y / h, s.h / h, dy) };
+}
+
+/** Pointer and arrow keys on the frame in a box. move gets the way as fractions of the box. */
+function dragFrame(box, frame, move) {
+  let grip = null; // last pointer position while the frame is dragged
+  box.onpointerdown = e => {
+    if (!e.isPrimary || e.button) return;
+    e.preventDefault(); frame.focus({ preventScroll: true });
+    grip = [e.clientX, e.clientY]; box.setPointerCapture(e.pointerId);
+  };
+  box.onpointermove = e => {
+    if (!grip || !e.isPrimary) return;
+    const r = box.getBoundingClientRect(), [x, y] = grip;
+    grip = [e.clientX, e.clientY]; move((e.clientX - x) / r.width, (e.clientY - y) / r.height);
+  };
+  box.onpointerup = box.onpointercancel = e => { if (e.isPrimary) grip = null; };
+  frame.onkeydown = e => {
+    const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    if (!step) return;
+    e.preventDefault(); const by = e.shiftKey ? 0.05 : 0.01;
+    move(step[0] * by, step[1] * by);
+  };
+}
+dragFrame($('cropBox'), $('cropFrame'), moveCrop);
 $('cropReset').onclick = () => { crop = { x: 0.5, y: 0.5 }; $('cropZoom').value = 100; update(); };
+
+// ---------- crop of single photos ----------
+
+/** Centre of a photo's crop: set by hand, else on its faces or details, else undefined for the middle. */
+const aimOf = (p, aspect) => p.at ?? ($('center').checked ? aimAt(p.focus, p.w, p.h, aspect) : undefined);
+
+/** The square thumbnail in the list shows the same part. */
+function placeThumb(p) {
+  const at = aimOf(p, 1), s = coverCrop(p.w, p.h, 1, at?.x, at?.y), to = (from, room) => room > 0 ? 100 * from / room : 50;
+  p.mini.style.objectPosition = `${to(s.x, p.w - s.w)}% ${to(s.y, p.h - s.h)}%`;
+}
+
+function openPhotoCrop(p) {
+  const url = URL.createObjectURL(p.blob), aspect = grid().aspect;
+  const now = () => { const at = aimOf(p, aspect); return coverCrop(p.w, p.h, aspect, at?.x, at?.y); };
+  const show = () => { placeFrame($('photoFrame'), now(), p.w, p.h); $('photoReset').disabled = !p.at; };
+  const set = at => { p.at = at; show(); placeThumb(p); update(job ?? prev); }; // every photo stays in its tiles
+  dragFrame($('photoCrop'), $('photoFrame'), (dx, dy) => set(shifted(now(), p.w, p.h, dx, dy)));
+  $('photoReset').onclick = () => { set(undefined); $('photoFrame').focus(); };
+  $('photoTitle').textContent = t('shift', { name: iso(p.file.name) }); $('photoView').src = url;
+  $('photoBox').onclose = () => URL.revokeObjectURL(url);
+  show(); $('photoBox').showModal();
+}
+$('photoClose').onclick = () => $('photoBox').close();
 
 function showMainLabel() {
   if (main) $('mainLabel').textContent = t('mainSwap', { name: main.name });
@@ -127,7 +162,9 @@ async function readPhoto(file) {
   const bmp = await openImage(await file.open()), { width: w, height: h } = bmp, short = Math.min(w, h);
   const mid = scaled(bmp, w, h, Math.min(1, CACHE / short)); bmp.close();
   const mini = scaled(mid, mid.width, mid.height, Math.min(1, MINI / Math.min(mid.width, mid.height)));
-  return { id: `${Date.now()}-${Math.random()}`, file, w, h, mini, blob: await toJpeg(mid, 0.9), fp: { ...fingerprint(pixels(mini), mini.width, mini.height), aspect: w / h } };
+  const look = scaled(mid, mid.width, mid.height, Math.min(1, 480 / Math.max(mid.width, mid.height)));
+  const focus = { faces: await findFaces(pixels(look), look.width, look.height), ...detailProfile(pixels(mini), mini.width, mini.height) };
+  return { id: `${Date.now()}-${Math.random()}`, file, w, h, mini, focus, blob: await toJpeg(mid, 0.9), fp: { ...fingerprint(pixels(mini), mini.width, mini.height), aspect: w / h } };
 }
 
 function setImporting(on) {
@@ -163,7 +200,7 @@ async function addPhotos(files) {
       if (i >= 0) { // keep the sharper copy
         const better = p.w * p.h > photos[i].w * photos[i].h;
         dupes.push(better ? photos[i] : p);
-        if (better) { for (const pin of pins) if (pin.photo === photos[i].id) pin.photo = p.id; photos[i] = p; }
+        if (better) { for (const pin of pins) if (pin.photo === photos[i].id) pin.photo = p.id; p.at = photos[i].at; photos[i] = p; }
       } else photos.push(p);
     } catch { bad.push(file.name); }
   });
@@ -196,10 +233,11 @@ function renderLibrary() {
   $('libInfo').textContent = [photos.length ? t('count', { n: photos.length }) : t('noPhotos'), dupes.length && removed, ...libNotes.map(n => t(...n))].filter(Boolean).join('  ');
   $('clear').hidden = !photos.length;
   $('thumbs').replaceChildren(...photos.map(p => {
-    const d = document.createElement('div'), b = document.createElement('button');
+    const d = document.createElement('div'), b = document.createElement('button'), open = document.createElement('button');
+    open.type = 'button'; open.ariaLabel = open.title = t('shift', { name: p.file.name }); open.append(p.mini); placeThumb(p); open.onclick = () => openPhotoCrop(p);
     b.type = 'button'; b.textContent = '×'; b.ariaLabel = b.title = t('remove', { name: p.file.name });
     b.onclick = () => { photos = photos.filter(q => q !== p); showLibrary(); };
-    d.append(p.mini, b); return d;
+    b.className = 'remove'; d.append(open, b); return d;
   }));
   $('dupes').hidden = !dupes.length;
   $('dupeThumbs').replaceChildren(...dupes.map(p => {
@@ -296,7 +334,8 @@ function match() {
   const photoFeat = new Float32Array(photos.length * FEAT);
   const aspect = Math.round(g.aspect * 20) / 20; // coarse steps, so the per-photo cache survives most grid changes
   photos.forEach((p, i) => {
-    if (p.aspect !== aspect) { p.aspect = aspect; p.feat = boxMeans(pixels(p.mini), p.mini.width, p.mini.height, coverCrop(p.mini.width, p.mini.height, aspect), SUB, SUB); }
+    const at = aimOf(p, aspect), key = [aspect, at?.x, at?.y].join();
+    if (p.key !== key) { p.key = key; p.feat = boxMeans(pixels(p.mini), p.mini.width, p.mini.height, coverCrop(p.mini.width, p.mini.height, aspect, at?.x, at?.y), SUB, SUB); }
     photoFeat.set(p.feat, i * FEAT);
   });
   const old = new Map(), index = new Map(photos.map((p, i) => [p.id, i]));
@@ -304,9 +343,9 @@ function match() {
   for (const b of loose) old.delete(b);
   for (const { block, pin } of all) if (index.has(pin.photo)) old.set(block.join(), index.get(pin.photo));
   const keep = old.size ? Int32Array.from(g.blocks, b => old.get(b.join()) ?? -1) : null;
-  const pending = { g, seed, photos: [...photos], want, spots, cellFeat, photoFeat }, id = ++jobId;
+  const pending = { g, seed, photos: [...photos], at: photos.map(p => aimOf(p, g.aspect)), whole: photos.map(p => !!p.at || $('center').checked && p.focus.faces.length > 0), want, spots, cellFeat, photoFeat }, id = ++jobId;
   worker?.terminate(); // an outdated run would only delay this one
-  worker = new Worker(new URL('worker.js?v=00f70515', import.meta.url), { type: 'module' });
+  worker = new Worker(new URL('worker.js?v=27b5fde2', import.meta.url), { type: 'module' });
   worker.onerror = () => { $('busy').hidden = true; say('failed'); };
   worker.onmessage = ({ data: r }) => {
     if (r.id !== id || id !== jobId) return;
@@ -319,12 +358,12 @@ function match() {
   worker.postMessage({ id, cellFeat, photoFeat, cols: g.cols * div, rows: g.rows * div, blocks: g.blocks.map(b => b.map(v => v * div)), seed, keep, limits: { ...limits(), unit: div } });
 }
 
-/** For every split tile the part of its photo that looks most like the main picture there. */
-function tightCrops({ g, photos, cells, cellFeat }) {
+/** For every split tile the part of its photo that looks most like the main picture there. Faces and crops set by hand stay whole. */
+function tightCrops({ g, photos, at, whole, cells, cellFeat }) {
   const zoom = [];
   cells.forEach((list, p) => {
-    const small = list.filter(i => g.blocks[i][2] < 1); if (!small.length) return;
-    const { mini } = photos[p], { width: w, height: h } = mini, data = pixels(mini), crops = cropsOf(w, h, g.aspect), feat = new Float32Array(crops.length * FEAT);
+    const small = list.filter(i => g.blocks[i][2] < 1); if (!small.length || whole[p]) return;
+    const { mini } = photos[p], { width: w, height: h } = mini, data = pixels(mini), crops = cropsOf(w, h, g.aspect, at[p]), feat = new Float32Array(crops.length * FEAT);
     crops.forEach((c, k) => feat.set(boxMeans(data, w, h, c, SUB, SUB), k * FEAT));
     for (const i of small) {
       const [k] = rankPhotos(cellFeat, feat, i), c = crops[k];
@@ -359,7 +398,7 @@ function paintEmpty(g) { // the sheet with its grid, filled with whatever is the
   if (!main && !photos.length) { paintEye(g); return paintTexts(); }
   const ctx = previewContext(g), { width: W, height: H } = ctx.canvas;
   if (main) { const s = mainCrop(g); ctx.drawImage(main.canvas, s.x, s.y, s.w, s.h, 0, 0, W, H); }
-  photos.slice(0, g.blocks.length).forEach((p, i) => { const s = coverCrop(p.mini.width, p.mini.height, g.aspect); ctx.drawImage(p.mini, s.x, s.y, s.w, s.h, ...cellRect(g, i, W, H)); });
+  photos.slice(0, g.blocks.length).forEach((p, i) => { const at = aimOf(p, g.aspect), s = coverCrop(p.mini.width, p.mini.height, g.aspect, at?.x, at?.y); ctx.drawImage(p.mini, s.x, s.y, s.w, s.h, ...cellRect(g, i, W, H)); });
   ctx.fillStyle = main ? '#ffffff80' : '#c4c4c4';
   g.blocks.forEach((_, i) => { const [x, y, w, h] = cellRect(g, i, W, H); ctx.fillRect(x, y, w, 2); ctx.fillRect(x, y, 2, h); });
   paintTexts();
@@ -541,6 +580,7 @@ function openSwap() {
   $('swapNow').src = url; $('swapNow').alt = now.file.name;
   $('swapKeep').hidden = kept; $('swapAuto').hidden = !kept;
   $('swapKeep').onclick = () => choose(now.id); $('swapAuto').onclick = () => choose(null);
+  $('swapCrop').onclick = () => { $('swapBox').close(); openPhotoCrop(now); };
   const more = () => { // a few rows at a time, a library can hold thousands
     while (ranked.length && list.scrollHeight < list.scrollTop + list.clientHeight + 400) list.append(...ranked.splice(0, 40).map(p => {
       const b = document.createElement('button'), c = document.createElement('canvas');
@@ -667,10 +707,11 @@ function writeViewer(canvas, j, pictures, layers, over, now) {
   const css = (rgb, idle) => rgb.every(v => v === idle) ? 0 : `rgb(${rgb})`, round = v => Math.round(v * 1e4) / 1e4;
   j.cells.forEach((list, p) => {
     if (list.length) order.push(pictures[p]);
+    const { w: pw, h: ph } = j.photos[p], at = j.at[p], c = at && coverCrop(pw, ph, aspect, at.x, at.y), usual = c && { x: c.x / pw, y: c.y / ph, w: c.w / pw, h: c.h / ph };
     for (const i of list) {
       const [x, y, s] = blocks[i], w = s * W / cols, h = s * H / rows, angle = now.tilt && now.tilt * tiltOf(blocks[i], j.seed);
-      const z = j.zoom?.[i], { mul, scr } = correction(z ? z.mean : j.means[p], meanRGB(j.cellFeat, i), now.bright, now.colour);
-      tiles.push([...[x * W / cols, y * H / rows, w, h].map(round), order.length - 1, round(angle), round(tiltScale(angle, w, h)), css(mul, 255), css(scr, 0), ...z ? [[z.x, z.y, z.w, z.h].map(round)] : []]);
+      const z = j.zoom?.[i], part = z ?? usual, { mul, scr } = correction(z ? z.mean : j.means[p], meanRGB(j.cellFeat, i), now.bright, now.colour);
+      tiles.push([...[x * W / cols, y * H / rows, w, h].map(round), order.length - 1, round(angle), round(tiltScale(angle, w, h)), css(mul, 255), css(scr, 0), ...part ? [[part.x, part.y, part.w, part.h].map(round)] : []]);
     }
   });
   let text = null;
@@ -738,6 +779,7 @@ async function storeSession() {
     const now = main, all = [...photos, ...dupes].map(p => ({ id: p.id, name: p.file.name, blob: p.blob }));
     const state = {
       photos: photos.map(p => p.id), dupes: dupes.map(p => p.id), pins, seed, texts, crop, areas,
+      aims: Object.fromEntries([...photos, ...dupes].filter(p => p.at).map(p => [p.id, p.at])),
       settings: Object.fromEntries(settings().map(el => [settingKey(el), /checkbox|radio/.test(el.type) ? el.checked : el.value])),
     };
     if (now) { now.blob ??= await toJpeg(now.canvas, 0.95); state.main = { name: now.name, bytes: await now.blob.arrayBuffer() }; }
@@ -777,7 +819,7 @@ async function restoreSession(state) {
     try {
       const { name, bytes } = await readStoredPhoto(id), blob = new Blob([bytes], { type: 'image/jpeg' });
       // Size of the reduced copy on purpose: adding the original again then replaces it.
-      found[i] = { ...await readPhoto({ name, open: async () => blob }), id, blob };
+      found[i] = { ...await readPhoto({ name, open: async () => blob }), id, blob, at: state.aims?.[id] };
     } catch { /* unreadable copy: go on without it */ }
   });
   photos = found.slice(0, state.photos.length).filter(Boolean); dupes = found.slice(state.photos.length).filter(Boolean);
@@ -816,6 +858,7 @@ $('panel').addEventListener('input', e => {
   if (e.target.type === 'file' || e.target.id === 'lang' || e.target.id === 'keep') return;
   if (e.target.closest('#textSet')) return editText(e.target);
   remember();
+  if (e.target.id === 'center') photos.forEach(placeThumb);
   if (e.target.id === 'kind') return; // only matters when saving
   if (marking && (e.target.id === 'focusOn' || e.target.name === 'brush')) setMarking(false);
   if (e.target.name === 'brush') { cursor = null; swapping = false; $('swap').ariaPressed = false; showPins(grid()); return paintTexts(); }
@@ -863,6 +906,7 @@ $('unlock').onclick = () => {
   pins = pins.flatMap(releasePin); update(job ?? prev);
 };
 $('swapClose').onclick = () => $('swapBox').close();
+$('photoBox').onclick = e => { if (e.target === $('photoBox')) $('photoBox').close(); };
 $('swapBox').onclick = e => { if (e.target === $('swapBox')) $('swapBox').close(); };
 $('swap').onclick = () => setSwapping(!swapping);
 for (const [id, take] of [['mainDrop', f => setMain(f[0])], ['stage', f => setMain(f[0])], ['library', addPhotos]]) {

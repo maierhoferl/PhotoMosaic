@@ -32,15 +32,15 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/es/","description":"Convierte tus fotos en una gran imagen, lista para imprimir hasta A0. Gratis, sin anuncios, sin subir nada y sin cuenta. Todo ocurre en tu navegador.","inLanguage":"es","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["Sin anuncios. Sin banners, sin rastreadores, sin marca de agua. Ves tus imágenes y nada más.","Local. Tu propio dispositivo hace todos los cálculos, en el navegador. No hay nada que instalar.","Privado. Tus imágenes nunca se suben. La página incluso indica al navegador que bloquee cualquier transferencia.","Potente. Cientos de fotos, archivos ZIP completos, bloques de varios tamaños, fotos inclinadas. El único límite es la memoria de tu dispositivo.","Listo para imprimir. Desde una copia de 10 × 15 cm hasta un póster A0, con hasta 300 dpi.","Gratis. Sin cuenta, sin periodo de prueba, sin versión de pago."]}</script>
 <!-- /seo -->
-<link rel="icon" href="../icon.svg?v=00f70515">
-<link rel="stylesheet" href="../style.css?v=00f70515">
-<script type="module" src="../app.js?v=00f70515"></script>
+<link rel="icon" href="../icon.svg?v=27b5fde2">
+<link rel="stylesheet" href="../style.css?v=27b5fde2">
+<script type="module" src="../app.js?v=27b5fde2"></script>
 </head>
 <body>
 <form id="panel" autocomplete="off">
   <header>
     <div class="top">
-      <h1><img src="../logo.svg?v=00f70515" alt="PhotoMosaic"> <span data-t="h1">Crea mosaicos de fotos gratis</span></h1>
+      <h1><img src="../logo.svg?v=27b5fde2" alt="PhotoMosaic"> <span data-t="h1">Crea mosaicos de fotos gratis</span></h1>
       <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
     </div>
     <div class="top">
@@ -82,6 +82,8 @@
     <legend data-t="tiles">Teselas</legend>
     <label><span><span data-t="cols">Teselas por fila</span> <output for="cols"></output></span><input type="range" id="cols" min="10" max="150" value="20"></label>
     <label><span data-t="shape">Forma</span><select id="aspect"><option value="1" data-shape="square 1:1"></option><option value="1.5" data-shape="landscape 3:2"></option><option value="1.3333" data-shape="landscape 4:3"></option><option value="0.75" data-shape="portrait 3:4"></option><option value="0.6667" data-shape="portrait 2:3"></option></select></label>
+    <label class="check"><input type="checkbox" id="center" checked aria-describedby="centerHint"><span data-t="center">Centrar en caras y detalles</span></label>
+    <p id="centerHint" data-t="centerHint">Evita que se corten las caras. Haz clic en una foto de la lista para mover tú mismo su recorte.</p>
     <label><span><span data-t="tilt">Girar fotos</span> <output for="tilt"></output></span><input type="range" id="tilt" min="0" max="30" value="0"></label>
     <p id="tileInfo"></p>
   </fieldset>
@@ -207,8 +209,15 @@
 
 <dialog id="swapBox" aria-labelledby="swapTitle">
   <div class="bar"><h2 id="swapTitle" data-t="swapTitle">Otra foto para esta tesela</h2><button type="button" id="swapClose" data-t="close">Cerrar</button></div>
-  <div id="swapHead"><img id="swapNow" alt=""><div><p data-t="swapHint">Primero aparecen las que mejor encajan. La foto elegida se queda aquí, incluso tras «Mezclar».</p><button type="button" id="swapKeep" data-t="swapKeep">Mantener esta foto aquí</button><button type="button" id="swapAuto" data-t="swapAuto">Elegir automáticamente</button></div></div>
+  <div id="swapHead"><img id="swapNow" alt=""><div><p data-t="swapHint">Primero aparecen las que mejor encajan. La foto elegida se queda aquí, incluso tras «Mezclar».</p><button type="button" id="swapKeep" data-t="swapKeep">Mantener esta foto aquí</button><button type="button" id="swapAuto" data-t="swapAuto">Elegir automáticamente</button><button type="button" id="swapCrop" data-t="crop">Recorte</button></div></div>
   <div id="swapList"></div>
+</dialog>
+
+<dialog id="photoBox" aria-labelledby="photoTitle">
+  <div class="bar"><h2 id="photoTitle"></h2><button type="button" id="photoClose" data-t="close">Cerrar</button></div>
+  <div id="photoCrop"><img id="photoView" alt=""><div id="photoFrame" tabindex="0" role="group" data-aria="pos" aria-describedby="photoHint" autofocus></div></div>
+  <p id="photoHint" data-t="cropHint">Arrastra el marco o haz clic en él y usa las teclas de flecha.</p>
+  <button type="button" id="photoReset" data-t="cropReset">Restablecer</button>
 </dialog>
 
 <dialog id="guide" aria-labelledby="guideTitle">

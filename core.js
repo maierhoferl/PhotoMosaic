@@ -13,6 +13,46 @@ export function coverCrop(w, h, aspect, cx = 0.5, cy = 0.5, zoom = 1) {
   return { x: at(cx, w, cw), y: at(cy, h, ch), w: cw, h: ch };
 }
 
+/** How much there is to see per column and per row of a photo (BINS each): edges count, more so in colours that stand out. */
+export function detailProfile(data, w, h) {
+  const BINS = 32, cols = new Float32Array(BINS), rows = new Float32Array(BINS), mean = boxMeans(data, w, h, { x: 0, y: 0, w, h }, 1, 1);
+  const l = p => luma(data[p], data[p + 1], data[p + 2]);
+  for (let y = 0; y < h - 1; y++) for (let x = 0; x < w - 1; x++) {
+    const p = (y * w + x) * 4, edge = Math.abs(l(p) - l(p + 4)) + Math.abs(l(p) - l(p + w * 4));
+    const v = edge * (30 + Math.hypot(data[p] - mean[0], data[p + 1] - mean[1], data[p + 2] - mean[2]));
+    cols[Math.floor(x * BINS / w)] += v; rows[Math.floor(y * BINS / h)] += v;
+  }
+  return { cols, rows };
+}
+
+/**
+ * Centre for coverCrop() that keeps the faces, or else the most detail, in the picture. focus: { faces, cols, rows }, faces as
+ * [left, top, right, bottom] in fractions, largest first. If not all of them fit, the largest one wins.
+ */
+export function aimAt({ faces, cols, rows }, w, h, aspect) {
+  const c = coverCrop(w, h, aspect), pw = c.w / w, ph = c.h / h;
+  if (faces.length) {
+    let box = faces[0];
+    for (const f of faces) {
+      const all = [Math.min(box[0], f[0]), Math.min(box[1], f[1]), Math.max(box[2], f[2]), Math.max(box[3], f[3])];
+      if (all[2] - all[0] <= pw + 1e-6 && all[3] - all[1] <= ph + 1e-6) box = all;
+    }
+    return { x: (box[0] + box[2]) / 2, y: (box[1] + box[3]) / 2 };
+  }
+  const best = (profile, part) => { // the crop fills the photo in one direction, so each can be searched on its own
+    const n = profile.length, total = profile.reduce((a, b) => a + b, 0);
+    if (!total || part > 0.999) return 0.5;
+    const upTo = v => { let sum = 0; for (let i = 0; i < n; i++) sum += profile[i] * Math.min(1, Math.max(0, v * n - i)); return sum / total; };
+    let at = 0.5, top = -1;
+    for (let i = 0; i <= 40; i++) {
+      const from = i / 40 * (1 - part), score = upTo(from + part) - upTo(from) - 0.05 * Math.abs(i / 20 - 1); // in doubt the middle
+      if (score > top + 1e-9) { top = score; at = from + part / 2; }
+    }
+    return at;
+  };
+  return { x: best(cols, pw), y: best(rows, ph) };
+}
+
 /** Whole tiles only: tile height bends slightly so rows fill the sheet exactly. */
 export function gridFor(W, H, cols, aspect) {
   const rows = Math.max(1, Math.round(H / (W / cols / aspect)));
@@ -261,12 +301,12 @@ export function cellRect(g, i, W, H) {
   return [x0, y0, Math.round((x + s) * W / g.cols) - x0, Math.round((y + s) * H / g.rows) - y0];
 }
 
-/** The usual crop of a photo, then five tighter ones: a small tile takes whichever looks most like its spot. */
-export const cropsOf = (w, h, aspect) => [coverCrop(w, h, aspect), ...[[0, 0], [1, 0], [0.5, 0.5], [0, 1], [1, 1]].map(([x, y]) => coverCrop(w, h, aspect, x, y, 1.3))];
+/** The usual crop of a photo, centred on at if given, then five tighter ones: a small tile takes whichever looks most like its spot. */
+export const cropsOf = (w, h, aspect, at) => [coverCrop(w, h, aspect, at?.x, at?.y), ...[[0, 0], [1, 0], [0.5, 0.5], [0, 1], [1, 1]].map(([x, y]) => coverCrop(w, h, aspect, x, y, 1.3))];
 
-/** Draw every tile that uses photo p. j.zoom may hold another part of the photo per block, as fractions, with its mean. Tilted photos are enlarged to cover their own tile, so no gaps appear. */
+/** Draw every tile that uses photo p. j.at may hold the centre of each photo's crop, j.zoom another part of the photo per block, as fractions, with its mean. Tilted photos are enlarged to cover their own tile, so no gaps appear. */
 export function paintPhoto(ctx, j, p, img, iw, ih, W, H, { bright, colour, tilt }) {
-  const usual = coverCrop(iw, ih, j.g.aspect);
+  const at = j.at?.[p], usual = coverCrop(iw, ih, j.g.aspect, at?.x, at?.y);
   for (const i of j.cells[p]) {
     let r = cellRect(j.g, i, W, H);
     const z = j.zoom?.[i], s = z ? { x: z.x * iw, y: z.y * ih, w: z.w * iw, h: z.h * ih } : usual;

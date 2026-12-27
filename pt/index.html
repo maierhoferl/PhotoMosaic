@@ -32,15 +32,15 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/pt/","description":"Transforme suas fotos em uma grande imagem, pronta para imprimir até A0. Grátis, sem anúncios, sem upload e sem conta. Tudo roda no seu navegador.","inLanguage":"pt","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["Sem anúncios. Sem banners, sem rastreadores, sem marca d’água. Você vê suas imagens e mais nada.","Local. Seu próprio dispositivo faz todos os cálculos, no navegador. Não há nada para instalar.","Privado. Suas imagens nunca são enviadas. A página até instrui o navegador a bloquear qualquer transferência.","Poderoso. Centenas de fotos, arquivos ZIP inteiros, blocos de vários tamanhos, fotos inclinadas. O único limite é a memória do seu dispositivo.","Pronto para imprimir. De uma foto de 10 × 15 cm a um pôster A0, com até 300 dpi.","Grátis. Sem conta, sem período de teste, sem versão paga."]}</script>
 <!-- /seo -->
-<link rel="icon" href="../icon.svg?v=00f70515">
-<link rel="stylesheet" href="../style.css?v=00f70515">
-<script type="module" src="../app.js?v=00f70515"></script>
+<link rel="icon" href="../icon.svg?v=27b5fde2">
+<link rel="stylesheet" href="../style.css?v=27b5fde2">
+<script type="module" src="../app.js?v=27b5fde2"></script>
 </head>
 <body>
 <form id="panel" autocomplete="off">
   <header>
     <div class="top">
-      <h1><img src="../logo.svg?v=00f70515" alt="PhotoMosaic"> <span data-t="h1">Crie mosaicos de fotos grátis</span></h1>
+      <h1><img src="../logo.svg?v=27b5fde2" alt="PhotoMosaic"> <span data-t="h1">Crie mosaicos de fotos grátis</span></h1>
       <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
     </div>
     <div class="top">
@@ -82,6 +82,8 @@
     <legend data-t="tiles">Peças</legend>
     <label><span><span data-t="cols">Peças por linha</span> <output for="cols"></output></span><input type="range" id="cols" min="10" max="150" value="20"></label>
     <label><span data-t="shape">Forma</span><select id="aspect"><option value="1" data-shape="square 1:1"></option><option value="1.5" data-shape="landscape 3:2"></option><option value="1.3333" data-shape="landscape 4:3"></option><option value="0.75" data-shape="portrait 3:4"></option><option value="0.6667" data-shape="portrait 2:3"></option></select></label>
+    <label class="check"><input type="checkbox" id="center" checked aria-describedby="centerHint"><span data-t="center">Centralizar em rostos e detalhes</span></label>
+    <p id="centerHint" data-t="centerHint">Evita que rostos sejam cortados. Clique em uma foto da lista para mover o recorte dela.</p>
     <label><span><span data-t="tilt">Girar fotos</span> <output for="tilt"></output></span><input type="range" id="tilt" min="0" max="30" value="0"></label>
     <p id="tileInfo"></p>
   </fieldset>
@@ -207,8 +209,15 @@
 
 <dialog id="swapBox" aria-labelledby="swapTitle">
   <div class="bar"><h2 id="swapTitle" data-t="swapTitle">Outra foto para esta peça</h2><button type="button" id="swapClose" data-t="close">Fechar</button></div>
-  <div id="swapHead"><img id="swapNow" alt=""><div><p data-t="swapHint">As que melhor combinam vêm primeiro. A foto escolhida fica aqui, mesmo após “Embaralhar”.</p><button type="button" id="swapKeep" data-t="swapKeep">Manter esta foto aqui</button><button type="button" id="swapAuto" data-t="swapAuto">Escolher automaticamente</button></div></div>
+  <div id="swapHead"><img id="swapNow" alt=""><div><p data-t="swapHint">As que melhor combinam vêm primeiro. A foto escolhida fica aqui, mesmo após “Embaralhar”.</p><button type="button" id="swapKeep" data-t="swapKeep">Manter esta foto aqui</button><button type="button" id="swapAuto" data-t="swapAuto">Escolher automaticamente</button><button type="button" id="swapCrop" data-t="crop">Recorte</button></div></div>
   <div id="swapList"></div>
+</dialog>
+
+<dialog id="photoBox" aria-labelledby="photoTitle">
+  <div class="bar"><h2 id="photoTitle"></h2><button type="button" id="photoClose" data-t="close">Fechar</button></div>
+  <div id="photoCrop"><img id="photoView" alt=""><div id="photoFrame" tabindex="0" role="group" data-aria="pos" aria-describedby="photoHint" autofocus></div></div>
+  <p id="photoHint" data-t="cropHint">Arraste a moldura ou clique nela e use as teclas de seta.</p>
+  <button type="button" id="photoReset" data-t="cropReset">Redefinir</button>
 </dialog>
 
 <dialog id="guide" aria-labelledby="guideTitle">

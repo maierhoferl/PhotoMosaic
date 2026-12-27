@@ -10,12 +10,28 @@ import { photoSide, viewerPage } from './viewer.js';
 import { pages } from './pages.mjs';
 import libheif from './libheif/libheif.mjs';
 import { decodeHeic, isHeic } from './heic.js';
+import { findFaces } from './faces.js';
 
 // crop
 assert.deepEqual(c.coverCrop(200, 100, 1, 0.5, 0.5, 2), { x: 75, y: 25, w: 50, h: 50 });
 assert.deepEqual(c.coverCrop(200, 100, 2, 1, 0, 4), { x: 150, y: 0, w: 50, h: 25 }, 'the frame stays on the picture');
 assert.deepEqual(c.coverCrop(200, 100, 1, 0), { x: 0, y: 0, w: 100, h: 100 });
 assert.deepEqual(c.coverCrop(100, 200, 1, 0.5, 1), { x: 0, y: 100, w: 100, h: 100 });
+
+// photo crops: faces stay whole, several if they fit, else the largest; without faces the detail wins, in doubt the middle
+{
+  const none = { faces: [], cols: new Float32Array(32), rows: new Float32Array(32) }, faces = (...f) => ({ ...none, faces: f });
+  const crop = (focus, w, h, a) => { const { x, y } = c.aimAt(focus, w, h, a); return c.coverCrop(w, h, a, x, y); };
+  assert.deepEqual(crop(none, 300, 200, 1), c.coverCrop(300, 200, 1));
+  assert.equal(crop(faces([0.3, 0, 0.6, 0.2]), 100, 200, 1).y, 0, 'a head at the top edge');
+  const two = crop(faces([0.02, 0.2, 0.2, 0.5], [0.4, 0.2, 0.5, 0.4]), 200, 100, 1); assert(two.x <= 4 && two.x + two.w >= 100, 'both fit');
+  const far = crop(faces([0.7, 0.2, 0.95, 0.5], [0, 0.2, 0.1, 0.4]), 200, 100, 1); assert(far.x <= 140 && far.x + far.w >= 190, 'the larger one');
+  const w = 96, h = 192, data = new Uint8ClampedArray(w * h * 4).fill(200);
+  for (let y = 10; y < 50; y++) for (let x = 20; x < 70; x++) data.set((x >> 2) + (y >> 2) & 1 ? [200, 20, 20] : [20, 20, 20], (y * w + x) * 4);
+  const s = crop({ faces: [], ...c.detailProfile(data, w, h) }, w, h, 1); assert(s.y <= 10 && s.y + s.h >= 50, 'detail');
+  const plain = new Uint8ClampedArray(w * h * 4).fill(200); assert.deepEqual(crop({ faces: [], ...c.detailProfile(plain, w, h) }, w, h, 1), c.coverCrop(w, h, 1));
+  assert.deepEqual(await findFaces(plain, w, h), []);
+}
 
 // correction: applying multiply then screen to the mean must hit the target
 const apply = (m, { mul, scr }) => m.map((v, i) => { const a = v * mul[i] / 255; return 255 - (255 - a) * (255 - scr[i]) / 255; });

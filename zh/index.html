@@ -32,15 +32,15 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/zh/","description":"把你的照片拼成一幅大图，最大可打印 A0 尺寸。免费、无广告、无需上传、无需注册，全部在你的浏览器中本地完成。","inLanguage":"zh","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["无广告。没有横幅，没有跟踪器，没有水印。你只会看到自己的图片。","本地运行。所有计算都由你自己的设备在浏览器中完成，无需安装。","保护隐私。图片绝不会上传。页面还会让浏览器阻止任何传输。","功能强大。数百张照片、整个 ZIP 压缩包、多种大小的图块、倾斜的照片，唯一的限制是设备内存。","可直接打印。从 10 × 15 厘米的照片到 A0 海报，最高 300 dpi。","免费。无需注册，没有试用期，也没有付费版。"]}</script>
 <!-- /seo -->
-<link rel="icon" href="../icon.svg?v=00f70515">
-<link rel="stylesheet" href="../style.css?v=00f70515">
-<script type="module" src="../app.js?v=00f70515"></script>
+<link rel="icon" href="../icon.svg?v=27b5fde2">
+<link rel="stylesheet" href="../style.css?v=27b5fde2">
+<script type="module" src="../app.js?v=27b5fde2"></script>
 </head>
 <body>
 <form id="panel" autocomplete="off">
   <header>
     <div class="top">
-      <h1><img src="../logo.svg?v=00f70515" alt="PhotoMosaic"> <span data-t="h1">免费制作照片马赛克</span></h1>
+      <h1><img src="../logo.svg?v=27b5fde2" alt="PhotoMosaic"> <span data-t="h1">免费制作照片马赛克</span></h1>
       <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
     </div>
     <div class="top">
@@ -82,6 +82,8 @@
     <legend data-t="tiles">拼块</legend>
     <label><span><span data-t="cols">每行拼块数</span> <output for="cols"></output></span><input type="range" id="cols" min="10" max="150" value="20"></label>
     <label><span data-t="shape">形状</span><select id="aspect"><option value="1" data-shape="square 1:1"></option><option value="1.5" data-shape="landscape 3:2"></option><option value="1.3333" data-shape="landscape 4:3"></option><option value="0.75" data-shape="portrait 3:4"></option><option value="0.6667" data-shape="portrait 2:3"></option></select></label>
+    <label class="check"><input type="checkbox" id="center" checked aria-describedby="centerHint"><span data-t="center">以面部和细节为中心</span></label>
+    <p id="centerHint" data-t="centerHint">避免面部被裁掉。点击列表中的照片可自行移动其裁剪位置。</p>
     <label><span><span data-t="tilt">旋转照片</span> <output for="tilt"></output></span><input type="range" id="tilt" min="0" max="30" value="0"></label>
     <p id="tileInfo"></p>
   </fieldset>
@@ -207,8 +209,15 @@
 
 <dialog id="swapBox" aria-labelledby="swapTitle">
   <div class="bar"><h2 id="swapTitle" data-t="swapTitle">为此拼块选择其他照片</h2><button type="button" id="swapClose" data-t="close">关闭</button></div>
-  <div id="swapHead"><img id="swapNow" alt=""><div><p data-t="swapHint">最匹配的排在前面。所选照片会固定在这里，点“重新排列”后也不变。</p><button type="button" id="swapKeep" data-t="swapKeep">将这张照片固定在此</button><button type="button" id="swapAuto" data-t="swapAuto">自动选择</button></div></div>
+  <div id="swapHead"><img id="swapNow" alt=""><div><p data-t="swapHint">最匹配的排在前面。所选照片会固定在这里，点“重新排列”后也不变。</p><button type="button" id="swapKeep" data-t="swapKeep">将这张照片固定在此</button><button type="button" id="swapAuto" data-t="swapAuto">自动选择</button><button type="button" id="swapCrop" data-t="crop">裁剪</button></div></div>
   <div id="swapList"></div>
+</dialog>
+
+<dialog id="photoBox" aria-labelledby="photoTitle">
+  <div class="bar"><h2 id="photoTitle"></h2><button type="button" id="photoClose" data-t="close">关闭</button></div>
+  <div id="photoCrop"><img id="photoView" alt=""><div id="photoFrame" tabindex="0" role="group" data-aria="pos" aria-describedby="photoHint" autofocus></div></div>
+  <p id="photoHint" data-t="cropHint">拖动选框，或点击选框后用方向键移动。</p>
+  <button type="button" id="photoReset" data-t="cropReset">重置</button>
 </dialog>
 
 <dialog id="guide" aria-labelledby="guideTitle">

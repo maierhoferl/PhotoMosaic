@@ -32,15 +32,15 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/hi/","description":"अपनी फ़ोटो से एक बड़ी तस्वीर बनाएँ, A0 तक प्रिंट के लिए तैयार। मुफ़्त, बिना विज्ञापन, अपलोड या खाते के। सब कुछ आपके ब्राउज़र में चलता है।","inLanguage":"hi","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["बिना विज्ञापन। न बैनर, न ट्रैकर, न वॉटरमार्क। आपको सिर्फ़ अपनी तस्वीरें दिखती हैं।","लोकल। सारी गणना आपका अपना डिवाइस ब्राउज़र में ही करता है। कुछ भी इंस्टॉल नहीं करना पड़ता।","निजी। आपकी तस्वीरें कभी अपलोड नहीं होतीं। पेज ब्राउज़र को हर ट्रांसफ़र रोकने का निर्देश भी देता है।","दमदार। सैकड़ों फ़ोटो, पूरी ZIP फ़ाइलें, अलग-अलग आकार के ब्लॉक, तिरछी फ़ोटो। सीमा सिर्फ़ आपके डिवाइस की मेमोरी है।","प्रिंट के लिए तैयार। 10 × 15 सेमी की फ़ोटो से A0 पोस्टर तक, 300 dpi तक।","मुफ़्त। न खाता, न ट्रायल अवधि, न सशुल्क संस्करण।"]}</script>
 <!-- /seo -->
-<link rel="icon" href="../icon.svg?v=00f70515">
-<link rel="stylesheet" href="../style.css?v=00f70515">
-<script type="module" src="../app.js?v=00f70515"></script>
+<link rel="icon" href="../icon.svg?v=27b5fde2">
+<link rel="stylesheet" href="../style.css?v=27b5fde2">
+<script type="module" src="../app.js?v=27b5fde2"></script>
 </head>
 <body>
 <form id="panel" autocomplete="off">
   <header>
     <div class="top">
-      <h1><img src="../logo.svg?v=00f70515" alt="PhotoMosaic"> <span data-t="h1">मुफ़्त फ़ोटो मोज़ेक बनाएँ</span></h1>
+      <h1><img src="../logo.svg?v=27b5fde2" alt="PhotoMosaic"> <span data-t="h1">मुफ़्त फ़ोटो मोज़ेक बनाएँ</span></h1>
       <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
     </div>
     <div class="top">
@@ -82,6 +82,8 @@
     <legend data-t="tiles">टाइलें</legend>
     <label><span><span data-t="cols">हर पंक्ति में टाइलें</span> <output for="cols"></output></span><input type="range" id="cols" min="10" max="150" value="20"></label>
     <label><span data-t="shape">आकृति</span><select id="aspect"><option value="1" data-shape="square 1:1"></option><option value="1.5" data-shape="landscape 3:2"></option><option value="1.3333" data-shape="landscape 4:3"></option><option value="0.75" data-shape="portrait 3:4"></option><option value="0.6667" data-shape="portrait 2:3"></option></select></label>
+    <label class="check"><input type="checkbox" id="center" checked aria-describedby="centerHint"><span data-t="center">चेहरों और बारीकियों को बीच में रखें</span></label>
+    <p id="centerHint" data-t="centerHint">इससे चेहरे कटते नहीं हैं। किसी फ़ोटो का क्रॉप खुद खिसकाने के लिए सूची में उस पर क्लिक करें।</p>
     <label><span><span data-t="tilt">फ़ोटो घुमाएँ</span> <output for="tilt"></output></span><input type="range" id="tilt" min="0" max="30" value="0"></label>
     <p id="tileInfo"></p>
   </fieldset>
@@ -207,8 +209,15 @@
 
 <dialog id="swapBox" aria-labelledby="swapTitle">
   <div class="bar"><h2 id="swapTitle" data-t="swapTitle">इस टाइल के लिए दूसरी फ़ोटो</h2><button type="button" id="swapClose" data-t="close">बंद करें</button></div>
-  <div id="swapHead"><img id="swapNow" alt=""><div><p data-t="swapHint">सबसे मिलती-जुलती फ़ोटो पहले हैं। चुनी हुई फ़ोटो यहीं रहती है, “फिर से मिलाएँ” के बाद भी।</p><button type="button" id="swapKeep" data-t="swapKeep">यह फ़ोटो यहीं रखें</button><button type="button" id="swapAuto" data-t="swapAuto">अपने-आप चुनें</button></div></div>
+  <div id="swapHead"><img id="swapNow" alt=""><div><p data-t="swapHint">सबसे मिलती-जुलती फ़ोटो पहले हैं। चुनी हुई फ़ोटो यहीं रहती है, “फिर से मिलाएँ” के बाद भी।</p><button type="button" id="swapKeep" data-t="swapKeep">यह फ़ोटो यहीं रखें</button><button type="button" id="swapAuto" data-t="swapAuto">अपने-आप चुनें</button><button type="button" id="swapCrop" data-t="crop">क्रॉप</button></div></div>
   <div id="swapList"></div>
+</dialog>
+
+<dialog id="photoBox" aria-labelledby="photoTitle">
+  <div class="bar"><h2 id="photoTitle"></h2><button type="button" id="photoClose" data-t="close">बंद करें</button></div>
+  <div id="photoCrop"><img id="photoView" alt=""><div id="photoFrame" tabindex="0" role="group" data-aria="pos" aria-describedby="photoHint" autofocus></div></div>
+  <p id="photoHint" data-t="cropHint">फ़्रेम को खींचें, या उस पर क्लिक करके तीर कुंजियों से खिसकाएँ।</p>
+  <button type="button" id="photoReset" data-t="cropReset">रीसेट करें</button>
 </dialog>
 
 <dialog id="guide" aria-labelledby="guideTitle">
