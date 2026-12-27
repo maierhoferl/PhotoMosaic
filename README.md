@@ -9,7 +9,7 @@ Baut aus einem Hauptbild und beliebig vielen Fotos ein druckfähiges Mosaik. All
 - Hauptbild zoomen (bis 400 %) und Ausschnitt per Rahmen verschieben
 - Kacheln einheitlich oder gemischt mit größeren Blöcken (2 × 2, 3 × 3, 4 × 4), Flächenanteil einstellbar, einzelne Blöcke per Klick in die Vorschau setzbar
 - Gesichter und Details: Bereiche in der Vorschau markieren, dort werden die Kacheln bis auf ein Viertel kleiner und zeigen den passendsten Ausschnitt ihres Fotos. Wie stark das Hauptbild dort durchscheint, ist eigens einstellbar. Abwählbar, die Markierungen bleiben erhalten
-- Fotos werden auf Gesichter oder das auffälligste Detail zentriert, damit beim Zuschnitt auf die Kachel nichts Wichtiges fehlt (abschaltbar). Klick auf ein Foto in der Liste oder „Ausschnitt“ beim Tauschen verschiebt den Bildausschnitt von Hand. Gesichter findet pico.js samt Kaskade aus `pico/` (MIT, Lizenz liegt daneben), vor allem frontale
+- Fotos werden auf Gesichter oder das auffälligste Detail zentriert, damit beim Zuschnitt auf die Kachel nichts Wichtiges fehlt (abschaltbar). Klick auf ein Foto in der Liste oder „Ausschnitt“ beim Tauschen verschiebt den Bildausschnitt von Hand. Passen nicht alle Gesichter hinein, bleibt möglichst viel von allen sichtbar, große zählen mehr. Gesichter findet das kleine neuronale Netz YuNet, gerechnet in `faces.js`, Gewichte in `yunet/` (MIT, Lizenz liegt daneben)
 - Fotos auf Wunsch zufällig gedreht und überlappend, wie lose hingelegte Abzüge
 - Hauptbild scheint auf Wunsch durch: feine Konturen erscheinen auch innerhalb der Kacheln, Stärke einstellbar
 - Einzelne Kacheln tauschen: „Fotos tauschen“ einschalten, Kachel anklicken, anderes Foto wählen oder das jetzige festhalten. Der Rest des Mosaiks bleibt

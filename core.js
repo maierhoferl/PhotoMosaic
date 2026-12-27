@@ -27,19 +27,25 @@ export function detailProfile(data, w, h) {
 
 /**
  * Centre for coverCrop() that keeps the faces, or else the most detail, in the picture. focus: { faces, cols, rows }, faces as
- * [left, top, right, bottom] in fractions, largest first. If not all of them fit, the largest one wins.
+ * [left, top, right, bottom] in fractions. As much of all faces as possible stays in, and large ones count for more.
  */
 export function aimAt({ faces, cols, rows }, w, h, aspect) {
   const c = coverCrop(w, h, aspect), pw = c.w / w, ph = c.h / h;
   if (faces.length) {
-    let box = faces[0];
-    for (const f of faces) {
-      const all = [Math.min(box[0], f[0]), Math.min(box[1], f[1]), Math.max(box[2], f[2]), Math.max(box[3], f[3])];
-      if (all[2] - all[0] <= pw + 1e-6 && all[3] - all[1] <= ph + 1e-6) box = all;
-    }
-    return { x: (box[0] + box[2]) / 2, y: (box[1] + box[3]) / 2 };
+    const area = f => (f[2] - f[0]) * (f[3] - f[1]), all = faces.reduce((s, f) => s + area(f), 0);
+    const along = (k, part) => { // the crop fills the photo in one direction, so only the other one is open
+      const middle = faces.reduce((s, f) => s + area(f) * (f[k] + f[k + 2]) / 2, 0) / all; let at = 0.5, top = -Infinity;
+      for (let i = 0; i <= 100; i++) {
+        const from = i / 100 * (1 - part);
+        const seen = faces.reduce((s, f) => s + area(f) * (Math.max(0, Math.min(f[k + 2], from + part) - Math.max(f[k], from)) / (f[k + 2] - f[k])) ** 2, 0) / all; // squared: rather one whole face than two halves
+        const score = seen - 0.02 * Math.abs(from + part / 2 - middle); // equally good: faces in the middle
+        if (score > top + 1e-9) { top = score; at = from + part / 2; }
+      }
+      return at;
+    };
+    return { x: along(0, pw), y: along(1, ph) };
   }
-  const best = (profile, part) => { // the crop fills the photo in one direction, so each can be searched on its own
+  const best = (profile, part) => {
     const n = profile.length, total = profile.reduce((a, b) => a + b, 0);
     if (!total || part > 0.999) return 0.5;
     const upTo = v => { let sum = 0; for (let i = 0; i < n; i++) sum += profile[i] * Math.min(1, Math.max(0, v * n - i)); return sum / total; };
