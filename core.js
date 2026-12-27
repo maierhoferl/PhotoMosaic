@@ -3,7 +3,7 @@
 export const SUB = 4; // each tile is compared on a SUB x SUB grid
 export const FEAT = SUB * SUB * 3; // RGB means per tile
 
-const luma = (r, g, b) => 0.299 * r + 0.587 * g + 0.114 * b;
+export const luma = (r, g, b) => 0.299 * r + 0.587 * g + 0.114 * b;
 const clamp = v => Math.min(255, Math.max(0, v));
 
 /** Largest rect of the given aspect, shrunk by zoom. cx and cy (0..1) place its centre, as far as it stays inside. */
@@ -212,7 +212,7 @@ export function rankPhotos(cellFeat, photoFeat, block) {
   return [...far.keys()].sort((a, b) => far[a] - far[b]);
 }
 
-function rng(a) { // mulberry32
+export function rng(a) { // mulberry32
   return () => {
     a = a + 0x6D2B79F5 | 0;
     let t = Math.imul(a ^ a >>> 15, 1 | a);

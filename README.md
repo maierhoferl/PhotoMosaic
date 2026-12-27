@@ -2,10 +2,10 @@
   <a href="https://maierhoferl.github.io/PhotoMosaic/"><img src="og.png" alt="PhotoMosaic logo next to an eye made of coloured mosaic tiles" width="800"></a>
 </p>
 
-<h1 align="center">PhotoMosaic: free photo mosaic maker</h1>
+<h1 align="center">PhotoMosaic: free photo and stone mosaic maker</h1>
 
 <p align="center"><b>Ad-free. Local. Private. Powerful.</b><br>
-Turn hundreds of your photos into one big picture, ready to print up to A0. Everything runs in your browser.</p>
+Turn a picture into a mosaic, from hundreds of your own photos or from coloured stones in seven historic and artistic styles, ready to print up to A0. Everything runs in your browser.</p>
 
 <p align="center"><b><a href="https://maierhoferl.github.io/PhotoMosaic/">Open PhotoMosaic</a></b></p>
 
@@ -23,18 +23,37 @@ Turn hundreds of your photos into one big picture, ready to print up to A0. Ever
   <a href="https://maierhoferl.github.io/PhotoMosaic/ur/">اردو</a>
 </p>
 
-PhotoMosaic rebuilds a main picture out of your own photos. There is no upload, no account, no watermark and nothing to install. The page's security policy tells the browser to block outgoing connections, so your pictures stay on your device.
+PhotoMosaic rebuilds a main picture out of your own photos, or out of stones like a Roman, Byzantine or Gaudí mosaic. There is no upload, no account, no watermark and nothing to install. The page's security policy tells the browser to block outgoing connections, so your pictures stay on your device.
 
 ## How it works
 
 1. **Choose a main picture.** Clear subjects with strong contrast work best, such as a face.
-2. **Add photos.** Pick single files or whole ZIP archives, for example an export from Google Photos or iCloud. Obvious duplicates are sorted out.
-3. **Adjust.** The preview shows every change.
-4. **Save** in full resolution, for a photo service, your own printer or the web.
+2. **Choose the kind of mosaic.** For stones, pick a style and skip the next step.
+3. **Add photos.** Pick single files or whole ZIP archives, for example an export from Google Photos or iCloud. Obvious duplicates are sorted out.
+4. **Adjust.** The preview shows every change.
+5. **Save** in full resolution, for a photo service, your own printer or the web.
 
 The app has an animated guide that also explains how to export photos from Google and Apple.
 
-## Features
+## Stone mosaics
+
+<p align="center"><img src="styles.jpg" alt="Vermeer's Girl with a Pearl Earring as a Roman, Byzantine, Klimt, Cubist, Gaudí, Islamic and square-tile mosaic" width="100%"></p>
+
+No photos needed, only the main picture. Above, from left to right:
+
+| Style | Stones |
+| --- | --- |
+| Roman | Small stones in earthy colours, laid in rows that follow the outlines |
+| Byzantine | Shimmering glass in deep colours, a calm background turns to gold |
+| Klimt | Golden rectangles with spirals, eyes and triangles, faces keep their own colours |
+| Cubist | Large angular planes in muted colours, cut along the outlines |
+| Gaudí | Broken, brightly glazed tiles with white joints (trencadís) |
+| Islamic | Eight-pointed stars and crosses in turquoise, cobalt and ochre |
+| Square tiles | An even grid of glossy tiles, as in a swimming pool |
+
+Set the number of stones per row, the width of the joints and how strongly the colours of the style replace those of the picture. Faces are found automatically and get smaller stones, or you mark the areas yourself. Crop, formats, text and saving work as for photo mosaics, except for the zoomable HTML file.
+
+## Features of photo mosaics
 
 ### Layout
 

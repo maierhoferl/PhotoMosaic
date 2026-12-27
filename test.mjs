@@ -307,6 +307,27 @@ assert.equal(Buffer.from(c.pngDpiChunk(300)).toString('hex'), '00000009704859730
   assert.deepEqual([photoSide(20), photoSide(600), photoSide(9000)], [512, 256, 256]);
 }
 
+// stones: every style covers the sheet without overlaps, and repeats itself exactly, or preview and export would differ
+{
+  const { layStones, STYLES, area } = await import('./stones.js'), w = 300, h = 220, rgb = new Float32Array(w * h * 3);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) rgb.set(Math.hypot(x - 150, y - 110) < 60 ? [210, 130, 90] : [50, 90, 160], (y * w + x) * 3);
+  for (const style of Object.keys(STYLES)) for (const areas of [[], [{ x: 0.5, y: 0.5, rx: 0.2, ry: 0.25 }]]) {
+    const task = { rgb, w, h, style, count: 25, joint: 0, areas, div: areas.length ? 2 : 1, seed: 3 }, m = layStones(task), n = m.start.length - 1, seen = new Uint8Array(w * h);
+    assert.deepEqual(layStones(task), m, style); assert.equal(m.own.length, n * 3); assert.equal(m.dyed.length, n * 3); assert(m.points.every(Number.isFinite), style);
+    for (let i = 0; i < n; i++) {
+      const p = m.points.slice(m.start[i], m.start[i + 1]), turn = Math.sign(area(p)), xs = p.filter((_, k) => k % 2 === 0), ys = p.filter((_, k) => k % 2);
+      for (let y = Math.max(0, Math.floor(Math.min(...ys))); y < Math.min(h, Math.max(...ys)); y++) for (let x = Math.max(0, Math.floor(Math.min(...xs))); x < Math.min(w, Math.max(...xs)); x++) {
+        let inside = true;
+        for (let k = 0; k < p.length && inside; k += 2) { const j = (k + 2) % p.length; inside = ((p[j] - p[k]) * (y + 0.5 - p[k + 1]) - (p[j + 1] - p[k + 1]) * (x + 0.5 - p[k])) * turn > 1e-2; }
+        if (inside) seen[y * w + x]++;
+      }
+    }
+    const bare = seen.filter(v => !v).length / seen.length, twice = seen.filter(v => v > 1).length / seen.length;
+    assert(bare < 0.1 && twice < 0.01, `${style}: ${bare} bare, ${twice} covered twice`);
+    if (areas.length) assert(n > layStones({ ...task, areas: [], div: 1 }).start.length - 1, `${style}: smaller stones in marked areas`);
+  }
+}
+
 // generated pages are up to date
 for (const [path, content] of await pages()) assert(readFileSync(new URL(path, import.meta.url), 'utf8') === content, `${path} is outdated, run: node pages.mjs`);
 console.log('ok');

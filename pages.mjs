@@ -19,7 +19,7 @@ function head(code, t) {
     '@context': 'https://schema.org', '@type': 'WebApplication', name: 'PhotoMosaic', url: url(code), description: t('desc'), inLanguage: code,
     image: `${SITE}og.png`, applicationCategory: 'MultimediaApplication', operatingSystem: 'Any', browserRequirements: 'Requires JavaScript',
     isAccessibleForFree: true, offers: { '@type': 'Offer', price: 0, priceCurrency: 'EUR' },
-    featureList: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => t(`why${i}`).replaceAll('**', '')),
+    featureList: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(i => t(`why${i}`).replaceAll('**', '')),
   };
   return `<title>${esc(t('title'))}</title>
 <meta name="description" content="${esc(t('desc'))}">

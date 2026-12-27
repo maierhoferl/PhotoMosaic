@@ -6,8 +6,8 @@
 <!-- connect-src 'none': the browser itself blocks any upload -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <!-- seo: written by pages.mjs -->
-<title>Photo Mosaic Maker: Free, Ad-Free, Private | PhotoMosaic</title>
-<meta name="description" content="Turn your photos into one big picture, up to A0. Clear faces, text, PDF poster or zoomable HTML. Free, no ads, upload or account: all in your browser.">
+<title>Photo Mosaic &amp; Stone Mosaic Maker, Free | PhotoMosaic</title>
+<meta name="description" content="Turn a picture into a mosaic: from your own photos, or from stones in Roman, Byzantine, Klimt or Cubist style. Free, no ads, no upload, up to A0.">
 <link rel="canonical" href="https://maierhoferl.github.io/PhotoMosaic/">
 <link rel="alternate" hreflang="en" href="https://maierhoferl.github.io/PhotoMosaic/">
 <link rel="alternate" hreflang="zh" href="https://maierhoferl.github.io/PhotoMosaic/zh/">
@@ -23,24 +23,24 @@
 <link rel="alternate" hreflang="x-default" href="https://maierhoferl.github.io/PhotoMosaic/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PhotoMosaic">
-<meta property="og:title" content="Photo Mosaic Maker: Free, Ad-Free, Private | PhotoMosaic">
-<meta property="og:description" content="Turn your photos into one big picture, up to A0. Clear faces, text, PDF poster or zoomable HTML. Free, no ads, upload or account: all in your browser.">
+<meta property="og:title" content="Photo Mosaic &amp; Stone Mosaic Maker, Free | PhotoMosaic">
+<meta property="og:description" content="Turn a picture into a mosaic: from your own photos, or from stones in Roman, Byzantine, Klimt or Cubist style. Free, no ads, no upload, up to A0.">
 <meta property="og:url" content="https://maierhoferl.github.io/PhotoMosaic/">
 <meta property="og:image" content="https://maierhoferl.github.io/PhotoMosaic/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/","description":"Turn your photos into one big picture, up to A0. Clear faces, text, PDF poster or zoomable HTML. Free, no ads, upload or account: all in your browser.","inLanguage":"en","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["Ad-free. No banners, no trackers, no watermark. You see your pictures and nothing else.","Local. Your own device does all the computing, right in the browser. Nothing to install.","Private. Your pictures are never uploaded. The page even tells the browser to block every transfer.","Powerful. Hundreds of photos, whole ZIP archives, mixed block sizes, tilted prints. Only your device's memory sets the limit.","Ready to print. From a 10 × 15 cm print to an A0 poster, at up to 300 dpi.","Free. No account, no trial period, no paid version.","Clear faces. Photos are centred on faces, and areas you mark appear in smaller tiles.","Your choice. Swap single photos, limit repeats, move any crop, and add text over or in the mosaic.","Easy to share. Save as JPEG, PNG or PDF, as a poster on A4 sheets, or as one HTML file to zoom into.","Made for iPhone photos too. HEIC opens in every browser, one by one or from a ZIP file."]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/","description":"Turn a picture into a mosaic: from your own photos, or from stones in Roman, Byzantine, Klimt or Cubist style. Free, no ads, no upload, up to A0.","inLanguage":"en","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["Ad-free. No banners, no trackers, no watermark. You see your pictures and nothing else.","Local. Your own device does all the computing, right in the browser. Nothing to install.","Private. Your pictures are never uploaded. The page even tells the browser to block every transfer.","Powerful. Hundreds of photos, whole ZIP archives, mixed block sizes, tilted prints. Only your device's memory sets the limit.","Ready to print. From a 10 × 15 cm print to an A0 poster, at up to 300 dpi.","Free. No account, no trial period, no paid version.","Clear faces. Photos are centred on faces, and areas you mark appear in smaller tiles.","Your choice. Swap single photos, limit repeats, move any crop, and add text over or in the mosaic.","Easy to share. Save as JPEG, PNG or PDF, as a poster on A4 sheets, or as one HTML file to zoom into.","Made for iPhone photos too. HEIC opens in every browser, one by one or from a ZIP file.","Stones instead of photos. Turn one picture into a Roman, Byzantine, Klimt, Cubist, Gaudí, Islamic or square-tile mosaic."]}</script>
 <!-- /seo -->
-<link rel="icon" href="icon.svg?v=729fa397">
-<link rel="stylesheet" href="style.css?v=729fa397">
-<script type="module" src="app.js?v=729fa397"></script>
+<link rel="icon" href="icon.svg?v=e5bd3b5d">
+<link rel="stylesheet" href="style.css?v=e5bd3b5d">
+<script type="module" src="app.js?v=e5bd3b5d"></script>
 </head>
 <body>
 <form id="panel" autocomplete="off">
   <header>
     <div class="top">
-      <h1><img src="logo.svg?v=729fa397" alt="PhotoMosaic"> <span data-t="h1">Free photo mosaic maker</span></h1>
+      <h1><img src="logo.svg?v=e5bd3b5d" alt="PhotoMosaic"> <span data-t="h1">Free photo mosaic maker</span></h1>
       <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
     </div>
     <div class="top">
@@ -54,6 +54,21 @@
     <canvas id="mainThumb" width="1" height="1" hidden></canvas>
     <span id="mainLabel"></span>
   </label>
+
+  <fieldset>
+    <legend id="mosaicLabel" data-t="mosaic">Kind of mosaic</legend>
+    <div class="chips" role="radiogroup" aria-labelledby="mosaicLabel">
+      <label class="chip"><input type="radio" name="mosaic" value="photo" checked><span data-t="mosaicPhoto">Photos</span></label><label class="chip"><input type="radio" name="mosaic" value="stone" id="mosaicStone"><span data-t="mosaicStone">Stones</span></label>
+    </div>
+    <div id="stoneSet" hidden>
+      <label><span data-t="style">Style</span><select id="style"><option value="roman" data-t="style_roman">Roman</option><option value="byzantine" data-t="style_byzantine">Byzantine</option><option value="klimt" data-t="style_klimt">Klimt</option><option value="cubist" data-t="style_cubist">Cubist</option><option value="gaudi" data-t="style_gaudi">Gaudí</option><option value="islamic" data-t="style_islamic">Islamic</option><option value="pool" data-t="style_pool">Square tiles</option></select></label>
+      <label><span><span data-t="stones">Stones per row</span> <output for="stones"></output></span><input type="range" id="stones" min="20" max="200" value="80"></label>
+      <label><span><span data-t="joint">Width of the joints</span> <output for="joint"></output></span><input type="range" id="joint" min="0" max="40" value="12"></label>
+      <label><span><span data-t="dye">Colours of the style</span> <output for="dye"></output></span><input type="range" id="dye" min="0" max="100" value="75"></label>
+      <p id="stoneHint" data-t="stoneHint">Needs no photos, only the main picture. Faces get smaller stones. Under “Faces and details” you can mark the areas yourself.</p>
+      <p id="stoneInfo"></p>
+    </div>
+  </fieldset>
 
   <fieldset id="cropSet" hidden>
     <legend data-t="crop">Crop</legend>
@@ -78,7 +93,7 @@
     </div>
   </fieldset>
 
-  <fieldset>
+  <fieldset class="photo">
     <legend data-t="tiles">Tiles</legend>
     <label><span><span data-t="cols">Tiles per row</span> <output for="cols"></output></span><input type="range" id="cols" min="10" max="150" value="20"></label>
     <label><span data-t="shape">Shape</span><select id="aspect"><option value="1" data-shape="square 1:1"></option><option value="1.5" data-shape="landscape 3:2"></option><option value="1.3333" data-shape="landscape 4:3"></option><option value="0.75" data-shape="portrait 3:4"></option><option value="0.6667" data-shape="portrait 2:3"></option></select></label>
@@ -88,7 +103,7 @@
     <p id="tileInfo"></p>
   </fieldset>
 
-  <fieldset>
+  <fieldset class="photo">
     <legend data-t="blocks">Blocks</legend>
     <div class="chips" role="group" aria-labelledby="sizesLabel">
       <span id="sizesLabel" data-t="mix">Mix in larger blocks</span>
@@ -113,12 +128,12 @@
         <span id="fineLabel" data-t="fine">Smallest tile</span>
         <label class="chip"><input type="radio" name="fine" value="2"><span>½</span></label><label class="chip"><input type="radio" name="fine" value="4" checked><span>¼</span></label>
       </div>
-      <label><span><span data-t="focusThrough">Main picture shows through more here</span> <output for="focusThrough"></output></span><input type="range" id="focusThrough" min="0" max="100" value="60"></label>
+      <label class="photo"><span><span data-t="focusThrough">Main picture shows through more here</span> <output for="focusThrough"></output></span><input type="range" id="focusThrough" min="0" max="100" value="60"></label>
       <button type="button" id="focusDrop" hidden></button>
     </div>
   </fieldset>
 
-  <fieldset>
+  <fieldset class="photo">
     <legend data-t="repeats">Repeats</legend>
     <label><span><span data-t="gap">Free tiles between copies</span> <output for="gap"></output></span><input type="range" id="gap" min="-1" max="15" value="-1"></label>
     <label><span><span data-t="max">Most uses per photo</span> <output for="max"></output></span><input type="range" id="max" min="0" max="20" value="0"></label>
@@ -126,7 +141,7 @@
     <button type="button" id="unlock" hidden></button>
   </fieldset>
 
-  <fieldset>
+  <fieldset class="photo">
     <legend data-t="match">Match to main picture</legend>
     <label><span><span data-t="bright">Brightness</span> <output for="bright"></output></span><input type="range" id="bright" min="0" max="100" value="80"></label>
     <label><span><span data-t="colour">Colour</span> <output for="colour"></output></span><input type="range" id="colour" min="0" max="100" value="0"></label>
@@ -148,7 +163,7 @@
       <div class="chips" role="radiogroup" data-aria="textMode">
         <label class="chip"><input type="radio" name="textMode" value="over" checked><span data-t="textOver">Over the mosaic</span></label><label class="chip"><input type="radio" name="textMode" value="in"><span data-t="textIn">In the mosaic</span></label>
       </div>
-      <p id="textInside" hidden data-t="textInHint">The photos form the letters. Works best with large, short words and many tiles per row.</p>
+      <p id="textInside" class="photo" hidden data-t="textInHint">The photos form the letters. Works best with large, short words and many tiles per row.</p>
       <p id="textHint" data-t="textHint">Drag the text in the preview, or click the preview and use the arrow keys.</p>
       <button type="button" id="textDrop" data-t="textDrop">Delete text</button>
     </div>
@@ -181,7 +196,7 @@
   <div id="tools"><button type="button" id="swap" aria-pressed="false" hidden data-t="swap">Swap photos</button><button type="button" id="zoom" aria-pressed="false"></button></div>
   <p id="busy" role="status" hidden data-t="matching">Calculating mosaic…</p>
 
-  <section id="library" data-aria="photos">
+  <section id="library" class="photo" data-aria="photos">
     <div class="bar">
       <label class="button" id="add"><input type="file" id="libFiles" accept="image/*,.heic,.heif,.zip,application/zip" multiple><span data-t="add">Add photos</span></label>
       <p id="libInfo" role="status"></p>
@@ -230,7 +245,11 @@
   </section>
 
   <h3 data-t="hWhy">Why PhotoMosaic</h3>
-  <ul><li data-t="why1"><b>Ad-free.</b> No banners, no trackers, no watermark. You see your pictures and nothing else.</li><li data-t="why2"><b>Local.</b> Your own device does all the computing, right in the browser. Nothing to install.</li><li data-t="why3"><b>Private.</b> Your pictures are never uploaded. The page even tells the browser to block every transfer.</li><li data-t="why4"><b>Powerful.</b> Hundreds of photos, whole ZIP archives, mixed block sizes, tilted prints. Only your device's memory sets the limit.</li><li data-t="why5"><b>Ready to print.</b> From a 10 × 15 cm print to an A0 poster, at up to 300 dpi.</li><li data-t="why6"><b>Free.</b> No account, no trial period, no paid version.</li><li data-t="why7"><b>Clear faces.</b> Photos are centred on faces, and areas you mark appear in smaller tiles.</li><li data-t="why8"><b>Your choice.</b> Swap single photos, limit repeats, move any crop, and add text over or in the mosaic.</li><li data-t="why9"><b>Easy to share.</b> Save as JPEG, PNG or PDF, as a poster on A4 sheets, or as one HTML file to zoom into.</li><li data-t="why10"><b>Made for iPhone photos too.</b> HEIC opens in every browser, one by one or from a ZIP file.</li></ul>
+  <ul><li data-t="why1"><b>Ad-free.</b> No banners, no trackers, no watermark. You see your pictures and nothing else.</li><li data-t="why2"><b>Local.</b> Your own device does all the computing, right in the browser. Nothing to install.</li><li data-t="why3"><b>Private.</b> Your pictures are never uploaded. The page even tells the browser to block every transfer.</li><li data-t="why4"><b>Powerful.</b> Hundreds of photos, whole ZIP archives, mixed block sizes, tilted prints. Only your device's memory sets the limit.</li><li data-t="why5"><b>Ready to print.</b> From a 10 × 15 cm print to an A0 poster, at up to 300 dpi.</li><li data-t="why6"><b>Free.</b> No account, no trial period, no paid version.</li><li data-t="why7"><b>Clear faces.</b> Photos are centred on faces, and areas you mark appear in smaller tiles.</li><li data-t="why8"><b>Your choice.</b> Swap single photos, limit repeats, move any crop, and add text over or in the mosaic.</li><li data-t="why9"><b>Easy to share.</b> Save as JPEG, PNG or PDF, as a poster on A4 sheets, or as one HTML file to zoom into.</li><li data-t="why10"><b>Made for iPhone photos too.</b> HEIC opens in every browser, one by one or from a ZIP file.</li><li data-t="why11"><b>Stones instead of photos.</b> Turn one picture into a Roman, Byzantine, Klimt, Cubist, Gaudí, Islamic or square-tile mosaic.</li></ul>
+
+  <h3 data-t="hStone">Mosaics of stones</h3>
+  <p data-t="dStone">Choose “Stones” to turn the main picture into a classical mosaic, without any photos. The style decides the shape, the pattern and the colours of the stones:</p>
+  <ul><li data-t="d_roman"><b>Roman.</b> Small stones in earthy colours, laid in rows that follow the outlines.</li><li data-t="d_byzantine"><b>Byzantine.</b> Shimmering glass in deep colours. A calm background turns to gold.</li><li data-t="d_klimt"><b>Klimt.</b> Golden rectangles with spirals, eyes and triangles. Faces keep their own colours.</li><li data-t="d_cubist"><b>Cubist.</b> Large angular planes in muted colours, as in the days of Picasso and Braque.</li><li data-t="d_gaudi"><b>Gaudí.</b> Broken, brightly glazed tiles with white joints, as in Park Güell.</li><li data-t="d_islamic"><b>Islamic.</b> Eight-pointed stars and crosses in turquoise, cobalt and ochre.</li><li data-t="d_pool"><b>Square tiles.</b> An even grid of glossy tiles, as in a swimming pool.</li></ul>
 
   <h3 data-t="hSet">The main settings</h3>
   <dl>
