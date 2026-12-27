@@ -32,15 +32,15 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/pt/","description":"Transforme suas fotos em uma grande imagem, pronta para imprimir até A0. Grátis, sem anúncios, sem upload e sem conta. Tudo roda no seu navegador.","inLanguage":"pt","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["Sem anúncios. Sem banners, sem rastreadores, sem marca d’água. Você vê suas imagens e mais nada.","Local. Seu próprio dispositivo faz todos os cálculos, no navegador. Não há nada para instalar.","Privado. Suas imagens nunca são enviadas. A página até instrui o navegador a bloquear qualquer transferência.","Poderoso. Centenas de fotos, arquivos ZIP inteiros, blocos de vários tamanhos, fotos inclinadas. O único limite é a memória do seu dispositivo.","Pronto para imprimir. De uma foto de 10 × 15 cm a um pôster A0, com até 300 dpi.","Grátis. Sem conta, sem período de teste, sem versão paga."]}</script>
 <!-- /seo -->
-<link rel="icon" href="../icon.svg?v=a519a446">
-<link rel="stylesheet" href="../style.css?v=a519a446">
-<script type="module" src="../app.js?v=a519a446"></script>
+<link rel="icon" href="../icon.svg?v=7909ce79">
+<link rel="stylesheet" href="../style.css?v=7909ce79">
+<script type="module" src="../app.js?v=7909ce79"></script>
 </head>
 <body>
 <form id="panel" autocomplete="off">
   <header>
     <div class="top">
-      <h1><img src="../logo.svg?v=a519a446" alt="PhotoMosaic"> <span data-t="h1">Crie mosaicos de fotos grátis</span></h1>
+      <h1><img src="../logo.svg?v=7909ce79" alt="PhotoMosaic"> <span data-t="h1">Crie mosaicos de fotos grátis</span></h1>
       <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
     </div>
     <div class="top">
@@ -102,6 +102,20 @@
   </fieldset>
 
   <fieldset>
+    <legend data-t="focus">Rostos e detalhes</legend>
+    <label class="check"><input type="checkbox" id="focusOn" checked><span data-t="focusOn">Mostrar áreas marcadas com peças menores</span></label>
+    <div id="focusEdit">
+      <button type="button" id="focusMark" aria-pressed="false" disabled data-t="focusMark">Marcar áreas</button>
+      <p id="focusHint" hidden data-t="focusHint">Arraste um oval sobre um rosto na prévia. Arraste-o para mover, clique nele para remover. No teclado: Enter adiciona um, as setas movem, + e − mudam o tamanho, Delete remove.</p>
+      <div class="chips" role="radiogroup" aria-labelledby="fineLabel">
+        <span id="fineLabel" data-t="fine">Menor peça</span>
+        <label class="chip"><input type="radio" name="fine" value="2"><span>½</span></label><label class="chip"><input type="radio" name="fine" value="4" checked><span>¼</span></label>
+      </div>
+      <button type="button" id="focusDrop" hidden></button>
+    </div>
+  </fieldset>
+
+  <fieldset>
     <legend data-t="repeats">Repetições</legend>
     <label><span><span data-t="gap">Peças livres entre fotos iguais</span> <output for="gap"></output></span><input type="range" id="gap" min="-1" max="15" value="-1"></label>
     <label><span><span data-t="max">Máximo de usos por foto</span> <output for="max"></output></span><input type="range" id="max" min="0" max="20" value="0"></label>
@@ -158,7 +172,7 @@
       <span id="dimW"></span><span id="dimH"></span>
       <canvas id="preview" role="img" data-aria="previewAlt"></canvas>
       <canvas id="textLayer" aria-hidden="true"></canvas><div id="textFrame" aria-hidden="true" hidden></div>
-      <div id="marks" aria-hidden="true"></div><div id="ghost" aria-hidden="true" hidden></div>
+      <div id="marks" aria-hidden="true"></div><div id="areas" aria-hidden="true"></div><div id="ghost" aria-hidden="true" hidden></div>
     </div>
   </section>
   <div id="tools"><button type="button" id="swap" aria-pressed="false" hidden data-t="swap">Trocar fotos</button><button type="button" id="zoom" aria-pressed="false"></button></div>
@@ -215,6 +229,7 @@
     <div><dt data-t="mix">Misturar blocos maiores</dt><dd data-demo="mix"></dd><dd data-t="dMix">Acrescenta fotos com lado duas, três ou quatro vezes maior. A área define a quantidade. Blocos grandes vão de preferência para áreas calmas da imagem principal.</dd></div>
     <div><dt data-t="tilt">Girar fotos</dt><dd data-demo="tilt"></dd><dd data-t="dTilt">Gira cada foto ao acaso até este ângulo, e elas se sobrepõem como cópias soltas. Com 0° ficam retas. Um giro forte deixa a imagem principal menos nítida.</dd></div>
     <div><dt data-t="brush">Colocar blocos com um clique</dt><dd data-demo="brush"></dd><dd data-t="dBrush">Escolha um tamanho e clique na prévia para fixar um bloco ali. Outro clique o remove. Com 1 × 1 você mantém uma área fina, como os olhos. No teclado, use as setas e Enter. Blocos colocados permanecem após “Embaralhar”.</dd></div>
+    <div><dt data-t="focus">Rostos e detalhes</dt><dd data-demo="focus"></dd><dd data-t="dFocus">Marque rostos ou outros pontos finos na prévia. Ali as peças diminuem para a metade ou um quarto, e cada foto é recortada para combinar melhor com o lugar. As outras peças mantêm o tamanho. Desmarque a caixa para comparar: as áreas continuam salvas.</dd></div>
     <div><dt data-t="swap">Trocar fotos</dt><dd data-demo="swap"></dd><dd data-t="dSwap">Ative “Trocar fotos” acima da prévia e clique em uma peça para dar a ela outra foto ou manter a atual. As outras peças não mudam. No teclado, use as setas e Enter.</dd></div>
     <div><dt data-t="repeats">Repetições</dt><dd data-demo="repeats"></dd><dd data-t="dRepeats">Define a distância entre fotos iguais e quantas vezes cada uma pode aparecer. Com poucas fotos, as iguais ficam o mais longe possível. As fotos que você escolheu sempre ficam.</dd></div>
     <div><dt data-t="bright">Brilho</dt><dd data-demo="bright"></dd><dd data-t="dBright">Ajusta cada foto ao brilho da imagem principal. Mais alto deixa o motivo mais nítido; mais baixo deixa as fotos mais naturais.</dd></div>

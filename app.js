@@ -1,13 +1,13 @@
-import { cellRect, paintPhoto, trace, traceSub, boostDetail, shrinkMeans, tiltScale, pinnedBlocks, placePins, releasePin, rankPhotos, tiltOf, correction, overlaps, SUB, FEAT, coverCrop, gridFor, boxMeans, layoutBlocks, blockFeatures, meanRGB, fingerprint, isDuplicate, jpegDpiHeader, pngDpiChunk } from './core.js?v=a519a446';
-import { listZipImages } from './zip.js?v=a519a446';
-import { openImage } from './heic.js?v=a519a446';
-import { FONTS, drawTexts, hitsText, measureText } from './text.js?v=a519a446';
-import { a4Sheets, buildPdf, onePage } from './pdf.js?v=a519a446';
-import { photoSide, viewerPage } from './viewer.js?v=a519a446';
-import { eyeColor } from './eye.js?v=a519a446';
-import { openGuide } from './guide.js?v=a519a446';
-import { readState, readStoredPhoto, writeSession, forgetSession } from './store.js?v=a519a446';
-import { LANGS, FLAGS, RTL, setLang, startLang, pageOf, t, iso, rich, num, pct } from './i18n.js?v=a519a446';
+import { cellRect, paintPhoto, trace, traceSub, splitBlocks, cropsOf, boostDetail, shrinkMeans, tiltScale, pinnedBlocks, placePins, releasePin, rankPhotos, tiltOf, correction, overlaps, SUB, FEAT, coverCrop, gridFor, boxMeans, layoutBlocks, blockFeatures, meanRGB, fingerprint, isDuplicate, jpegDpiHeader, pngDpiChunk } from './core.js?v=7909ce79';
+import { listZipImages } from './zip.js?v=7909ce79';
+import { openImage } from './heic.js?v=7909ce79';
+import { FONTS, drawTexts, hitsText, measureText } from './text.js?v=7909ce79';
+import { a4Sheets, buildPdf, onePage } from './pdf.js?v=7909ce79';
+import { photoSide, viewerPage } from './viewer.js?v=7909ce79';
+import { eyeColor } from './eye.js?v=7909ce79';
+import { openGuide } from './guide.js?v=7909ce79';
+import { readState, readStoredPhoto, writeSession, forgetSession } from './store.js?v=7909ce79';
+import { LANGS, FLAGS, RTL, setLang, startLang, pageOf, t, iso, rich, num, pct } from './i18n.js?v=7909ce79';
 
 const $ = id => document.getElementById(id);
 const MINI = 96, CACHE = 512, MAIN = 1600, PREVIEW = 1800;
@@ -36,6 +36,7 @@ let dupes = [];
 let job = null;       // last finished match, everything needed to paint it
 let crop = { x: 0.5, y: 0.5 }; // centre of the part of the main picture in use, the zoom is in its slider
 let pins = [];        // hand-placed blocks and kept photos { u, v, s, photo?, auto? }, see placePins
+let areas = [];       // marked faces and details { x, y, rx, ry }, as fractions of the main picture
 let texts = [];       // text boxes, see text.js
 let picked = null;    // the text box being edited
 let prev = null;      // match whose photos stay put while only pins change
@@ -74,7 +75,7 @@ async function setMain(file) {
   t.width = small.width; t.height = small.height; t.getContext('2d').drawImage(small, 0, 0); t.hidden = false;
   const v = $('cropView'), big = scaled(main.canvas, main.canvas.width, main.canvas.height, 588 / Math.max(main.canvas.width, main.canvas.height));
   v.width = big.width; v.height = big.height; v.getContext('2d').drawImage(big, 0, 0);
-  crop = { x: 0.5, y: 0.5 }; $('cropZoom').value = 100;
+  crop = { x: 0.5, y: 0.5 }; $('cropZoom').value = 100; areas = [];
   showMainLabel(); say(); update();
 }
 
@@ -231,8 +232,8 @@ let shown = null; // grid described below the settings
 
 function describe(g) {
   shown = g;
-  const size = s => measure(g.w / g.cols * s, g.h / g.rows * s, g.unit), top = g.blocks.reduce((m, b) => Math.max(m, b[2]), 1);
-  $('tileInfo').textContent = t(top > 1 ? 'infoRange' : 'infoEach', { n: num.format(g.blocks.length), a: size(1), b: size(top) });
+  const size = s => measure(g.w / g.cols * s, g.h / g.rows * s, g.unit), [low, top] = g.blocks.reduce(([l, m], b) => [Math.min(l, b[2]), Math.max(m, b[2])], [1, 1]);
+  $('tileInfo').textContent = t(top > low ? 'infoRange' : 'infoEach', { n: num.format(g.blocks.length), a: size(low), b: size(top) });
   const { max } = limits(), need = Math.ceil(g.blocks.length / max);
   $('repeatInfo').hidden = !max || !photos.length || photos.length >= need;
   $('repeatInfo').textContent = t('needPhotos', { n: num.format(need) });
@@ -251,7 +252,7 @@ function layout() {
   $('shareRow').hidden = !blockSizes().length;
   const unit = o.unit === 'cm' ? t('cm') : o.unit;
   $('dimW').textContent = `${num.format(o.w)} ${unit}`; $('dimH').textContent = `${num.format(o.h)} ${unit}`;
-  showPins(g);
+  showPins(g); showAreas(g);
   for (const out of document.querySelectorAll('output')) {
     const id = out.htmlFor.value, input = $(id), v = +input.value;
     out.textContent = v < 1 && id === 'max' || v < 0 && id === 'gap' ? t('auto') : ['cols', 'gap', 'max'].includes(id) ? num.format(v) : ['tilt', 'textAngle'].includes(id) ? iso(`${num.format(v)}°`) : pct.format(v / 100);
@@ -272,12 +273,13 @@ function update(keepFrom = null) { // anything that changes which photo goes whe
 
 function match() {
   const g = layout();
-  const sizes = blockSizes(), share = $('share').value / 100, placed = placePins(pins, g.cols, g.rows);
+  const sizes = blockSizes(), share = $('share').value / 100, all = placePins(pins, g.cols, g.rows), placed = all.filter(p => p.block[2] >= 1); // the others sit in split tiles
   const [pinned, locked] = [false, true].map(auto => placed.filter(p => !!p.pin.auto === auto).map(p => p.block));
   if (!main) { g.blocks = layoutBlocks(null, g.cols, g.rows, sizes, share, seed, pinned, locked); describe(g); return paintEmpty(g); }
   const { canvas: c, data } = main, inside = texts.filter(b => b.inside);
   const part = mainCrop(g);
-  const sub = traceSub(g.cols, g.rows), fw = g.cols * sub, fh = g.rows * sub;
+  const spots = $('focusOn').checked ? onSheetAreas(g) : [], div = spots.length ? fineness(g) : 1;
+  const sub = traceSub(g.cols, g.rows, div), fw = g.cols * sub, fh = g.rows * sub;
   let want; // the main picture on the fine grid it shows through on; matching uses the coarser SUB grid
   if (inside.length) { // the photos have to form the letters, so these become part of the main picture
     const [sheet, ctx] = makeCanvas(...(k => [g.W * k, g.H * k])(MAIN / Math.max(g.W, g.H))), { width: w, height: h } = sheet;
@@ -286,9 +288,11 @@ function match() {
   } else want = boxMeans(data, c.width, c.height, part, fw, fh);
   want = boostDetail(want, fw, fh);
   const means = shrinkMeans(want, fw, fh, sub / SUB);
-  g.blocks = layoutBlocks(means, g.cols, g.rows, sizes, share, seed, pinned, locked); describe(g);
+  g.blocks = splitBlocks(layoutBlocks(means, g.cols, g.rows, sizes, share, seed, pinned, locked), g.cols, g.rows, spots, div, [...pinned, ...locked]);
+  describe(g); showPins(g);
   if (!photos.length) return paintEmpty(g);
-  const cellFeat = blockFeatures(means, g.cols, g.blocks);
+  const cellFeat = blockFeatures(shrinkMeans(want, fw, fh, sub / SUB / div), g.cols, g.blocks, SUB * div);
+  for (let k = sub; k % (2 * SUB) === 0 && k / 2 * Math.max(g.cols, g.rows) >= 400; k /= 2) want = shrinkMeans(want, g.cols * k, g.rows * k, 2); // finer is not seen, only slow
   const photoFeat = new Float32Array(photos.length * FEAT);
   const aspect = Math.round(g.aspect * 20) / 20; // coarse steps, so the per-photo cache survives most grid changes
   photos.forEach((p, i) => {
@@ -298,20 +302,36 @@ function match() {
   const old = new Map(), index = new Map(photos.map((p, i) => [p.id, i]));
   prev?.cells.forEach((list, p) => list.forEach(i => old.set(prev.g.blocks[i].join(), p)));
   for (const b of loose) old.delete(b);
-  for (const { block, pin } of placed) if (index.has(pin.photo)) old.set(block.join(), index.get(pin.photo));
+  for (const { block, pin } of all) if (index.has(pin.photo)) old.set(block.join(), index.get(pin.photo));
   const keep = old.size ? Int32Array.from(g.blocks, b => old.get(b.join()) ?? -1) : null;
   const pending = { g, seed, photos: [...photos], want, cellFeat, photoFeat }, id = ++jobId;
   worker?.terminate(); // an outdated run would only delay this one
-  worker = new Worker(new URL('worker.js?v=a519a446', import.meta.url), { type: 'module' });
+  worker = new Worker(new URL('worker.js?v=7909ce79', import.meta.url), { type: 'module' });
   worker.onerror = () => { $('busy').hidden = true; say('failed'); };
   worker.onmessage = ({ data: r }) => {
     if (r.id !== id || id !== jobId) return;
     pending.cells = photos.map(() => []);
     r.assign.forEach((p, i) => pending.cells[p].push(i));
     pending.means = photos.map((_, i) => meanRGB(photoFeat, i));
+    pending.zoom = div > 1 ? tightCrops(pending) : null;
     job = pending; loose.clear(); buttons(); repaint();
   };
-  worker.postMessage({ id, cellFeat, photoFeat, cols: g.cols, rows: g.rows, blocks: g.blocks, seed, keep, limits: limits() });
+  worker.postMessage({ id, cellFeat, photoFeat, cols: g.cols * div, rows: g.rows * div, blocks: g.blocks.map(b => b.map(v => v * div)), seed, keep, limits: { ...limits(), unit: div } });
+}
+
+/** For every split tile the part of its photo that looks most like the main picture there. */
+function tightCrops({ g, photos, cells, cellFeat }) {
+  const zoom = [];
+  cells.forEach((list, p) => {
+    const small = list.filter(i => g.blocks[i][2] < 1); if (!small.length) return;
+    const { mini } = photos[p], { width: w, height: h } = mini, data = pixels(mini), crops = cropsOf(w, h, g.aspect), feat = new Float32Array(crops.length * FEAT);
+    crops.forEach((c, k) => feat.set(boxMeans(data, w, h, c, SUB, SUB), k * FEAT));
+    for (const i of small) {
+      const [k] = rankPhotos(cellFeat, feat, i), c = crops[k];
+      if (k) zoom[i] = { x: c.x / w, y: c.y / h, w: c.w / w, h: c.h / h, mean: meanRGB(feat, k) };
+    }
+  });
+  return zoom;
 }
 
 const look = () => ({ bright: $('bright').value / 100, colour: $('colour').value / 100, through: $('through').value / 100, tilt: $('tilt').value * Math.PI / 180 });
@@ -370,7 +390,8 @@ $('stage').onpointermove = e => {
 let cursor = null; // block under the pointer or keyboard cursor
 const brush = () => +document.querySelector('[name=brush]:checked').value;
 let swapping = false; // clicks on the preview pick a tile whose photo is to change
-const tiling = () => swapping || brush() > 0; // clicks are about tiles, not about texts or zoom
+let marking = false;  // drags on the preview mark faces and details
+const tiling = () => swapping || marking || brush() > 0; // clicks are about tiles, not about texts or zoom
 
 function place(el, [x, y, s], g) {
   Object.assign(el.style, { left: `${100 * x / g.cols}%`, top: `${100 * y / g.rows}%`, width: `${100 * s / g.cols}%`, height: `${100 * s / g.rows}%` });
@@ -379,7 +400,7 @@ function place(el, [x, y, s], g) {
 function showPins(g) {
   const on = tiling(), byHand = pins.filter(p => !p.auto).length, kept = pins.filter(p => p.photo).length;
   $('stage').classList.toggle('placing', on); $('preview').tabIndex = on || picked ? 0 : -1;
-  const marked = on ? placePins(pins, g.cols, g.rows).filter(p => !swapping || p.pin.photo) : [];
+  const marked = on && !marking ? placePins(pins, g.cols, g.rows).filter(p => (!swapping || p.pin.photo) && (p.block[2] >= 1 || shown?.blocks.some(b => b.join() === p.block.join()))) : [];
   $('marks').replaceChildren(...marked.map(p => { const d = document.createElement('div'); place(d, p.block, g); return d; }));
   $('unpin').hidden = !byHand; $('unpin').textContent = t('unpin', { n: byHand });
   $('unlock').hidden = !kept; $('unlock').textContent = t('unlock', { n: kept });
@@ -411,11 +432,90 @@ function togglePin() {
   update(job ?? prev);
 }
 
+// ---------- faces and details ----------
+
+/** How far tiles are split in the marked areas. Less where they would get finer than the picture shows or than 8 pixels. */
+function fineness(g) {
+  let div = +document.querySelector('[name=fine]:checked').value;
+  if (Math.max(g.cols, g.rows) * div > 400) div = 2;
+  while (div > 1 && Math.min(g.W / g.cols, g.H / g.rows) / div < 8) div /= 2;
+  return div;
+}
+
+/** Areas belong to the main picture, so they follow the face when crop or format change. */
+function onSheetAreas(g) {
+  const { width: w, height: h } = main?.canvas ?? {}, s = main && mainCrop(g);
+  return main ? areas.map(a => ({ x: (a.x * w - s.x) / s.w, y: (a.y * h - s.y) / s.h, rx: a.rx * w / s.w, ry: a.ry * h / s.h })) : [];
+}
+function toPicture(a) {
+  const { width: w, height: h } = main.canvas, s = mainCrop(grid());
+  return { x: (a.x * s.w + s.x) / w, y: (a.y * s.h + s.y) / h, rx: a.rx * s.w / w, ry: a.ry * s.h / h };
+}
+
+function showAreas(g) {
+  $('focusEdit').hidden = !$('focusOn').checked; $('focusHint').hidden = !marking;
+  $('focusDrop').hidden = !areas.length; $('focusDrop').textContent = t('focusDrop', { n: areas.length });
+  $('areas').replaceChildren(...marking ? onSheetAreas(g).map(a => {
+    const d = document.createElement('div');
+    Object.assign(d.style, { left: `${100 * (a.x - a.rx)}%`, top: `${100 * (a.y - a.ry)}%`, width: `${200 * a.rx}%`, height: `${200 * a.ry}%` }); return d;
+  }) : []);
+}
+
+function setMarking(on) {
+  if (on) { if (swapping) setSwapping(false); document.querySelector('[name=brush][value="0"]').checked = true; picked = null; showTexts(); }
+  marking = on; cursor = null; $('focusMark').ariaPressed = on; $('stage').classList.toggle('marking', on);
+  const g = grid(); showPins(g); showAreas(g); paintTexts();
+}
+
+const newArea = (x, y) => { const g = grid(); return toPicture({ x, y, rx: 0.12 * Math.min(1, g.H / g.W), ry: 0.16 * Math.min(1, g.W / g.H) }); }; // the shape of a face
+const areasChanged = () => update(job ?? prev); // photos outside stay where they are
+
+let oval = null; // { x, y, before, hit, dx, dy, moved } while an area is drawn or moved
+$('preview').addEventListener('pointerdown', e => {
+  if (!marking || !e.isPrimary || e.button) return;
+  const [x, y] = onSheet(e), g = grid(), on = onSheetAreas(g), i = on.findLastIndex(a => Math.hypot((x - a.x) / a.rx, (y - a.y) / a.ry) < 1);
+  oval = { x, y, px: e.clientX, py: e.clientY, before: [...areas], hit: on[i], moved: false };
+  if (i >= 0) areas.push(...areas.splice(i, 1)); // the one in hand is the last, the keyboard goes on with it
+  $('preview').setPointerCapture(e.pointerId);
+});
+$('preview').addEventListener('pointermove', e => {
+  if (!oval || !e.isPrimary) return;
+  if (!oval.moved && Math.hypot(e.clientX - oval.px, e.clientY - oval.py) < 6) return; // a click is never quite still
+  const [x, y] = onSheet(e), { hit } = oval;
+  if (hit) areas[areas.length - 1] = toPicture({ ...hit, x: hit.x + x - oval.x, y: hit.y + y - oval.y });
+  else {
+    if (oval.moved) areas.pop();
+    areas.push(toPicture({ x: (x + oval.x) / 2, y: (y + oval.y) / 2, rx: Math.max(0.005, Math.abs(x - oval.x) / 2), ry: Math.max(0.005, Math.abs(y - oval.y) / 2) }));
+  }
+  oval.moved = true; showAreas(grid());
+});
+$('preview').addEventListener('pointerup', e => {
+  if (!oval || !e.isPrimary) return;
+  const { hit, moved, x, y } = oval; oval = null;
+  if (!moved) { if (hit) areas.pop(); else areas.push(newArea(x, y)); }
+  areasChanged();
+});
+$('preview').addEventListener('pointercancel', e => { if (oval && e.isPrimary) { areas = oval.before; oval = null; showAreas(grid()); } });
+
+function markByKey(e) {
+  const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key], grow = { '+': 1.1, '=': 1.1, '-': 1 / 1.1 }[e.key], a = areas.at(-1);
+  if (e.key === 'Enter' || e.key === ' ') areas.push(newArea(0.5, 0.5));
+  else if (!a || e.ctrlKey || e.metaKey || e.altKey) return;
+  else if (step) { const by = e.shiftKey ? 0.05 : 0.01; a.x = Math.min(1, Math.max(0, a.x + step[0] * by)); a.y = Math.min(1, Math.max(0, a.y + step[1] * by)); }
+  else if (grow) { a.rx = Math.min(1, Math.max(0.01, a.rx * grow)); a.ry = Math.min(1, Math.max(0.01, a.ry * grow)); }
+  else if (e.key === 'Delete' || e.key === 'Backspace') areas.pop();
+  else return;
+  e.preventDefault(); areasChanged();
+}
+$('focusMark').onclick = () => setMarking(!marking);
+$('focusDrop').onclick = () => { areas = []; areasChanged(); $('focusMark').focus(); };
+
 // ---------- swapping photos ----------
 
 const tileAt = (x, y) => job?.g.blocks.find(b => x >= b[0] && x < b[0] + b[2] && y >= b[1] && y < b[1] + b[2]) ?? null;
 
 function setSwapping(on) {
+  if (marking) setMarking(false);
   swapping = on; cursor = null; $('swap').ariaPressed = on;
   if (on) { document.querySelector('[name=brush][value="0"]').checked = true; picked = null; showTexts(); }
   showPins(grid()); paintTexts();
@@ -504,7 +604,7 @@ function editText(target) {
 
 $('textAdd').onclick = () => {
   const box = { text: t('text'), font: 'sans', color: '#ffffff', size: 14, angle: 0, inside: false, x: 0.5, y: 0.5 + 0.12 * (texts.length % 4) };
-  document.querySelector('[name=brush][value="0"]').checked = true; if (swapping) setSwapping(false); // both would take the clicks
+  document.querySelector('[name=brush][value="0"]').checked = true; if (swapping) setSwapping(false); if (marking) setMarking(false); // all would take the clicks
   texts.push(box); pickText(box); remember();
   $('textValue').focus(); $('textValue').select();
 };
@@ -569,8 +669,8 @@ function writeViewer(canvas, j, pictures, layers, over, now) {
     if (list.length) order.push(pictures[p]);
     for (const i of list) {
       const [x, y, s] = blocks[i], w = s * W / cols, h = s * H / rows, angle = now.tilt && now.tilt * tiltOf(blocks[i], j.seed);
-      const { mul, scr } = correction(j.means[p], meanRGB(j.cellFeat, i), now.bright, now.colour);
-      tiles.push([...[x * W / cols, y * H / rows, w, h].map(round), order.length - 1, round(angle), round(tiltScale(angle, w, h)), css(mul, 255), css(scr, 0)]);
+      const z = j.zoom?.[i], { mul, scr } = correction(z ? z.mean : j.means[p], meanRGB(j.cellFeat, i), now.bright, now.colour);
+      tiles.push([...[x * W / cols, y * H / rows, w, h].map(round), order.length - 1, round(angle), round(tiltScale(angle, w, h)), css(mul, 255), css(scr, 0), ...z ? [[z.x, z.y, z.w, z.h].map(round)] : []]);
     }
   });
   let text = null;
@@ -637,7 +737,7 @@ async function storeSession() {
   try {
     const now = main, all = [...photos, ...dupes].map(p => ({ id: p.id, name: p.file.name, blob: p.blob }));
     const state = {
-      photos: photos.map(p => p.id), dupes: dupes.map(p => p.id), pins, seed, texts, crop,
+      photos: photos.map(p => p.id), dupes: dupes.map(p => p.id), pins, seed, texts, crop, areas,
       settings: Object.fromEntries(settings().map(el => [settingKey(el), /checkbox|radio/.test(el.type) ? el.checked : el.value])),
     };
     if (now) { now.blob ??= await toJpeg(now.canvas, 0.95); state.main = { name: now.name, bytes: await now.blob.arrayBuffer() }; }
@@ -665,6 +765,7 @@ async function restoreSession(state) {
     const blob = new Blob([state.main.bytes], { type: 'image/jpeg' });
     await setMain(new File([blob], state.main.name)); if (main) main.blob = blob; // no second JPEG generation
     $('cropZoom').value = state.settings.cropZoom ?? 100; // a new main picture has reset it
+    areas = state.areas ?? [];
     if (state.crop) crop = state.crop;
     else if (main && state.settings.pos) { // older sessions: 0 to 100 along the side that overflows
       const { width: w, height: h } = main.canvas, s = mainCrop(output()), at = (size, part) => (part / 2 + (size - part) * state.settings.pos / 100) / size;
@@ -706,7 +807,7 @@ const buttons = () => {
   document.body.dataset.next = !main ? 'main' : !photos.length ? 'photos' : 'save'; // gold marks the next step
   $('busy').hidden = !!job || !main || !photos.length; // matching runs until there is a job
   $('save').disabled = !job || saving; $('shuffle').disabled = !main || !photos.length;
-  $('swap').hidden = !main || !photos.length; if ($('swap').hidden && swapping) setSwapping(false);
+  $('focusMark').disabled = !main; $('swap').hidden = !main || !photos.length; if ($('swap').hidden && swapping) setSwapping(false);
   for (const id of ['bright', 'colour', 'through', 'tilt']) $(id).disabled = !job; // they only act on a finished mosaic
 };
 
@@ -716,6 +817,7 @@ $('panel').addEventListener('input', e => {
   if (e.target.closest('#textSet')) return editText(e.target);
   remember();
   if (e.target.id === 'kind') return; // only matters when saving
+  if (marking && (e.target.id === 'focusOn' || e.target.name === 'brush')) setMarking(false);
   if (e.target.name === 'brush') { cursor = null; swapping = false; $('swap').ariaPressed = false; showPins(grid()); return paintTexts(); }
   if (['bright', 'colour', 'through', 'tilt'].includes(e.target.id)) repaint(); else update();
 });
@@ -730,10 +832,11 @@ $('guide').onclick = e => { if (e.target === $('guide')) $('guide').close(); }; 
 const toggleZoom = $('zoom').onclick = () => {
   const on = $('stage').classList.toggle('zoomed'); $('zoom').ariaPressed = on; $('zoom').textContent = t(on ? 'zoomOut' : 'zoomIn');
 };
-$('preview').onclick = e => { if (pressed) return; if (swapping) { aim(e); return openSwap(); } if (!brush()) return main || photos.length ? toggleZoom() : $('mainFile').click(); aim(e); togglePin(); };
-$('preview').onpointermove = e => { if (tiling() && e.pointerType !== 'touch') aim(e); };
+$('preview').onclick = e => { if (pressed || marking) return; if (swapping) { aim(e); return openSwap(); } if (!brush()) return main || photos.length ? toggleZoom() : $('mainFile').click(); aim(e); togglePin(); };
+$('preview').onpointermove = e => { if (tiling() && !marking && e.pointerType !== 'touch') aim(e); };
 $('preview').onpointerleave = () => { cursor = null; showCursor(); };
 $('preview').onkeydown = e => {
+  if (marking) return markByKey(e);
   const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], Enter: [0, 0], ' ': [0, 0] }[e.key];
   if (!step) return;
   if (!tiling() && picked && (step[0] || step[1])) {
@@ -745,7 +848,8 @@ $('preview').onkeydown = e => {
   if (swapping) { // from the edge of the current tile to the next one, whatever its size
     if (!cursor || !job) cursor = tileAt(...(({ cols, rows }) => [cols / 2, rows / 2])(grid()));
     else if (!step[0] && !step[1]) return openSwap();
-    else { const [x, y, s] = cursor, to = d => d > 0 ? s : d < 0 ? -1 : 0; cursor = tileAt(x + to(step[0]), y + to(step[1])) ?? cursor; }
+    else { const [x, y, s] = cursor, to = d => d > 0 ? s : d < 0 ? -0.01 : 0; // just across the edge, split tiles are small
+      cursor = tileAt(x + to(step[0]), y + to(step[1])) ?? cursor; }
     return showCursor(grid());
   }
   const g = grid(), s = Math.min(brush(), g.cols, g.rows), [x, y] = cursor ?? [Math.floor((g.cols - s) / 2), Math.floor((g.rows - s) / 2)];

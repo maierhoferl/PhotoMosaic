@@ -32,15 +32,15 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/ur/","description":"اپنی تصویروں سے ایک بڑی تصویر بنائیں، A0 تک پرنٹ کے لیے تیار۔ مفت، اشتہارات، اپ لوڈ یا اکاؤنٹ کے بغیر۔ سب کچھ آپ کے براؤزر میں چلتا ہے۔","inLanguage":"ur","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["اشتہارات سے پاک۔ نہ بینر، نہ ٹریکر، نہ واٹر مارک۔ آپ کو صرف اپنی تصویریں نظر آتی ہیں۔","لوکل۔ سارا حساب آپ کی اپنی ڈیوائس براؤزر ہی میں کرتی ہے۔ کچھ انسٹال نہیں کرنا پڑتا۔","نجی۔ آپ کی تصویریں کبھی اپ لوڈ نہیں ہوتیں۔ صفحہ براؤزر کو ہر منتقلی روکنے کی ہدایت بھی دیتا ہے۔","طاقتور۔ سینکڑوں تصویریں، پوری ZIP فائلیں، مختلف سائز کے بلاک، ترچھی تصویریں۔ حد صرف آپ کی ڈیوائس کی میموری ہے۔","پرنٹ کے لیے تیار۔ 10 × 15 سینٹی میٹر کی تصویر سے A0 پوسٹر تک، 300 dpi تک۔","مفت۔ نہ اکاؤنٹ، نہ آزمائشی مدت، نہ ادائیگی والا ورژن۔"]}</script>
 <!-- /seo -->
-<link rel="icon" href="../icon.svg?v=a519a446">
-<link rel="stylesheet" href="../style.css?v=a519a446">
-<script type="module" src="../app.js?v=a519a446"></script>
+<link rel="icon" href="../icon.svg?v=7909ce79">
+<link rel="stylesheet" href="../style.css?v=7909ce79">
+<script type="module" src="../app.js?v=7909ce79"></script>
 </head>
 <body>
 <form id="panel" autocomplete="off">
   <header>
     <div class="top">
-      <h1><img src="../logo.svg?v=a519a446" alt="PhotoMosaic"> <span data-t="h1">مفت فوٹو موزیک بنائیں</span></h1>
+      <h1><img src="../logo.svg?v=7909ce79" alt="PhotoMosaic"> <span data-t="h1">مفت فوٹو موزیک بنائیں</span></h1>
       <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
     </div>
     <div class="top">
@@ -102,6 +102,20 @@
   </fieldset>
 
   <fieldset>
+    <legend data-t="focus">چہرے اور باریکیاں</legend>
+    <label class="check"><input type="checkbox" id="focusOn" checked><span data-t="focusOn">نشان زد حصے چھوٹی ٹائلوں میں دکھائیں</span></label>
+    <div id="focusEdit">
+      <button type="button" id="focusMark" aria-pressed="false" disabled data-t="focusMark">حصے نشان زد کریں</button>
+      <p id="focusHint" hidden data-t="focusHint">پیش منظر میں چہرے پر بیضوی گھیرا کھینچیں۔ اسے کھینچ کر ہلائیں، کلک کر کے ہٹائیں۔ کی بورڈ پر: Enter نیا گھیرا بناتا ہے، تیر والے بٹن اسے ہلاتے ہیں، + اور − سائز بدلتے ہیں، Delete اسے ہٹاتا ہے۔</p>
+      <div class="chips" role="radiogroup" aria-labelledby="fineLabel">
+        <span id="fineLabel" data-t="fine">سب سے چھوٹی ٹائل</span>
+        <label class="chip"><input type="radio" name="fine" value="2"><span>½</span></label><label class="chip"><input type="radio" name="fine" value="4" checked><span>¼</span></label>
+      </div>
+      <button type="button" id="focusDrop" hidden></button>
+    </div>
+  </fieldset>
+
+  <fieldset>
     <legend data-t="repeats">تکرار</legend>
     <label><span><span data-t="gap">ایک جیسی تصاویر کے درمیان خالی ٹائلیں</span> <output for="gap"></output></span><input type="range" id="gap" min="-1" max="15" value="-1"></label>
     <label><span><span data-t="max">ہر تصویر زیادہ سے زیادہ کتنی بار</span> <output for="max"></output></span><input type="range" id="max" min="0" max="20" value="0"></label>
@@ -158,7 +172,7 @@
       <span id="dimW"></span><span id="dimH"></span>
       <canvas id="preview" role="img" data-aria="previewAlt"></canvas>
       <canvas id="textLayer" aria-hidden="true"></canvas><div id="textFrame" aria-hidden="true" hidden></div>
-      <div id="marks" aria-hidden="true"></div><div id="ghost" aria-hidden="true" hidden></div>
+      <div id="marks" aria-hidden="true"></div><div id="areas" aria-hidden="true"></div><div id="ghost" aria-hidden="true" hidden></div>
     </div>
   </section>
   <div id="tools"><button type="button" id="swap" aria-pressed="false" hidden data-t="swap">تصاویر بدلیں</button><button type="button" id="zoom" aria-pressed="false"></button></div>
@@ -215,6 +229,7 @@
     <div><dt data-t="mix">بڑے بلاک ملائیں</dt><dd data-demo="mix"></dd><dd data-t="dMix">دو، تین یا چار گنا لمبے ضلع کی تصاویر ملاتا ہے۔ رقبہ ان کی مقدار طے کرتا ہے۔ بڑے بلاک زیادہ تر مرکزی تصویر کے پرسکون حصوں میں آتے ہیں۔</dd></div>
     <div><dt data-t="tilt">تصاویر گھمائیں</dt><dd data-demo="tilt"></dd><dd data-t="dTilt">ہر تصویر کو اس زاویے تک بے ترتیب گھماتا ہے، تو وہ بکھری ہوئی تصویروں کی طرح ایک دوسرے پر آ جاتی ہیں۔ 0° پر وہ سیدھی رہتی ہیں۔ زیادہ گھمانے سے مرکزی تصویر کم واضح ہوتی ہے۔</dd></div>
     <div><dt data-t="brush">کلک سے بلاک رکھیں</dt><dd data-demo="brush"></dd><dd data-t="dBrush">سائز منتخب کریں اور پیش منظر پر کلک کر کے وہاں بلاک مقرر کریں۔ دوبارہ کلک اسے ہٹا دیتا ہے۔ 1 × 1 سے کوئی جگہ باریک رہتی ہے، جیسے آنکھیں۔ کی بورڈ پر تیر والے بٹن اور Enter استعمال کریں۔ رکھے ہوئے بلاک ”دوبارہ ملائیں“ کے بعد بھی رہتے ہیں۔</dd></div>
+    <div><dt data-t="focus">چہرے اور باریکیاں</dt><dd data-demo="focus"></dd><dd data-t="dFocus">پیش منظر میں چہرے یا دوسری باریک جگہیں نشان زد کریں۔ وہاں ٹائلیں آدھی یا چوتھائی ہو جاتی ہیں، اور ہر تصویر کا سب سے موزوں حصہ دکھایا جاتا ہے۔ باقی ٹائلوں کا سائز وہی رہتا ہے۔ موازنے کے لیے ٹک ہٹائیں: نشان برقرار رہتے ہیں۔</dd></div>
     <div><dt data-t="swap">تصاویر بدلیں</dt><dd data-demo="swap"></dd><dd data-t="dSwap">پیش منظر کے اوپر ”تصاویر بدلیں“ آن کریں اور کسی ٹائل پر کلک کر کے اسے دوسری تصویر دیں یا موجودہ تصویر وہیں روکیں۔ باقی ٹائلیں ویسی ہی رہتی ہیں۔ کی بورڈ پر تیر والے بٹن اور Enter استعمال کریں۔</dd></div>
     <div><dt data-t="repeats">تکرار</dt><dd data-demo="repeats"></dd><dd data-t="dRepeats">طے کرتا ہے کہ ایک جیسی تصاویر کتنی دور ہوں اور ہر تصویر کتنی بار آئے۔ تصاویر کم ہوں تو ایک جیسی تصاویر جتنا ممکن ہو دور رہتی ہیں۔ آپ کی منتخب کردہ تصاویر ہمیشہ رہتی ہیں۔</dd></div>
     <div><dt data-t="bright">چمک</dt><dd data-demo="bright"></dd><dd data-t="dBright">ہر تصویر کو مرکزی تصویر کی چمک کے مطابق کرتا ہے۔ زیادہ پر موضوع واضح ہوتا ہے، کم پر تصاویر قدرتی رہتی ہیں۔</dd></div>

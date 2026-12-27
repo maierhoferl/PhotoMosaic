@@ -62,12 +62,12 @@ function viewer(D) {
     }
     if (!seen.length) return;
     ctx.save(); ctx.beginPath(); for (const [, a, b, c, d] of seen) ctx.rect(a, b, c, d); ctx.clip();
-    for (const [[, , , , p, angle, grow, mul, scr], a, b, c, d] of seen) {
+    for (const [[, , , , p, angle, grow, mul, scr, part], a, b, c, d] of seen) {
       const i = photos[p], iw = i.naturalWidth, ih = i.naturalHeight, cw = Math.min(iw, ih * D.aspect), ch = Math.min(ih, iw / D.aspect);
       const r = [-c * grow / 2, -d * grow / 2, c * grow, d * grow];
       ctx.setTransform(1, 0, 0, 1, a + c / 2, b + d / 2); ctx.rotate(angle);
-      if (angle) { ctx.shadowColor = '#0008'; ctx.shadowBlur = D.tile * k * 0.12; }
-      ctx.drawImage(i, (iw - cw) / 2, (ih - ch) / 2, cw, ch, ...r); ctx.shadowColor = 'transparent';
+      if (angle) { ctx.shadowColor = '#0008'; ctx.shadowBlur = Math.min(D.tile * k, c) * 0.12; }
+      ctx.drawImage(i, ...part ? [part[0] * iw, part[1] * ih, part[2] * iw, part[3] * ih] : [(iw - cw) / 2, (ih - ch) / 2, cw, ch], ...r); ctx.shadowColor = 'transparent';
       if (mul) { ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = mul; ctx.fillRect(...r); }
       if (scr) { ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = scr; ctx.fillRect(...r); }
       ctx.globalCompositeOperation = 'source-over';
@@ -131,7 +131,7 @@ const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&
 export const photoSide = n => Math.round(Math.min(512, Math.max(256, 512 * Math.sqrt(150 / n))));
 
 /**
- * base, photos, layers and text are data: addresses. tiles: [x, y, w, h, photo, angle, enlargement, multiply colour, screen colour],
+ * base, photos, layers and text are data: addresses. tiles: [x, y, w, h, photo, angle, enlargement, multiply colour, screen colour, part of the photo],
  * in pixels of the w x h overview, in the order they were painted. words: title, hint, zoomIn, zoomOut, all, close.
  */
 export function viewerPage({ base, ...data }, words, lang, dir) {

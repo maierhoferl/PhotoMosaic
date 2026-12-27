@@ -145,6 +145,32 @@ assert(c.layoutBlocks(null, 3, 2, [4, 3], 1).every(b => b[2] === 1));
   for (const [, k] of (read('app.js') + read('guide.js')).matchAll(/\b(?:t|say)\('(\w+)'/g)) assert(k in en, k);
 }
 
+// marked areas: split tiles cover the sheet exactly, keep hand-placed blocks whole, and copies of a photo stay apart
+{
+  const cols = 12, rows = 9, areas = [{ x: 0.5, y: 0.5, rx: 0.2, ry: 0.25 }], pinned = [[6, 4, 1]], start = c.layoutBlocks(null, cols, rows, [2, 3], 0.6, 1, pinned);
+  assert.deepEqual(c.splitBlocks(start, cols, rows, areas, 1), start, 'switched off, nothing changes');
+  for (const div of [2, 4]) {
+    const blocks = c.splitBlocks(start, cols, rows, areas, div, pinned), seen = new Uint8Array(cols * rows * div * div);
+    for (const [x, y, s] of blocks) for (let j = y * div; j < (y + s) * div; j++) for (let i = x * div; i < (x + s) * div; i++) seen[j * cols * div + i]++;
+    assert(seen.every(v => v === 1), 'no gap, no overlap'); assert(blocks.some(b => b.join() === '6,4,1'));
+    assert.equal(Math.min(...blocks.map(b => b[2])), 1 / div); assert(start.some(b => b[0] === 0 && blocks.some(d => d.join() === b.join())), 'far away nothing changes');
+    const [x, y, s] = blocks.find(b => b[2] < 1), at = [{ u: (x + s / 2) / cols, v: (y + s / 2) / rows, s }];
+    assert.deepEqual(c.pinnedBlocks(at, cols, rows), [[x, y, s]], 'a photo kept in a split tile finds it again');
+    const per = c.SUB * div, ramp = Float32Array.from({ length: cols * per * rows * per * 3 }, (_, i) => Math.floor(i / 3) % (cols * per));
+    const f = c.blockFeatures(ramp, cols, [[x, y, s]], per); near([f[0], f[3]], [x * per + (per * s / c.SUB - 1) / 2, x * per + per * s / c.SUB * 1.5 - 0.5], 1e-3);
+    assert.equal(c.traceSub(20, 28, div) % per, 0); assert(c.traceSub(20, 15, div) * 20 >= 400);
+    // no two copies next to each other, measured in tiles of their size
+    const n = 60, cells = new Float32Array(blocks.length * c.FEAT).fill(128), lib = Float32Array.from({ length: n * c.FEAT }, (_, i) => Math.floor(i / c.FEAT));
+    const big = blocks.map(b => b.map(v => v * div)), got = c.matchTiles(cells, lib, cols * div, rows * div, big, 3, null, { gap: 1, unit: div });
+    big.forEach((a, i) => big.forEach((b, j) => {
+      if (j <= i || got[i] !== got[j]) return;
+      const free = Math.max(b[0] - a[0] - a[2], a[0] - b[0] - b[2], b[1] - a[1] - a[2], a[1] - b[1] - b[2]);
+      assert(free >= Math.min(a[2], b[2], div), `${a} ${b}`);
+    }));
+  }
+  for (const r of c.cropsOf(300, 200, 1)) assert(r.x >= 0 && r.y >= 0 && r.x + r.w <= 300.001 && r.y + r.h <= 200.001 && Math.abs(r.w - r.h) < 1e-6);
+}
+
 // text boxes: same place on every sheet size, turned boxes are hit where they are seen
 {
   const ctx = { measureText: l => ({ width: l.length * parseFloat(ctx.font.split(' ')[1]) / 2 }) };
