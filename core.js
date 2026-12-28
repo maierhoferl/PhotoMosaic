@@ -126,6 +126,21 @@ export function layoutBlocks(means, cols, rows, sizes, share, seed = 1, pinned =
 }
 
 /**
+ * Blocks for a word: only where its letters are. cover says how much of each base tile they fill (0..1). whole: photos are not cut
+ * at the letters' edges, so a tile has to be mostly inside, and a large block with all of its tiles. Otherwise every tile touched counts.
+ */
+export function wordBlocks(cover, cols, rows, whole, sizes, share, seed = 1, pinned = [], locked = []) {
+  const inside = Array.from(cover, v => whole ? v >= 0.5 : v > 0), taken = new Uint8Array(cols * rows);
+  const cells = ([x, y, s]) => Array.from({ length: s * s }, (_, i) => (y + Math.floor(i / s)) * cols + x + i % s);
+  const fits = b => cells(b)[whole ? 'every' : 'some'](i => inside[i]), [pins, locks] = [pinned.filter(fits), locked.filter(fits)];
+  for (const b of [...pins, ...locks]) for (const i of cells(b)) taken[i] = 1;
+  const outside = []; // taken by empty tiles, so no block lands there
+  inside.forEach((v, i) => { if (!v && !taken[i]) outside.push([i % cols, Math.floor(i / cols), 1]); });
+  const empty = new Set(outside.map(String)), part = 1 - outside.length / (cols * rows);
+  return layoutBlocks(null, cols, rows, sizes, share * part, seed, [...pins, ...outside], locks).filter(b => !empty.has(String(b)));
+}
+
+/**
  * Split the blocks that touch a marked area (centre x, y and radii rx, ry as fractions of the sheet) down to 1 / div of a
  * tile: 1, 2 or 4. Those in whole stay, someone chose them.
  */

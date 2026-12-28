@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { deflateRawSync } from 'node:zlib';
 import * as c from './core.js';
 import { readFileSync } from 'node:fs';
-import { FONTS, hitsText, measureText, outlineFor } from './text.js';
+import { FONTS, drawWord, hitsText, measureText, outlineFor, wordAspect } from './text.js';
 import { a4Sheets, buildPdf, onePage } from './pdf.js';
 import { listZipImages } from './zip.js';
 import { photoSide, viewerPage } from './viewer.js';
@@ -197,6 +197,32 @@ assert(c.layoutBlocks(null, 3, 2, [4, 3], 1).every(b => b[2] === 1));
     }));
   }
   for (const r of c.cropsOf(300, 200, 1)) assert(r.x >= 0 && r.y >= 0 && r.x + r.w <= 300.001 && r.y + r.h <= 200.001 && Math.abs(r.w - r.h) < 1e-6);
+}
+
+// words: tiles only where the letters are, whole photos only where a tile is mostly inside, and pins outside the letters go
+{
+  const cols = 8, rows = 4, cover = Array.from({ length: 32 }, (_, i) => [0, 0.2, 1, 1, 1, 1, 0.7, 0][i % 8]), at = b => b.flatMap(([x, y, s]) => Array.from({ length: s * s }, (_, i) => (y + Math.floor(i / s)) * cols + x + i % s)).sort((a, b) => a - b);
+  const inside = test => cover.flatMap((v, i) => test(v) ? [i] : []);
+  for (const sizes of [[], [2], [2, 3]]) for (const pins of [[], [[0, 0, 1], [7, 3, 1]], [[2, 0, 2]]]) {
+    assert.deepEqual(at(c.wordBlocks(cover, cols, rows, true, sizes, 0.8, 1, pins)), inside(v => v >= 0.5), 'whole photos');
+    assert.deepEqual(at(c.wordBlocks(cover, cols, rows, false, sizes, 0.8, 1, pins)), inside(v => v > 0), 'cut to shape');
+  }
+  assert(c.wordBlocks(cover, cols, rows, true, [2], 1).some(b => b[2] === 2)); assert.deepEqual(c.wordBlocks(new Array(32).fill(0), cols, rows, false, [2], 1), []);
+}
+
+// a word fills the sheet inside its margin, centred by its ink, whatever the format and the number of lines
+{
+  const drawn = [], ctx = { save() {}, restore() {}, size: () => parseFloat(ctx.font.split(' ')[1]), // glyphs half as wide as high, ink from 0.7 above to 0.1 below the baseline
+    measureText: s => ({ actualBoundingBoxLeft: s.length * ctx.size() / 4, actualBoundingBoxRight: s.length * ctx.size() / 4, actualBoundingBoxAscent: 0.7 * ctx.size(), actualBoundingBoxDescent: 0.1 * ctx.size() }),
+    fillText: (s, x, y) => { const m = ctx.measureText(s); drawn.push([x - m.actualBoundingBoxLeft, y - m.actualBoundingBoxAscent, x + m.actualBoundingBoxRight, y + m.actualBoundingBoxDescent]); } };
+  for (const text of ['Mum', ' LO \n\nVE', 'I']) for (const [W, H] of [[400, 300], [300, 400], [1000, 100]]) {
+    drawn.length = 0; drawWord(ctx, { text, font: 'poster' }, W, H);
+    const [l, t] = [0, 1].map(i => Math.min(...drawn.map(d => d[i]))), [r, b] = [2, 3].map(i => Math.max(...drawn.map(d => d[i]))), pad = 0.06 * Math.min(W, H);
+    near([l + r, t + b], [W, H], 1e-6); near([Math.min(l, t)], [pad], 1e-6);
+    const best = wordAspect(ctx, { text, font: 'poster' }); drawn.length = 0; drawWord(ctx, { text, font: 'poster' }, 100 * best, 100);
+    near([Math.min(...drawn.map(d => d[0]))], [Math.min(...drawn.map(d => d[1]))], 1e-6);
+  }
+  drawn.length = 0; drawWord(ctx, { text: ' \n', font: 'poster' }, 100, 100); assert.equal(drawn.length, 0); assert(wordAspect(ctx, { text: '', font: 'poster' }) > 0);
 }
 
 // text boxes: same place on every sheet size, turned boxes are hit where they are seen

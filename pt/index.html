@@ -30,17 +30,17 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/pt/","description":"Transforme uma imagem em mosaico: com suas fotos ou com pedras no estilo romano, bizantino, cubista ou Klimt. Grátis, sem anúncios, sem upload, até A0.","inLanguage":"pt","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["Sem anúncios. Sem banners, sem rastreadores, sem marca d’água. Você vê suas imagens e mais nada.","Local. Seu próprio dispositivo faz todos os cálculos, no navegador. Não há nada para instalar.","Privado. Suas imagens nunca são enviadas. A página até instrui o navegador a bloquear qualquer transferência.","Poderoso. Centenas de fotos, arquivos ZIP inteiros, blocos de vários tamanhos, fotos inclinadas. O único limite é a memória do seu dispositivo.","Pronto para imprimir. De uma foto de 10 × 15 cm a um pôster A0, com até 300 dpi.","Grátis. Sem conta, sem período de teste, sem versão paga.","Rostos claros. As fotos são centralizadas nos rostos, e as áreas marcadas aparecem com peças menores.","Você decide. Troque fotos, limite repetições, mova recortes e adicione texto sobre o mosaico ou dentro dele.","Fácil de compartilhar. Salve em JPEG, PNG ou PDF, como pôster em folhas A4 ou como um arquivo HTML com zoom.","Também para fotos do iPhone. HEIC abre em qualquer navegador, uma a uma ou de um arquivo ZIP.","Pedras em vez de fotos. Transforme uma imagem em mosaico romano, bizantino, cubista, islâmico, no estilo de Klimt ou Gaudí, ou de azulejos quadrados."]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/pt/","description":"Transforme uma imagem em mosaico: com suas fotos ou com pedras no estilo romano, bizantino, cubista ou Klimt. Grátis, sem anúncios, sem upload, até A0.","inLanguage":"pt","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["Sem anúncios. Sem banners, sem rastreadores, sem marca d’água. Você vê suas imagens e mais nada.","Local. Seu próprio dispositivo faz todos os cálculos, no navegador. Não há nada para instalar.","Privado. Suas imagens nunca são enviadas. A página até instrui o navegador a bloquear qualquer transferência.","Poderoso. Centenas de fotos, arquivos ZIP inteiros, blocos de vários tamanhos, fotos inclinadas. O único limite é a memória do seu dispositivo.","Pronto para imprimir. De uma foto de 10 × 15 cm a um pôster A0, com até 300 dpi.","Grátis. Sem conta, sem período de teste, sem versão paga.","Rostos claros. As fotos são centralizadas nos rostos, e as áreas marcadas aparecem com peças menores.","Você decide. Troque fotos, limite repetições, mova recortes e adicione texto sobre o mosaico ou dentro dele.","Fácil de compartilhar. Salve em JPEG, PNG ou PDF, como pôster em folhas A4 ou como um arquivo HTML com zoom.","Também para fotos do iPhone. HEIC abre em qualquer navegador, uma a uma ou de um arquivo ZIP.","Pedras em vez de fotos. Transforme uma imagem em mosaico romano, bizantino, cubista, islâmico, no estilo de Klimt ou Gaudí, ou de azulejos quadrados.","Palavras feitas de fotos. Escreva um nome ou uma palavra curta sobre um fundo liso, com letras feitas das suas fotos."]}</script>
 <!-- /seo -->
-<link rel="icon" href="../icon.svg?v=88c65cfb">
-<link rel="stylesheet" href="../style.css?v=88c65cfb">
-<script type="module" src="../app.js?v=88c65cfb"></script>
+<link rel="icon" href="../icon.svg?v=93f40e03">
+<link rel="stylesheet" href="../style.css?v=93f40e03">
+<script type="module" src="../app.js?v=93f40e03"></script>
 </head>
-<body>
-<form id="panel" autocomplete="off">
-  <header>
+<body data-start>
+<section id="start">
+  <header id="top">
     <div class="top">
-      <h1><img src="../logo.svg?v=88c65cfb" alt="PhotoMosaic"> <span data-t="h1">Crie mosaicos de fotos grátis</span></h1>
+      <h1><img src="../logo.svg?v=93f40e03" alt="PhotoMosaic"> <span data-t="h1">Crie mosaicos de fotos grátis</span></h1>
       <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
     </div>
     <div class="top">
@@ -49,26 +49,55 @@
     </div>
     <a class="tell" href="../comments/" target="_blank" data-t="comments">Avaliações e comentários</a>
   </header>
+  <h2 data-t="modeAsk">O que você quer criar?</h2>
+  <div id="modes">
+    <button type="button" value="photo"><img src="../mode-photo.jpg?v=93f40e03" alt="" width="800" height="600"><b data-t="mosaicPhoto">Mosaico de fotos</b><span data-t="modePhoto">Muitas das suas fotos formam juntas uma imagem grande. Você precisa de uma imagem principal e de fotos.</span></button>
+    <button type="button" value="stone"><img src="../mode-stone.jpg?v=93f40e03" alt="" width="800" height="600"><b data-t="mosaicStone">Mosaico de pedras</b><span data-t="modeStone">Uma imagem vira pedras coloridas, do estilo romano a Gaudí. Você só precisa dessa imagem.</span></button>
+    <button type="button" value="word"><img src="../mode-word.jpg?v=93f40e03" alt="" width="800" height="600"><b data-t="mosaicWord">Palavra feita de fotos</b><span data-t="modeWord">Um nome ou uma palavra curta sobre um fundo liso, com letras feitas das suas fotos. Você só precisa de fotos.</span></button>
+  </div>
+</section>
 
-  <label class="drop" id="mainDrop">
+<form id="panel" autocomplete="off">
+
+  <div id="mode">
+    <input type="hidden" id="mosaic" value="photo">
+    <img id="modeView" alt=""><p><span data-t="mosaic">Tipo de mosaico</span> <b id="modeName"></b></p>
+    <button type="button" id="modeChange" data-t="modeChange">Mudar</button>
+  </div>
+
+  <label class="drop pic" id="mainDrop">
     <input type="file" id="mainFile" accept="image/*,.heic,.heif">
     <canvas id="mainThumb" width="1" height="1" hidden></canvas>
     <span id="mainLabel"></span>
   </label>
 
-  <fieldset>
-    <legend id="mosaicLabel" data-t="mosaic">Tipo de mosaico</legend>
-    <div class="chips" role="radiogroup" aria-labelledby="mosaicLabel">
-      <label class="chip"><input type="radio" name="mosaic" value="photo" checked><span data-t="mosaicPhoto">Fotos</span></label><label class="chip"><input type="radio" name="mosaic" value="stone" id="mosaicStone"><span data-t="mosaicStone">Pedras</span></label>
+  <fieldset id="wordSet" hidden>
+    <legend data-t="wordText">Palavra ou texto curto</legend>
+    <textarea id="word" rows="2" maxlength="80" dir="auto" data-aria="wordText" aria-describedby="wordHint">LOVE</textarea>
+    <p id="wordHint" data-t="wordHint">Palavras curtas funcionam melhor. Enter começa uma nova linha.</p>
+    <div class="row">
+      <label><span data-t="font">Fonte</span><select id="wordFont"></select></label>
+      <label class="swatch"><span data-t="wordBack">Fundo</span><input type="color" id="wordBack" value="#15171f"></label>
     </div>
-    <div id="stoneSet" hidden>
-      <label><span data-t="style">Estilo</span><select id="style"><option value="roman" data-t="style_roman">Romano</option><option value="byzantine" data-t="style_byzantine">Bizantino</option><option value="klimt" data-t="style_klimt">Klimt</option><option value="cubist" data-t="style_cubist">Cubista</option><option value="gaudi" data-t="style_gaudi">Gaudí</option><option value="islamic" data-t="style_islamic">Islâmico</option><option value="pool" data-t="style_pool">Azulejos quadrados</option></select></label>
-      <label><span><span data-t="stones">Pedras por fileira</span> <output for="stones"></output></span><input type="range" id="stones" min="20" max="200" value="80"></label>
-      <label><span><span data-t="joint">Largura do rejunte</span> <output for="joint"></output></span><input type="range" id="joint" min="0" max="40" value="12"></label>
-      <label><span><span data-t="dye">Cores do estilo</span> <output for="dye"></output></span><input type="range" id="dye" min="0" max="100" value="75"></label>
-      <p id="stoneHint" data-t="stoneHint">Não precisa de fotos, só da imagem principal. Rostos recebem pedras menores. Em “Rostos e detalhes” você pode marcar as áreas.</p>
-      <p id="stoneInfo"></p>
+    <div class="chips" role="radiogroup" aria-labelledby="wordEdge">
+      <span id="wordEdge" data-t="wordEdge">Bordas das letras</span>
+      <label class="chip"><input type="radio" name="edge" value="cut" checked><span data-t="wordCut">Recortadas</span></label><label class="chip"><input type="radio" name="edge" value="whole" id="wordWhole"><span data-t="wordWhole">Só fotos inteiras</span></label>
     </div>
+    <p id="wordWholeHint" hidden data-t="wordWholeHint">Nenhuma foto é cortada nas bordas, por isso elas ficam em degraus. Funciona melhor com fonte grossa e muitas peças por linha.</p>
+    <div class="row">
+      <label><span><span data-t="wordTint">Tingir fotos</span> <output for="wordTint"></output></span><input type="range" id="wordTint" min="0" max="100" value="0"></label>
+      <label class="swatch"><span data-t="colour">Cor</span><input type="color" id="wordColor" value="#e9b52f"></label>
+    </div>
+  </fieldset>
+
+  <fieldset id="stoneSet" hidden>
+    <legend data-t="mosaicStone">Mosaico de pedras</legend>
+    <label><span data-t="style">Estilo</span><select id="style"><option value="roman" data-t="style_roman">Romano</option><option value="byzantine" data-t="style_byzantine">Bizantino</option><option value="klimt" data-t="style_klimt">Klimt</option><option value="cubist" data-t="style_cubist">Cubista</option><option value="gaudi" data-t="style_gaudi">Gaudí</option><option value="islamic" data-t="style_islamic">Islâmico</option><option value="pool" data-t="style_pool">Azulejos quadrados</option></select></label>
+    <label><span><span data-t="stones">Pedras por fileira</span> <output for="stones"></output></span><input type="range" id="stones" min="20" max="200" value="80"></label>
+    <label><span><span data-t="joint">Largura do rejunte</span> <output for="joint"></output></span><input type="range" id="joint" min="0" max="40" value="12"></label>
+    <label><span><span data-t="dye">Cores do estilo</span> <output for="dye"></output></span><input type="range" id="dye" min="0" max="100" value="75"></label>
+    <p id="stoneHint" data-t="stoneHint">Não precisa de fotos, só da imagem principal. Rostos recebem pedras menores. Em “Rostos e detalhes” você pode marcar as áreas.</p>
+    <p id="stoneInfo"></p>
   </fieldset>
 
   <fieldset id="cropSet" hidden>
@@ -119,7 +148,7 @@
     <button type="button" id="unpin" hidden></button>
   </fieldset>
 
-  <fieldset>
+  <fieldset class="pic">
     <legend data-t="focus">Rostos e detalhes</legend>
     <label class="check"><input type="checkbox" id="focusOn" checked><span data-t="focusOn">Mostrar áreas marcadas com peças menores</span></label>
     <div id="focusEdit">
@@ -142,14 +171,14 @@
     <button type="button" id="unlock" hidden></button>
   </fieldset>
 
-  <fieldset class="photo">
+  <fieldset class="photo pic">
     <legend data-t="match">Ajuste à imagem principal</legend>
     <label><span><span data-t="bright">Brilho</span> <output for="bright"></output></span><input type="range" id="bright" min="0" max="100" value="80"></label>
     <label><span><span data-t="colour">Cor</span> <output for="colour"></output></span><input type="range" id="colour" min="0" max="100" value="0"></label>
     <label><span><span data-t="through">Transparecer a imagem principal</span> <output for="through"></output></span><input type="range" id="through" min="0" max="100" value="50"></label>
   </fieldset>
 
-  <fieldset id="textSet">
+  <fieldset id="textSet" class="pic">
     <legend data-t="text">Texto</legend>
     <button type="button" id="textAdd" data-t="textAdd">Adicionar texto</button>
     <label id="textPickRow" hidden><span data-t="textPick">Editar texto</span><select id="textPick"></select></label>
@@ -247,11 +276,14 @@
   </section>
 
   <h3 data-t="hWhy">Por que PhotoMosaic</h3>
-  <ul><li data-t="why1"><b>Sem anúncios.</b> Sem banners, sem rastreadores, sem marca d’água. Você vê suas imagens e mais nada.</li><li data-t="why2"><b>Local.</b> Seu próprio dispositivo faz todos os cálculos, no navegador. Não há nada para instalar.</li><li data-t="why3"><b>Privado.</b> Suas imagens nunca são enviadas. A página até instrui o navegador a bloquear qualquer transferência.</li><li data-t="why4"><b>Poderoso.</b> Centenas de fotos, arquivos ZIP inteiros, blocos de vários tamanhos, fotos inclinadas. O único limite é a memória do seu dispositivo.</li><li data-t="why5"><b>Pronto para imprimir.</b> De uma foto de 10 × 15 cm a um pôster A0, com até 300 dpi.</li><li data-t="why6"><b>Grátis.</b> Sem conta, sem período de teste, sem versão paga.</li><li data-t="why7"><b>Rostos claros.</b> As fotos são centralizadas nos rostos, e as áreas marcadas aparecem com peças menores.</li><li data-t="why8"><b>Você decide.</b> Troque fotos, limite repetições, mova recortes e adicione texto sobre o mosaico ou dentro dele.</li><li data-t="why9"><b>Fácil de compartilhar.</b> Salve em JPEG, PNG ou PDF, como pôster em folhas A4 ou como um arquivo HTML com zoom.</li><li data-t="why10"><b>Também para fotos do iPhone.</b> HEIC abre em qualquer navegador, uma a uma ou de um arquivo ZIP.</li><li data-t="why11"><b>Pedras em vez de fotos.</b> Transforme uma imagem em mosaico romano, bizantino, cubista, islâmico, no estilo de Klimt ou Gaudí, ou de azulejos quadrados.</li></ul>
+  <ul><li data-t="why1"><b>Sem anúncios.</b> Sem banners, sem rastreadores, sem marca d’água. Você vê suas imagens e mais nada.</li><li data-t="why2"><b>Local.</b> Seu próprio dispositivo faz todos os cálculos, no navegador. Não há nada para instalar.</li><li data-t="why3"><b>Privado.</b> Suas imagens nunca são enviadas. A página até instrui o navegador a bloquear qualquer transferência.</li><li data-t="why4"><b>Poderoso.</b> Centenas de fotos, arquivos ZIP inteiros, blocos de vários tamanhos, fotos inclinadas. O único limite é a memória do seu dispositivo.</li><li data-t="why5"><b>Pronto para imprimir.</b> De uma foto de 10 × 15 cm a um pôster A0, com até 300 dpi.</li><li data-t="why6"><b>Grátis.</b> Sem conta, sem período de teste, sem versão paga.</li><li data-t="why7"><b>Rostos claros.</b> As fotos são centralizadas nos rostos, e as áreas marcadas aparecem com peças menores.</li><li data-t="why8"><b>Você decide.</b> Troque fotos, limite repetições, mova recortes e adicione texto sobre o mosaico ou dentro dele.</li><li data-t="why9"><b>Fácil de compartilhar.</b> Salve em JPEG, PNG ou PDF, como pôster em folhas A4 ou como um arquivo HTML com zoom.</li><li data-t="why10"><b>Também para fotos do iPhone.</b> HEIC abre em qualquer navegador, uma a uma ou de um arquivo ZIP.</li><li data-t="why11"><b>Pedras em vez de fotos.</b> Transforme uma imagem em mosaico romano, bizantino, cubista, islâmico, no estilo de Klimt ou Gaudí, ou de azulejos quadrados.</li><li data-t="why12"><b>Palavras feitas de fotos.</b> Escreva um nome ou uma palavra curta sobre um fundo liso, com letras feitas das suas fotos.</li></ul>
 
   <h3 data-t="hStone">Mosaicos de pedras</h3>
-  <p data-t="dStone">Escolha “Pedras” para transformar a imagem principal em um mosaico clássico, sem nenhuma foto. O estilo define a forma, o desenho e as cores das pedras:</p>
+  <p data-t="dStone">Escolha “Mosaico de pedras” para transformar a imagem principal em um mosaico clássico, sem nenhuma foto. O estilo define a forma, o desenho e as cores das pedras:</p>
   <ul><li data-t="d_roman"><b>Romano.</b> Pedras pequenas em tons de terra, em fileiras que seguem os contornos.</li><li data-t="d_byzantine"><b>Bizantino.</b> Vidro cintilante em cores profundas. Um fundo calmo vira ouro.</li><li data-t="d_klimt"><b>Klimt.</b> Retângulos dourados com espirais, olhos e triângulos. Os rostos mantêm suas cores.</li><li data-t="d_cubist"><b>Cubista.</b> Grandes planos angulosos em cores suaves, como na época de Picasso e Braque.</li><li data-t="d_gaudi"><b>Gaudí.</b> Azulejos quebrados de esmalte vivo com rejunte branco, como no Parque Güell.</li><li data-t="d_islamic"><b>Islâmico.</b> Estrelas de oito pontas e cruzes em turquesa, cobalto e ocre.</li><li data-t="d_pool"><b>Azulejos quadrados.</b> Uma grade regular de azulejos brilhantes, como em uma piscina.</li></ul>
+
+  <h3 data-t="mosaicWord">Palavra feita de fotos</h3>
+  <p data-t="dWord">Escolha “Palavra feita de fotos”, digite um nome ou uma palavra curta e adicione fotos. As fotos formam as letras e o fundo fica liso. As letras são recortadas com nitidez ou feitas só de fotos inteiras.</p>
 
   <h3 data-t="hSet">Os ajustes principais</h3>
   <dl>

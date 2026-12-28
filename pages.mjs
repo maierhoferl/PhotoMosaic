@@ -19,7 +19,7 @@ function head(code, t) {
     '@context': 'https://schema.org', '@type': 'WebApplication', name: 'PhotoMosaic', url: url(code), description: t('desc'), inLanguage: code,
     image: `${SITE}og.png`, applicationCategory: 'MultimediaApplication', operatingSystem: 'Any', browserRequirements: 'Requires JavaScript',
     isAccessibleForFree: true, offers: { '@type': 'Offer', price: 0, priceCurrency: 'EUR' },
-    featureList: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(i => t(`why${i}`).replaceAll('**', '')),
+    featureList: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(i => t(`why${i}`).replaceAll('**', '')),
   };
   return `<title>${esc(t('title'))}</title>
 <meta name="description" content="${esc(t('desc'))}">
@@ -38,6 +38,7 @@ ${Object.keys(LANGS).map(l => `<link rel="alternate" hreflang="${l}" href="${url
 <script type="application/ld+json">${JSON.stringify(app).replace(/</g, '\\u003c')}</script>`;
 }
 
+const MODES = ['photo', 'stone', 'word'].map(m => `mode-${m}.jpg`); // examples on the start screen
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const list = dir => readdirSync(new URL(dir, import.meta.url)).filter(f => f.endsWith('.js')).sort();
 /** Put version v on every address of an own script. libheif (.mjs) stays without: big, and it does not change. */
@@ -48,7 +49,7 @@ export async function pages() {
   const template = read('index.html'), scripts = list('.').map(f => [f, read(f)]), out = [];
   const hash = createHash('sha256'); // of the contents without stamps, so running twice changes nothing
   for (const [f, js] of scripts) hash.update(f + stamp(js, ''));
-  for (const f of [...list('lang/').map(l => `lang/${l}`), 'style.css', 'icon.svg', 'logo.svg']) hash.update(f + read(f));
+  for (const f of [...list('lang/').map(l => `lang/${l}`), 'style.css', 'icon.svg', 'logo.svg', ...MODES]) hash.update(f + read(f));
   const v = `?v=${hash.digest('hex').slice(0, 8)}`;
   for (const [f, js] of scripts) out.push([f, stamp(js, v)]);
   for (const code of Object.keys(LANGS)) {
@@ -58,7 +59,7 @@ export async function pages() {
       .replace(/<html[^>]*>/, `<html lang="${code}"${RTL.includes(code) ? ' dir="rtl"' : ''}>`)
       .replace(/(<!-- seo[^>]*-->\n)[\s\S]*?(\n<!-- \/seo -->)/, (_, a, b) => a + head(code, t) + b)
       .replace(/<(\w+)([^>]*\sdata-t="(\w+)"[^>]*)>[\s\S]*?<\/\1>/g, (_, tag, attrs, key) => `<${tag}${attrs}>${html(t(key))}</${tag}>`);
-    page = page.replace(/(href|src)="(icon\.svg|style\.css|app\.js|logo\.svg)(?:\?v=\w*)?"/g, `$1="${code === 'en' ? '' : '../'}$2${v}"`)
+    page = page.replace(/(href|src)="(icon\.svg|style\.css|app\.js|logo\.svg|mode-\w+\.jpg)(?:\?v=\w*)?"/g, `$1="${code === 'en' ? '' : '../'}$2${v}"`)
       .replace(/href="comments\/"/g, `href="${code === 'en' ? '' : '../'}comments/"`);
     out.push([code === 'en' ? 'index.html' : `${code}/index.html`, page]);
   }

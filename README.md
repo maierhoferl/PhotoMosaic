@@ -27,9 +27,9 @@ PhotoMosaic rebuilds a main picture out of your own photos, or out of stones lik
 
 ## How it works
 
-1. **Choose a main picture.** Clear subjects with strong contrast work best, such as a face.
-2. **Choose the kind of mosaic.** For stones, pick a style and skip the next step.
-3. **Add photos.** Pick single files or whole ZIP archives, for example an export from Google Photos or iCloud. Obvious duplicates are sorted out.
+1. **Choose the kind of mosaic** on the start screen: photos, stones, or a word made of photos.
+2. **Choose a main picture**, or type your word. Clear subjects with strong contrast work best, such as a face.
+3. **Add photos** (not for stones). Pick single files or whole ZIP archives, for example an export from Google Photos or iCloud. Obvious duplicates are sorted out.
 4. **Adjust.** The preview shows every change.
 5. **Save** in full resolution, for a photo service, your own printer or the web.
 
@@ -52,6 +52,15 @@ No photos needed, only the main picture. Above, from left to right:
 | Square tiles | An even grid of glossy tiles, as in a swimming pool |
 
 Set the number of stones per row, the width of the joints and how strongly the colours of the style replace those of the picture. Faces are found automatically and get smaller stones, or you mark the areas yourself. Crop, formats, text and saving work as for photo mosaics, except for the zoomable HTML file.
+
+## Words made of photos
+
+Type a name or a short word, and your photos form its letters on a plain background. No main picture needed.
+
+- Letters cut sharply to shape, or made of whole photos only
+- Eight font styles, several lines, any background colour, photos tinted in one colour if you like
+- The word fills the format by itself, or the format follows the word
+- Tile size, larger blocks, tilt, repeats, swapping and all file types work as for photo mosaics
 
 ## Features of photo mosaics
 
@@ -128,5 +137,6 @@ cd comments-api && npx wrangler deploy   # after changes to the Worker
 
 ## Third-party components
 
+- The examples on the start screen (`mode-*.jpg`) are made in this app from photos of the NASA Image and Video Library. NASA does not endorse this project
 - [libheif-js](https://github.com/catdad-experiments/libheif-js) 1.23.7 in `libheif/`, unmodified, LGPL-3.0 ([license](libheif/LICENSE)). It is only loaded if the browser can't open HEIC itself
 - YuNet face detection weights in `yunet/`, MIT ([license](yunet/LICENSE)). The network runs in `faces.js`
