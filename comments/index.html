@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Only this page may connect, and only to the store of comments. The app itself still blocks every connection. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://photomosaic-comments.maierhofer-l.workers.dev; form-action 'none'; base-uri 'none'">
+<title>Ratings and comments | PhotoMosaic</title>
+<link rel="canonical" href="https://maierhoferl.github.io/PhotoMosaic/comments/">
+<link rel="icon" href="../icon.svg?v=88c65cfb">
+<link rel="stylesheet" href="../style.css?v=88c65cfb">
+<script type="module" src="../comments.js?v=88c65cfb"></script>
+</head>
+<body class="talk">
+<header>
+  <a id="home" href="../"><img src="../logo.svg?v=88c65cfb" alt="PhotoMosaic"></a>
+  <h1 data-t="comments"></h1>
+  <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
+</header>
+<main>
+  <form id="write">
+    <label for="text"><h2 data-t="cAsk"></h2></label>
+    <p id="textHint" data-t="cHint"></p>
+    <textarea id="text" rows="5" maxlength="1000" required aria-describedby="textHint" dir="auto"></textarea>
+    <fieldset>
+      <legend data-t="cStars"></legend>
+      <div id="stars"></div>
+    </fieldset>
+    <label><span data-t="cName"></span><input id="name" maxlength="40" required autocomplete="off" dir="auto"></label>
+    <label hidden>Website<input id="website" tabindex="-1" autocomplete="off"></label>
+    <p data-t="cNote"></p>
+    <button id="send" data-t="cSend"></button>
+  </form>
+  <p id="answer" role="status"></p>
+  <section>
+    <p id="average"></p>
+    <div id="list"></div>
+    <button type="button" id="more" data-t="cMore" hidden></button>
+  </section>
+</main>
+</body>
+</html>

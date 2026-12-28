@@ -32,21 +32,22 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/","description":"Turn a picture into a mosaic: from your own photos, or from stones in Roman, Byzantine, Klimt or Cubist style. Free, no ads, no upload, up to A0.","inLanguage":"en","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["Ad-free. No banners, no trackers, no watermark. You see your pictures and nothing else.","Local. Your own device does all the computing, right in the browser. Nothing to install.","Private. Your pictures are never uploaded. The page even tells the browser to block every transfer.","Powerful. Hundreds of photos, whole ZIP archives, mixed block sizes, tilted prints. Only your device's memory sets the limit.","Ready to print. From a 10 × 15 cm print to an A0 poster, at up to 300 dpi.","Free. No account, no trial period, no paid version.","Clear faces. Photos are centred on faces, and areas you mark appear in smaller tiles.","Your choice. Swap single photos, limit repeats, move any crop, and add text over or in the mosaic.","Easy to share. Save as JPEG, PNG or PDF, as a poster on A4 sheets, or as one HTML file to zoom into.","Made for iPhone photos too. HEIC opens in every browser, one by one or from a ZIP file.","Stones instead of photos. Turn one picture into a Roman, Byzantine, Klimt, Cubist, Gaudí, Islamic or square-tile mosaic."]}</script>
 <!-- /seo -->
-<link rel="icon" href="icon.svg?v=e5bd3b5d">
-<link rel="stylesheet" href="style.css?v=e5bd3b5d">
-<script type="module" src="app.js?v=e5bd3b5d"></script>
+<link rel="icon" href="icon.svg?v=88c65cfb">
+<link rel="stylesheet" href="style.css?v=88c65cfb">
+<script type="module" src="app.js?v=88c65cfb"></script>
 </head>
 <body>
 <form id="panel" autocomplete="off">
   <header>
     <div class="top">
-      <h1><img src="logo.svg?v=e5bd3b5d" alt="PhotoMosaic"> <span data-t="h1">Free photo mosaic maker</span></h1>
+      <h1><img src="logo.svg?v=88c65cfb" alt="PhotoMosaic"> <span data-t="h1">Free photo mosaic maker</span></h1>
       <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
     </div>
     <div class="top">
       <p data-t="privacy">No ads, no upload, no account. Your pictures stay on this device.</p>
       <button type="button" id="guideOpen" data-t="guide">Guide</button>
     </div>
+    <a class="tell" href="comments/" target="_blank" data-t="comments">Ratings and comments</a>
   </header>
 
   <label class="drop" id="mainDrop">
@@ -181,6 +182,7 @@
     <button type="button" id="save" disabled data-t="save">Save mosaic</button>
     <button type="button" id="shuffle" disabled data-t="shuffle">Shuffle</button>
     <p id="status" role="status"></p>
+    <a id="told" class="button" href="comments/" target="_blank" data-t="tell" hidden>What did you build? Rate and comment</a>
   </footer>
 </form>
 
