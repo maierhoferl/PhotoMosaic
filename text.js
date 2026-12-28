@@ -93,32 +93,40 @@ export function wordAspect(ctx, word) {
   return Math.min(8, Math.max(1 / 8, w > h ? fit(w / h) : 1 / fit(h / w)));
 }
 
-/** Fills the letters or the shape with the current fillStyle, as large as a W x H sheet allows. */
-export function drawWord(ctx, word, W, H) {
+/** Fills the letters or the shape with the current fillStyle, as large as a W x H sheet allows. line: draws a line this wide along the edges instead. */
+export function drawWord(ctx, word, W, H, line = 0) {
   if (blankWord(word)) return;
   const { lines, l, w, h } = extent(ctx, word), pad = 2 * PAD * Math.min(W, H), k = Math.min((W - pad) / w, (H - pad) / h);
   const at = [(W - w * k) / 2, (H - h * k) / 2, w * k, h * k];
   if (word.shape === 'own') { // ponytail: the outline has the pixels of its picture, so it gets soft on very large prints. Trace it into corners if that matters.
     const c = document.createElement('canvas'), dye = c.getContext('2d'); c.width = w; c.height = h;
     dye.drawImage(word.mask, 0, 0); dye.globalCompositeOperation = 'source-in'; dye.fillStyle = ctx.fillStyle; dye.fillRect(0, 0, w, h);
-    return ctx.drawImage(c, ...at);
+    const [x, y, ...size] = at; if (!line) return ctx.drawImage(c, ...at);
+    for (let a = 0; a < 24; a++) ctx.drawImage(c, x + line / 2 * Math.cos(a * Math.PI / 12), y + line / 2 * Math.sin(a * Math.PI / 12), ...size); // the figure, thicker all around
+    return;
   }
-  if (!lines) { ctx.beginPath(); for (const [x, y] of SHAPES[word.shape].points) ctx.lineTo(at[0] + x * at[2], at[1] + y * at[3]); return ctx.fill(); }
-  ctx.save(); setFont(ctx, word.font, INK * k); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-  for (const [line, y] of lines) {
-    ctx.direction = RTL.test(line) ? 'rtl' : 'ltr';
-    ctx.fillText(line, W / 2 - (l + w / 2) * k, H / 2 + (y - h / 2) * k);
+  ctx.save(); ctx.lineWidth = line; ctx.lineJoin = 'round'; ctx.strokeStyle = ctx.fillStyle;
+  if (!lines) { ctx.beginPath(); for (const [x, y] of SHAPES[word.shape].points) ctx.lineTo(at[0] + x * at[2], at[1] + y * at[3]); ctx.closePath(); ctx[line ? 'stroke' : 'fill'](); return ctx.restore(); }
+  setFont(ctx, word.font, INK * k); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  for (const [text, y] of lines) {
+    ctx.direction = RTL.test(text) ? 'rtl' : 'ltr';
+    ctx[line ? 'strokeText' : 'fillText'](text, W / 2 - (l + w / 2) * k, H / 2 + (y - h / 2) * k);
   }
   ctx.restore();
 }
 
-/** Covers everything but the letters with a colour. In pieces, a second canvas of print size would take too much memory. view: the canvas shows the part of a W x H sheet that starts at x, y. */
-export function coverAround(ctx, word, color, view = { W: ctx.canvas.width, H: ctx.canvas.height, x: 0, y: 0 }) {
-  const { width: W, height: H } = ctx.canvas, S = 2048, c = document.createElement('canvas'), piece = c.getContext('2d');
+/**
+ * Finishes a word made of photos on a sheet of the colour back: covers everything but the letters with it, or for whole photos draws a
+ * line around the letters. In pieces, a second canvas of print size would take too much memory. view: the canvas shows the part of a W x H sheet that starts at x, y.
+ */
+export function finishWord(ctx, word, back, view = { W: ctx.canvas.width, H: ctx.canvas.height, x: 0, y: 0 }) {
+  const { width: W, height: H } = ctx.canvas, S = 2048, c = document.createElement('canvas'), piece = c.getContext('2d'), line = 0.004 * Math.max(view.W, view.H);
   for (let y = 0; y < H; y += S) for (let x = 0; x < W; x += S) {
     c.width = Math.min(S, W - x); c.height = Math.min(S, H - y); // also clears it
-    piece.fillStyle = color; piece.fillRect(0, 0, c.width, c.height);
-    piece.globalCompositeOperation = 'destination-out'; piece.translate(-x - view.x, -y - view.y); drawWord(piece, word, view.W, view.H);
+    piece.fillStyle = back; if (!word.whole) piece.fillRect(0, 0, c.width, c.height);
+    piece.translate(-x - view.x, -y - view.y);
+    if (word.whole) { drawWord(piece, word, view.W, view.H, 3 * line); piece.fillStyle = outlineFor(back); drawWord(piece, word, view.W, view.H, 2 * line); } // the rim in the colour of the sheet keeps the line visible on photos
+    piece.globalCompositeOperation = 'destination-out'; drawWord(piece, word, view.W, view.H); // leaves the outer half of the line, so touching letters have none between them
     ctx.drawImage(c, x, y);
   }
 }
