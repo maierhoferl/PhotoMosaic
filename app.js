@@ -1,18 +1,18 @@
-import { HEX, hexAt, hexBlocks, hexFeatures, hexPoints, polygon, figure, cellRect, wordBlocks, wholeCover, paintPhoto, trace, traceSub, splitBlocks, cropsOf, aimAt, detailProfile, boostDetail, shrinkMeans, tiltScale, pinnedBlocks, placePins, releasePin, rankPhotos, rng, turned, angleOf, correction, overlaps, SUB, FEAT, coverCrop, gridFor, boxMeans, layoutBlocks, blockFeatures, meanRGB, fingerprint, isDuplicate, jpegDpiHeader, pngDpiChunk } from './core.js?v=8c006b5b';
-import { fitPhotos } from './fit.js?v=8c006b5b';
-import { listZipImages } from './zip.js?v=8c006b5b';
-import { findFaces } from './faces.js?v=8c006b5b';
-import { openImage } from './heic.js?v=8c006b5b';
-import { FONTS, blankWord, finishWord, drawTexts, drawWord, hitsText, measureText, outlineFor, wordAspect } from './text.js?v=8c006b5b';
-import { a4Sheets, buildPdf, onePage } from './pdf.js?v=8c006b5b';
-import { photoSide, viewerPage } from './viewer.js?v=8c006b5b';
-import { STYLES, paintStones } from './stones.js?v=8c006b5b';
-import { nameOf, planOf, planPages, planned } from './plan.js?v=8c006b5b';
-import { flyIn, videoSize, videoType, zoomOut } from './video.js?v=8c006b5b';
-import { HALO, eyeColor } from './eye.js?v=8c006b5b';
-import { openGuide } from './guide.js?v=8c006b5b';
-import { readState, readStoredPhoto, writeSession, forgetSession } from './store.js?v=8c006b5b';
-import { LANGS, FLAGS, RTL, setLang, startLang, pageOf, t, iso, rich, num, pct } from './i18n.js?v=8c006b5b';
+import { HEX, hexAt, hexBlocks, hexFeatures, hexPoints, polygon, figure, cellRect, wordBlocks, wholeCover, paintPhoto, trace, traceSub, splitBlocks, cropsOf, aimAt, detailProfile, boostDetail, shrinkMeans, tiltScale, pinnedBlocks, placePins, releasePin, rankPhotos, rng, turned, angleOf, correction, overlaps, SUB, FEAT, coverCrop, gridFor, boxMeans, layoutBlocks, blockFeatures, meanRGB, fingerprint, isDuplicate, jpegDpiHeader, pngDpiChunk } from './core.js?v=23f5cfa1';
+import { fitPhotos } from './fit.js?v=23f5cfa1';
+import { listZipImages } from './zip.js?v=23f5cfa1';
+import { findFaces } from './faces.js?v=23f5cfa1';
+import { openImage } from './heic.js?v=23f5cfa1';
+import { FONTS, blankWord, finishWord, drawTexts, drawWord, hitsText, measureText, outlineFor, wordAspect } from './text.js?v=23f5cfa1';
+import { a4Sheets, buildPdf, onePage } from './pdf.js?v=23f5cfa1';
+import { photoSide, viewerPage } from './viewer.js?v=23f5cfa1';
+import { STYLES, paintStones } from './stones.js?v=23f5cfa1';
+import { nameOf, planOf, planPages, planned } from './plan.js?v=23f5cfa1';
+import { flyIn, videoSize, videoType, zoomOut } from './video.js?v=23f5cfa1';
+import { HALO, eyeColor } from './eye.js?v=23f5cfa1';
+import { openGuide } from './guide.js?v=23f5cfa1';
+import { readState, readStoredPhoto, writeSession, forgetSession } from './store.js?v=23f5cfa1';
+import { LANGS, FLAGS, RTL, setLang, startLang, pageOf, t, iso, rich, num, pct } from './i18n.js?v=23f5cfa1';
 
 const $ = id => document.getElementById(id);
 const MINI = 96, CACHE = 512, MAIN = 1600, PREVIEW = 1800;
@@ -390,7 +390,7 @@ function matchStones(g) {
 /** Starts the worker on a task. An outdated run would only delay this one, so it ends. */
 function runWorker(id, task, done) {
   worker?.terminate();
-  worker = new Worker(new URL('worker.js?v=8c006b5b', import.meta.url), { type: 'module' });
+  worker = new Worker(new URL('worker.js?v=23f5cfa1', import.meta.url), { type: 'module' });
   worker.onerror = () => { $('busy').hidden = true; say('failed'); };
   worker.onmessage = ({ data: r }) => { if (r.id === id && id === jobId) done(r); };
   worker.postMessage({ id, ...task });
@@ -1212,6 +1212,11 @@ function chooseMode(mode) {
   field.focus({ preventScroll: true }); if (field === $('word')) field.select();
 }
 for (const b of document.querySelectorAll('#modes button')) b.onclick = () => chooseMode(b.value);
+/** The landing pages (landing.mjs) link to the app with #name, which skips the start screen. 58 beads are two usual pegboards. */
+const LINKS = {
+  photo: { mode: 'photo', set: {} }, heart: { mode: 'word', set: { shapeOf: 'heart' } },
+  beads: { mode: 'stone', set: { style: 'beads', stones: 58, kind: 'plan' } }, stitch: { mode: 'stone', set: { style: 'stitch', kind: 'plan' } },
+};
 $('modeChange').onclick = () => { showStart(true); document.querySelector(`#modes [value=${$('mosaic').value}]`).focus(); };
 
 // ---------- language ----------
@@ -1227,7 +1232,7 @@ function relabel() { // texts only, the mosaic stays as it is
   if (job?.stones ?? demo) $('stoneInfo').textContent = stoneText(job ?? demo);
 }
 
-for (const a of document.querySelectorAll('a[href$="comments/"]')) a.href = a.href; // full address, choosing a language changes what a relative one means
+for (const a of document.querySelectorAll('a[href$="comments/"], .topics a')) a.href = a.href; // full address, choosing a language changes what a relative one means
 if (!makeCanvas(1, 1)[0].toDataURL('image/webp').startsWith('data:image/webp')) $('kind').querySelector('[value=webp]').remove(); // Safari can't write it
 if (!videoType()) for (const kind of ['fly', 'zoom']) $('kind').querySelector(`[value=${kind}]`).remove();
 for (const id of ['textFont', 'wordFont']) $(id).append(...Object.keys(FONTS).map(f => { const o = new Option('', f); o.dataset.t = `font_${f}`; return o; }));
@@ -1241,4 +1246,6 @@ $('lang').onchange = async () => {
 $('lang').value = await startLang();
 relabel();
 showLibrary();
+const link = LINKS[location.hash.slice(1)];
+if (link) { for (const [id, value] of Object.entries(link.set)) $(id).value = value; chooseMode(link.mode); }
 await askAboutLastSession();

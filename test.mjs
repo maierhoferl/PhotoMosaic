@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { deflateRawSync } from 'node:zlib';
 import * as c from './core.js';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fitPhotos } from './fit.js';
 import { FONTS, drawWord, hitsText, measureText, outlineFor, wordAspect } from './text.js';
 import { a4Sheets, buildPdf, onePage } from './pdf.js';
@@ -497,4 +497,15 @@ assert.equal(Buffer.from(c.pngDpiChunk(300)).toString('hex'), '00000009704859730
 
 // generated pages are up to date
 for (const [path, content] of await pages()) assert(readFileSync(new URL(path, import.meta.url), 'utf8') === content, `${path} is outdated, run: node pages.mjs`);
+
+// landing pages: every link and picture leads somewhere, buttons open a kind of mosaic the app knows
+{
+  const out = new Map(await pages()), links = readFileSync(new URL('app.js', import.meta.url), 'utf8').match(/const LINKS = \{[\s\S]*?\n\};/)[0];
+  const landing = [...out].filter(([, html]) => html.includes('<body class="landing">')); assert.equal(landing.length, 8);
+  for (const [path, html] of [...landing, ['index.html', out.get('index.html')], ['de/index.html', out.get('de/index.html')]]) for (const [, link] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
+    const url = new URL(link, `https://x/${path}`); if (url.host !== 'x') continue;
+    const file = url.pathname.slice(1).replace(/(^|\/)$/, '$1index.html'); assert(existsSync(new URL(file, import.meta.url)), `${path}: ${link}`);
+    if (url.hash) assert(links.includes(`${url.hash.slice(1)}: {`), `${path}: ${link}`);
+  }
+}
 console.log('ok');

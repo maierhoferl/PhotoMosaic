@@ -131,7 +131,9 @@ node pages.mjs           # run after every change to texts, scripts or styles
 
 Opening `index.html` with a double click does not work, because browsers only load modules from a server.
 
-`pages.mjs` writes the texts and search engine tags into `index.html`, creates one page per language and `sitemap.xml`, and stamps a version on script and style addresses so browsers don't mix old and new files. `test.mjs` fails if you forget to run it. The site address is set at the top of `pages.mjs`.
+`pages.mjs` writes the texts and search engine tags into `index.html`, creates one page per language, the landing pages and `sitemap.xml`, and stamps a version on script and style addresses so browsers don't mix old and new files. `test.mjs` fails if you forget to run it. The site address is set at the top of `pages.mjs`.
+
+**Landing pages:** `landing.mjs` holds the texts of the pages for single topics, such as `/fuse-bead-pattern/`, in English and German. Their buttons open the app with the right settings through addresses like `/#beads`, see `LINKS` in `app.js`.
 
 **Add a language:** create a file in `lang/`, register it in `i18n.js`, then run `node pages.mjs`.
 
@@ -155,6 +157,6 @@ openssl rand -hex 32 | npx wrangler secret put REVIEW_KEY   # signs the links, a
 
 ## Third-party components
 
-- The examples on the start screen (`mode-*.jpg`) are made in this app from photos of the NASA Image and Video Library. NASA does not endorse this project
+- The examples on the start screen (`mode-*.jpg`) and the landing pages (`landing/`) are made in this app from photos of the NASA Image and Video Library. NASA does not endorse this project
 - [libheif-js](https://github.com/catdad-experiments/libheif-js) 1.23.7 in `libheif/`, unmodified, LGPL-3.0 ([license](libheif/LICENSE)). It is only loaded if the browser can't open HEIC itself
 - YuNet face detection weights in `yunet/`, MIT ([license](yunet/LICENSE)). The network runs in `faces.js`
