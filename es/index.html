@@ -32,15 +32,15 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/es/","description":"Convierte una imagen en mosaico: con tus fotos o con piedras de estilo romano, bizantino, cubista o Klimt. Gratis, sin anuncios, sin subir nada, hasta A0.","inLanguage":"es","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["Sin anuncios. Sin banners, sin rastreadores, sin marca de agua. Ves tus imágenes y nada más.","Local. Tu propio dispositivo hace todos los cálculos, en el navegador. No hay nada que instalar.","Privado. Tus imágenes nunca se suben. La página incluso indica al navegador que bloquee cualquier transferencia.","Potente. Cientos de fotos, archivos ZIP completos, bloques de varios tamaños, fotos inclinadas. El único límite es la memoria de tu dispositivo.","Listo para imprimir. Desde una copia de 10 × 15 cm hasta un póster A0, con hasta 300 dpi.","Gratis. Sin cuenta, sin periodo de prueba, sin versión de pago.","Caras claras. Las fotos se centran en las caras y las zonas que marques aparecen con teselas más pequeñas.","Tú decides. Cambia fotos sueltas, limita las repeticiones, mueve los recortes y añade texto sobre el mosaico o dentro de él.","Fácil de compartir. Guarda en JPEG, PNG o PDF, como póster en hojas A4 o como un archivo HTML para ampliar.","También para fotos de iPhone. Los HEIC se abren en cualquier navegador, sueltos o desde un ZIP.","Piedras en vez de fotos. Convierte una imagen en un mosaico romano, bizantino, cubista, islámico, al estilo de Klimt o Gaudí, o en vidriera, bloques de construcción, cuentas o punto de cruz.","Palabras y formas. Rellena un nombre, un número, un corazón, una estrella o tu propio contorno con fotos o piedras.","Con plano para construirlo. Los mosaicos de piedras se guardan como PDF con piezas numeradas y lista de colores, en hojas A4.","En vídeo. Haz que las piezas entren volando o aléjate de una pieza hasta ver la imagen completa."]}</script>
 <!-- /seo -->
-<link rel="icon" href="../icon.svg?v=4d2f67d6">
-<link rel="stylesheet" href="../style.css?v=4d2f67d6">
-<script type="module" src="../app.js?v=4d2f67d6"></script>
+<link rel="icon" href="../icon.svg?v=7a318728">
+<link rel="stylesheet" href="../style.css?v=7a318728">
+<script type="module" src="../app.js?v=7a318728"></script>
 </head>
 <body data-start>
 <section id="start">
   <header id="top">
     <div class="top">
-      <h1><img src="../logo.svg?v=4d2f67d6" alt="PhotoMosaic"> <span data-t="h1">Crea mosaicos de fotos gratis</span></h1>
+      <h1><img src="../logo.svg?v=7a318728" alt="PhotoMosaic"> <span data-t="h1">Crea mosaicos de fotos gratis</span></h1>
       <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
     </div>
     <div class="top">
@@ -51,9 +51,9 @@
   </header>
   <h2 data-t="modeAsk">¿Qué quieres crear?</h2>
   <div id="modes">
-    <button type="button" value="photo"><img src="../mode-photo.jpg?v=4d2f67d6" alt="" width="800" height="600"><b data-t="mosaicPhoto">Mosaico de fotos</b><span data-t="modePhoto">Muchas de tus fotos forman juntas una imagen grande. Necesitas una imagen principal y fotos.</span></button>
-    <button type="button" value="stone"><img src="../mode-stone.jpg?v=4d2f67d6" alt="" width="800" height="600"><b data-t="mosaicStone">Mosaico de piedras</b><span data-t="modeStone">Una imagen se convierte en piedras de colores, del estilo romano a Gaudí, o en vidriera, bloques y cuentas. Solo necesitas esa imagen.</span></button>
-    <button type="button" value="word"><img src="../mode-word.jpg?v=4d2f67d6" alt="" width="800" height="600"><b data-t="mosaicWord">Palabra o forma</b><span data-t="modeWord">Un nombre, un número, un corazón, una estrella o tu propio contorno sobre un fondo liso, hecho de tus fotos o de piedras.</span></button>
+    <button type="button" value="photo"><img src="../mode-photo.jpg?v=7a318728" alt="" width="800" height="600"><b data-t="mosaicPhoto">Mosaico de fotos</b><span data-t="modePhoto">Muchas de tus fotos forman juntas una imagen grande. Necesitas una imagen principal y fotos.</span></button>
+    <button type="button" value="stone"><img src="../mode-stone.jpg?v=7a318728" alt="" width="800" height="600"><b data-t="mosaicStone">Mosaico de piedras</b><span data-t="modeStone">Una imagen se convierte en piedras de colores, del estilo romano a Gaudí, o en vidriera, bloques y cuentas. Solo necesitas esa imagen.</span></button>
+    <button type="button" value="word"><img src="../mode-word.jpg?v=7a318728" alt="" width="800" height="600"><b data-t="mosaicWord">Palabra o forma</b><span data-t="modeWord">Un nombre, un número, un corazón, una estrella o tu propio contorno sobre un fondo liso, hecho de tus fotos o de piedras.</span></button>
   </div>
 </section>
 
@@ -275,46 +275,83 @@
   <button type="button" id="photoReset" data-t="cropReset">Restablecer</button>
 </dialog>
 
-<dialog id="guide" aria-labelledby="guideTitle">
+<dialog id="guide" aria-labelledby="guideTitle" data-kind="photo">
   <form method="dialog"><h2 id="guideTitle" data-t="guide">Guía</h2><button data-t="close">Cerrar</button></form>
 
+  <!-- the same three kinds as on the start screen. data-for: only shown for these kinds -->
   <section id="film">
-    <h3 data-t="hHow">Cómo crear un mosaico</h3>
+    <h3 id="guideAsk" data-t="modeAsk">¿Qué quieres crear?</h3>
+    <div id="guideKinds" role="group" aria-labelledby="guideAsk">
+      <button type="button" value="photo"><img src="../mode-photo.jpg?v=7a318728" alt="" width="800" height="600"><b data-t="mosaicPhoto">Mosaico de fotos</b></button>
+      <button type="button" value="stone"><img src="../mode-stone.jpg?v=7a318728" alt="" width="800" height="600"><b data-t="mosaicStone">Mosaico de piedras</b></button>
+      <button type="button" value="word"><img src="../mode-word.jpg?v=7a318728" alt="" width="800" height="600"><b data-t="mosaicWord">Palabra o forma</b></button>
+    </div>
+    <p data-for="photo" data-t="modePhoto">Muchas de tus fotos forman juntas una imagen grande. Necesitas una imagen principal y fotos.</p>
+    <p data-for="stone" data-t="modeStone">Una imagen se convierte en piedras de colores, del estilo romano a Gaudí, o en vidriera, bloques y cuentas. Solo necesitas esa imagen.</p>
+    <p data-for="word" data-t="modeWord">Un nombre, un número, un corazón, una estrella o tu propio contorno sobre un fondo liso, hecho de tus fotos o de piedras.</p>
     <canvas width="720" height="540" aria-hidden="true"></canvas>
-    <ol><li><button type="button" data-t="how1"><b>Elegir imagen principal.</b> Usa el campo superior de los ajustes. Funcionan mejor los motivos claros con mucho contraste entre luz y sombra, como una cara.</button></li><li><button type="button" data-t="how2"><b>Añadir fotos.</b> Elige imágenes o archivos ZIP completos, o arrástralos. Los duplicados evidentes se apartan. Los encuentras debajo de las fotos y puedes recuperarlos con un clic.</button></li><li><button type="button" data-t="how3"><b>Ajustar.</b> La vista previa muestra cada cambio. «Ampliar» la acerca.</button></li><li><button type="button" data-t="how4"><b>Guardar mosaico.</b> Obtienes un archivo a resolución completa, en JPEG, PNG o PDF. Después puedes cambiar la imagen principal o algunas fotos y guardar el siguiente mosaico.</button></li></ol>
+    <div>
+      <ol data-for="photo"><li><button type="button" data-t="how1"><b>Elegir imagen principal.</b> Usa el campo superior de los ajustes. Funcionan mejor los motivos claros con mucho contraste entre luz y sombra, como una cara.</button></li><li><button type="button" data-t="how2"><b>Añadir fotos.</b> Elige imágenes o archivos ZIP completos, o arrástralos.</button></li><li><button type="button" data-t="how3"><b>Ajustar.</b> La vista previa muestra cada cambio. «Ampliar» la acerca.</button></li><li><button type="button" data-t="how4"><b>Guardar mosaico.</b> Obtienes un archivo a resolución completa, en JPEG, PNG o PDF.</button></li></ol>
+      <ol data-for="stone"><li><button type="button" data-t="how1"><b>Elegir imagen principal.</b> Usa el campo superior de los ajustes. Funcionan mejor los motivos claros con mucho contraste entre luz y sombra, como una cara.</button></li><li><button type="button" data-t="s2"><b>Elige un estilo.</b> Decide la forma, el dibujo y los colores de las piedras. Más abajo puedes ver todos los estilos.</button></li><li><button type="button" data-t="how3"><b>Ajustar.</b> La vista previa muestra cada cambio. «Ampliar» la acerca.</button></li><li><button type="button" data-t="how4"><b>Guardar mosaico.</b> Obtienes un archivo a resolución completa, en JPEG, PNG o PDF.</button></li></ol>
+      <ol data-for="word"><li><button type="button" data-t="w1"><b>Elige una palabra o forma.</b> Escribe un nombre, un número o una palabra corta. O usa un corazón, una estrella, un círculo o tu propio contorno.</button></li><li><button type="button" data-t="w2"><b>Elige fotos o piedras.</b> En «Hecho de» decides qué llena la forma. Para usar fotos, haz clic después en «Añadir fotos». Las piedras no necesitan fotos.</button></li><li><button type="button" data-t="how3"><b>Ajustar.</b> La vista previa muestra cada cambio. «Ampliar» la acerca.</button></li><li><button type="button" data-t="how4"><b>Guardar mosaico.</b> Obtienes un archivo a resolución completa, en JPEG, PNG o PDF.</button></li></ol>
+      <button type="button" id="guideStart" data-t="gStart">Empezar ahora</button>
+    </div>
   </section>
 
-  <h3 data-t="hWhy">Por qué PhotoMosaic</h3>
-  <ul><li data-t="why1"><b>Sin anuncios.</b> Sin banners, sin rastreadores, sin marca de agua. Ves tus imágenes y nada más.</li><li data-t="why2"><b>Local.</b> Tu propio dispositivo hace todos los cálculos, en el navegador. No hay nada que instalar.</li><li data-t="why3"><b>Privado.</b> Tus imágenes nunca se suben. La página incluso indica al navegador que bloquee cualquier transferencia.</li><li data-t="why4"><b>Potente.</b> Cientos de fotos, archivos ZIP completos, bloques de varios tamaños, fotos inclinadas. El único límite es la memoria de tu dispositivo.</li><li data-t="why5"><b>Listo para imprimir.</b> Desde una copia de 10 × 15 cm hasta un póster A0, con hasta 300 dpi.</li><li data-t="why6"><b>Gratis.</b> Sin cuenta, sin periodo de prueba, sin versión de pago.</li><li data-t="why7"><b>Caras claras.</b> Las fotos se centran en las caras y las zonas que marques aparecen con teselas más pequeñas.</li><li data-t="why8"><b>Tú decides.</b> Cambia fotos sueltas, limita las repeticiones, mueve los recortes y añade texto sobre el mosaico o dentro de él.</li><li data-t="why9"><b>Fácil de compartir.</b> Guarda en JPEG, PNG o PDF, como póster en hojas A4 o como un archivo HTML para ampliar.</li><li data-t="why10"><b>También para fotos de iPhone.</b> Los HEIC se abren en cualquier navegador, sueltos o desde un ZIP.</li><li data-t="why11"><b>Piedras en vez de fotos.</b> Convierte una imagen en un mosaico romano, bizantino, cubista, islámico, al estilo de Klimt o Gaudí, o en vidriera, bloques de construcción, cuentas o punto de cruz.</li><li data-t="why12"><b>Palabras y formas.</b> Rellena un nombre, un número, un corazón, una estrella o tu propio contorno con fotos o piedras.</li><li data-t="why13"><b>Con plano para construirlo.</b> Los mosaicos de piedras se guardan como PDF con piezas numeradas y lista de colores, en hojas A4.</li><li data-t="why14"><b>En vídeo.</b> Haz que las piezas entren volando o aléjate de una pieza hasta ver la imagen completa.</li></ul>
+  <section data-for="stone">
+    <h3 data-t="style">Estilo</h3>
+    <ul id="guideStyles">
+      <li><canvas data-style="roman" width="400" height="300" aria-hidden="true"></canvas><p data-t="d_roman"><b>Romano.</b> Piedras pequeñas en tonos tierra, en filas que siguen los contornos.</p></li>
+      <li><canvas data-style="byzantine" width="400" height="300" aria-hidden="true"></canvas><p data-t="d_byzantine"><b>Bizantino.</b> Vidrio brillante de colores intensos. Un fondo tranquilo se vuelve oro.</p></li>
+      <li><canvas data-style="klimt" width="400" height="300" aria-hidden="true"></canvas><p data-t="d_klimt"><b>Klimt.</b> Rectángulos dorados con espirales, ojos y triángulos. Las caras conservan sus colores.</p></li>
+      <li><canvas data-style="cubist" width="400" height="300" aria-hidden="true"></canvas><p data-t="d_cubist"><b>Cubista.</b> Grandes planos angulosos en colores apagados, como en la época de Picasso y Braque.</p></li>
+      <li><canvas data-style="gaudi" width="400" height="300" aria-hidden="true"></canvas><p data-t="d_gaudi"><b>Gaudí.</b> Azulejos rotos de esmalte vivo con juntas blancas, como en el Park Güell.</p></li>
+      <li><canvas data-style="islamic" width="400" height="300" aria-hidden="true"></canvas><p data-t="d_islamic"><b>Islámico.</b> Estrellas de ocho puntas y cruces en turquesa, cobalto y ocre.</p></li>
+      <li><canvas data-style="pool" width="400" height="300" aria-hidden="true"></canvas><p data-t="d_pool"><b>Azulejos cuadrados.</b> Una cuadrícula regular de azulejos brillantes, como en una piscina.</p></li>
+      <li><canvas data-style="glass" width="400" height="300" aria-hidden="true"></canvas><p data-t="d_glass"><b>Vidriera.</b> Cristales grandes y luminosos entre tiras oscuras de plomo.</p></li>
+      <li><canvas data-style="bricks" width="400" height="300" aria-hidden="true"></canvas><p data-t="d_bricks"><b>Bloques de construcción.</b> Piezas redondas de 8 mm en colores fijos.</p></li>
+      <li><canvas data-style="beads" width="400" height="300" aria-hidden="true"></canvas><p data-t="d_beads"><b>Cuentas.</b> Cuentas para planchar de 5 mm sobre una base.</p></li>
+      <li><canvas data-style="stitch" width="400" height="300" aria-hidden="true"></canvas><p data-t="d_stitch"><b>Punto de cruz.</b> Una cruz por casilla, como patrón para bordar.</p></li>
+    </ul>
+  </section>
 
-  <h3 data-t="hStone">Mosaicos de piedra</h3>
-  <p data-t="dStone">Elige «Mosaico de piedras» para convertir la imagen principal en un mosaico clásico, sin fotos. El estilo decide la forma, el dibujo y los colores de las piedras:</p>
-  <ul><li data-t="d_roman"><b>Romano.</b> Piedras pequeñas en tonos tierra, en filas que siguen los contornos.</li><li data-t="d_byzantine"><b>Bizantino.</b> Vidrio brillante de colores intensos. Un fondo tranquilo se vuelve oro.</li><li data-t="d_klimt"><b>Klimt.</b> Rectángulos dorados con espirales, ojos y triángulos. Las caras conservan sus colores.</li><li data-t="d_cubist"><b>Cubista.</b> Grandes planos angulosos en colores apagados, como en la época de Picasso y Braque.</li><li data-t="d_gaudi"><b>Gaudí.</b> Azulejos rotos de esmalte vivo con juntas blancas, como en el Park Güell.</li><li data-t="d_islamic"><b>Islámico.</b> Estrellas de ocho puntas y cruces en turquesa, cobalto y ocre.</li><li data-t="d_pool"><b>Azulejos cuadrados.</b> Una cuadrícula regular de azulejos brillantes, como en una piscina.</li><li data-t="d_glass"><b>Vidriera.</b> Cristales grandes y luminosos entre tiras oscuras de plomo.</li><li data-t="d_bricks"><b>Bloques de construcción.</b> Piezas redondas de 8 mm en colores fijos.</li><li data-t="d_beads"><b>Cuentas.</b> Cuentas para planchar de 5 mm sobre una base.</li><li data-t="d_stitch"><b>Punto de cruz.</b> Una cruz por casilla, como patrón para bordar.</li></ul>
-
-  <p data-t="dPlan">Para construir tú un mosaico de piedras, guárdalo como «PDF – plano para construirlo». Obtienes una lista de colores con el número de piezas y hojas A4 con un número de color en cada piedra.</p>
-
-  <h3 data-t="mosaicWord">Palabra o forma</h3>
-  <p data-t="dWord">Elige «Palabra o forma» y escribe un nombre, un número o una palabra corta, o usa un corazón, una estrella, un círculo o tu propio contorno. Las fotos lo rellenan, recortadas con nitidez o solo enteras. También puedes rellenarlo con piedras de cualquier estilo, y entonces no necesitas fotos.</p>
-
-  <h3 data-t="hVideo">Compártelo como vídeo</h3>
-  <p data-t="dVideo">En «Tipo de archivo» también puedes guardar un vídeo corto: las piezas entran volando una a una, o la vista pasa de una sola pieza a la imagen completa. Se graba en tu dispositivo.</p>
-
+  <!-- in the order of the settings in the app, under the same names -->
   <h3 data-t="hSet">Los ajustes principales</h3>
+  <p data-t="dSet">Puedes dejarlo todo como está: la aplicación crea un mosaico sin ningún cambio. Los nombres son los mismos que en la aplicación. Prueba los controles bajo las imágenes.</p>
   <dl>
+    <div data-for="word"><dt data-t="shape">Forma</dt><dd data-demo="form"></dd><dd data-t="wordHint">Las palabras cortas quedan mejor. Intro empieza una línea nueva.</dd></div>
+    <div data-for="word"><dt data-t="shapeOwn">Contorno propio</dt><dd data-demo="own"></dd><dd data-t="ownHint">Funciona mejor con una figura oscura sobre un fondo claro y liso, o con un PNG transparente.</dd></div>
+    <div data-for="word"><dt data-t="wordEdge">Bordes</dt><dd data-demo="edge"></dd><dd data-t="dEdge">«Recortados» da bordes lisos. Con «Solo fotos enteras» no se corta ninguna foto, pero los bordes quedan escalonados.</dd></div>
+    <div data-for="word"><dt data-t="wordTint">Teñir fotos</dt><dd data-demo="tint"></dd><dd data-t="dTint">Con 0 % las fotos conservan sus propios colores. Cuanto más alto el valor, más toman el color elegido.</dd></div>
+    <div data-for="stone"><dt data-t="stones">Piedras por fila</dt><dd data-demo="stones"></dd><dd data-t="dStones">Más piedras muestran la imagen con más detalle; menos piedras dan un aspecto más tosco y se distinguen mejor una a una.</dd></div>
+    <div data-for="stone"><dt data-t="joint">Ancho de las juntas</dt><dd data-demo="joint"></dd><dd data-t="dJoint">El espacio entre las piedras. Las juntas estrechas dan una imagen más serena; las anchas resaltan cada piedra.</dd></div>
+    <div data-for="stone"><dt data-t="dye">Colores del estilo</dt><dd data-demo="dye"></dd><dd data-t="dDye">Con 0 % las piedras conservan los colores de tu imagen. Cuanto más alto el valor, más toman los colores típicos del estilo.</dd></div>
     <div><dt data-t="fmtRes">Formato y resolución</dt><dd data-demo="format"></dd><dd data-t="dFormat">Tamaño de impresión en cm o de pantalla en píxeles. 300 dpi sirven para todo lo que se mira de cerca. Para pósteres grandes bastan 150 a 200 dpi.</dd></div>
-    <div><dt data-t="cols">Teselas por fila</dt><dd data-demo="cols"></dd><dd data-t="dCols">Más teselas muestran la imagen principal con más detalle; menos teselas hacen más reconocible cada foto.</dd></div>
-    <div><dt data-t="mix">Mezclar bloques más grandes</dt><dd data-demo="mix"></dd><dd data-t="dMix">Añade fotos con el lado dos, tres o cuatro veces mayor. La superficie determina cuántas. Los bloques grandes van sobre todo a zonas tranquilas de la imagen principal.</dd></div>
-    <div><dt data-t="tilt">Girar fotos</dt><dd data-demo="tilt"></dd><dd data-t="dTilt">Gira cada foto al azar hasta este ángulo, de modo que se solapan como copias sueltas. Con 0° quedan rectas. Un giro fuerte resta nitidez a la imagen principal.</dd></div>
-    <div><dt data-t="brush">Colocar bloques con un clic</dt><dd data-demo="brush"></dd><dd data-t="dBrush">Elige un tamaño y haz clic en la vista previa para fijar ahí un bloque. Otro clic lo quita. Con 1 × 1 mantienes fina una zona, por ejemplo los ojos. Con el teclado, usa las flechas e Intro. Los bloques colocados siguen tras «Mezclar».</dd></div>
-    <div><dt data-t="focus">Caras y detalles</dt><dd data-demo="focus"></dd><dd data-t="dFocus">Marca caras u otras zonas finas en la vista previa. Allí las teselas se reducen a la mitad o a un cuarto y de cada foto se muestra el recorte que mejor encaja. Las demás teselas conservan su tamaño. Quita la marca de la casilla para comparar: las zonas se conservan.</dd></div>
-    <div><dt data-t="swap">Cambiar fotos</dt><dd data-demo="swap"></dd><dd data-t="dSwap">Activa «Cambiar fotos» sobre la vista previa y haz clic en una tesela para darle otra foto o mantener la que tiene. Las demás teselas no cambian. Con el teclado, usa las flechas e Intro.</dd></div>
-    <div><dt data-t="repeats">Repeticiones</dt><dd data-demo="repeats"></dd><dd data-t="dRepeats">Define la distancia entre fotos iguales y cuántas veces puede aparecer cada una. Si hay pocas fotos, las iguales quedan lo más separadas posible. Las fotos que elijas tú siempre se quedan.</dd></div>
-    <div><dt data-t="bright">Brillo</dt><dd data-demo="bright"></dd><dd data-t="dBright">Ajusta cada foto al brillo de la imagen principal. Más alto hace el motivo más claro; más bajo deja las fotos más naturales.</dd></div>
-    <div><dt data-t="colour">Color</dt><dd data-demo="colour"></dd><dd data-t="dColour">Tiñe las fotos con los colores de la imagen principal. Con 0 % conservan sus propios colores.</dd></div>
-    <div><dt data-t="through">Transparentar la imagen principal</dt><dd data-demo="through"></dd><dd data-t="dThrough">Deja ver la imagen principal incluso dentro de cada tesela, así los ojos y los bordes quedan claros. También tiñe las fotos. Con 0 % está desactivado.</dd></div>
-    <div><dt data-t="shuffle">Mezclar</dt><dd data-demo="shuffle"></dd><dd data-t="dShuffle">Vuelve a repartir las fotos. Todos los ajustes se mantienen.</dd></div>
+    <div data-for="photo"><dt data-t="cols">Teselas por fila</dt><dd data-demo="cols"></dd><dd data-t="dCols">Más teselas muestran la imagen principal con más detalle; menos teselas hacen más reconocible cada foto.</dd></div>
+    <div data-for="photo"><dt data-t="tilt">Girar fotos</dt><dd data-demo="tilt"></dd><dd data-t="dTilt">Gira cada foto al azar hasta este ángulo, de modo que se solapan como copias sueltas. Con 0° quedan rectas. Un giro fuerte resta nitidez a la imagen principal.</dd></div>
+    <div data-for="photo"><dt data-t="mix">Mezclar bloques más grandes</dt><dd data-demo="mix"></dd><dd data-t="dMix">Añade fotos con el lado dos, tres o cuatro veces mayor. La superficie determina cuántas. Los bloques grandes van sobre todo a zonas tranquilas de la imagen principal.</dd></div>
+    <div data-for="photo"><dt data-t="brush">Colocar bloques con un clic</dt><dd data-demo="brush"></dd><dd data-t="dBrush">Elige un tamaño y haz clic en la vista previa para fijar ahí un bloque. Otro clic lo quita. Con 1 × 1 mantienes fina una zona, por ejemplo los ojos. Con el teclado, usa las flechas e Intro. Los bloques colocados siguen tras «Mezclar».</dd></div>
+    <div data-for="photo stone"><dt data-t="focus">Caras y detalles</dt><dd data-demo="focus"></dd><dd data-for="photo" data-t="dFocus">Marca caras u otras zonas finas en la vista previa. Allí las teselas se reducen a la mitad o a un cuarto y de cada foto se muestra el recorte que mejor encaja. Las demás teselas conservan su tamaño. Quita la marca de la casilla para comparar: las zonas se conservan.</dd><dd data-for="stone" data-t="stoneHint">No necesita fotos, solo la imagen principal. Las caras llevan piedras más pequeñas. En «Caras y detalles» puedes marcar tú las zonas.</dd></div>
+    <div data-for="photo"><dt data-t="repeats">Repeticiones</dt><dd data-demo="repeats"></dd><dd data-t="dRepeats">Define la distancia entre fotos iguales y cuántas veces puede aparecer cada una. Si hay pocas fotos, las iguales quedan lo más separadas posible. Las fotos que elijas tú siempre se quedan.</dd></div>
+    <div data-for="photo"><dt data-t="bright">Brillo</dt><dd data-demo="bright"></dd><dd data-t="dBright">Ajusta cada foto al brillo de la imagen principal. Más alto hace el motivo más claro; más bajo deja las fotos más naturales.</dd></div>
+    <div data-for="photo"><dt data-t="colour">Color</dt><dd data-demo="colour"></dd><dd data-t="dColour">Tiñe las fotos con los colores de la imagen principal. Con 0 % conservan sus propios colores.</dd></div>
+    <div data-for="photo"><dt data-t="through">Transparentar la imagen principal</dt><dd data-demo="through"></dd><dd data-t="dThrough">Deja ver la imagen principal incluso dentro de cada tesela, así los ojos y los bordes quedan claros. También tiñe las fotos. Con 0 % está desactivado.</dd></div>
+    <div data-for="photo stone"><dt data-t="text">Texto</dt><dd data-demo="text"></dd><dd data-t="dText">Pon un nombre o una fecha sobre el mosaico. O deja que las propias teselas formen las letras, mejor con una palabra corta y grande.</dd></div>
+    <div data-for="photo"><dt data-t="swap">Cambiar fotos</dt><dd data-demo="swap"></dd><dd data-t="dSwap">Activa «Cambiar fotos» sobre la vista previa y haz clic en una tesela para darle otra foto o mantener la que tiene. Las demás teselas no cambian. Con el teclado, usa las flechas e Intro.</dd></div>
+    <div data-for="photo"><dt data-t="shuffle">Mezclar</dt><dd data-demo="shuffle"></dd><dd data-t="dShuffle">Vuelve a repartir las fotos. Todos los ajustes se mantienen.</dd></div>
+  </dl>
+  <div id="guideMore" data-for="word"><p data-t="gMore">Los demás ajustes se explican ahí, según de qué esté hecha tu palabra o forma:</p><button type="button" value="photo" data-t="mosaicPhoto">Mosaico de fotos</button> <button type="button" value="stone" data-t="mosaicStone">Mosaico de piedras</button></div>
+
+  <h3 data-t="save">Guardar mosaico</h3>
+  <dl>
+    <div><dt data-t="hPrint">Mandar a imprimir</dt><dd data-demo="print"></dd><dd data-t="print">Elige el formato que vas a pedir en el servicio de fotos y sube allí el JPEG guardado. Desactiva la mejora automática del servicio, o alterará los colores ajustados. Algunos servicios recortan unos milímetros del borde.</dd></div>
+    <div><dt data-t="kindSheets">PDF – póster en hojas A4</dt><dd data-demo="sheets"></dd><dd data-t="sheetsHint">Imprime al 100 %, sin “ajustar a la página”. Corta cada hoja por las marcas de la izquierda y de arriba y pégala sobre la hoja vecina en sus marcas.</dd></div>
+    <div data-for="stone word"><dt data-t="kindPlan">PDF – plano para construirlo</dt><dd data-demo="plan"></dd><dd data-t="dPlan">Para construir tú un mosaico de piedras, guárdalo como «PDF – plano para construirlo». Obtienes una lista de colores con el número de piezas y hojas A4 con un número de color en cada piedra.</dd></div>
+    <div data-for="photo word"><dt data-t="kindHtml">HTML – para ampliar y compartir</dt><dd data-demo="html"></dd><dd data-t="htmlHint">Un solo archivo que se abre en cualquier navegador, también sin conexión. Quien lo reciba puede ver y guardar todas las fotos usadas.</dd></div>
+    <div><dt data-t="hVideo">Compártelo como vídeo</dt><dd data-demo="video"></dd><dd data-t="dVideo">En «Tipo de archivo» también puedes guardar un vídeo corto: las piezas entran volando una a una, o la vista pasa de una sola pieza a la imagen completa. Se graba en tu dispositivo.</dd></div>
   </dl>
 
+  <section data-for="photo word">
   <h3 data-t="hArchive">Descargar tus fotos como archivo</h3>
   <div data-demo="archive"></div>
   <p data-t="archive">Descarga tu colección como ZIP en un ordenador y elige el archivo aquí en «Añadir fotos». No hace falta descomprimirlo y puedes usar varios ZIP a la vez. Los nombres de los menús pueden cambiar.</p>
@@ -335,12 +372,14 @@
     <p data-t="other1">Inicia sesión en el navegador, selecciona una carpeta, un álbum o varias fotos y elige «Descargar». Obtienes un ZIP. Los servicios rechazan cantidades muy grandes; descárgalas por partes.</p>
   </details>
   <p data-t="heic">Las fotos HEIC funcionan en todos los navegadores, pero tardan más en leerse que las JPEG. Los vídeos y otros archivos se omiten.</p>
-
-  <h3 data-t="hPrint">Mandar a imprimir</h3>
-  <p data-t="print">Elige el formato que vas a pedir en el servicio de fotos y sube allí el JPEG guardado. Desactiva la mejora automática del servicio, o alterará los colores ajustados. Algunos servicios recortan unos milímetros del borde.</p>
+  </section>
 
   <h3 data-t="hGood">Conviene saber</h3>
   <p data-t="good">Al cerrar o recargar la página se pierden la imagen principal y las fotos, salvo que «Conservar las imágenes en este dispositivo» esté activado. Cuántas fotos y qué tamaño puedes usar depende de la memoria del dispositivo. Un ordenador aguanta más que un móvil.</p>
+  <details>
+    <summary data-t="hWhy">Por qué PhotoMosaic</summary>
+    <ul><li data-t="why1"><b>Sin anuncios.</b> Sin banners, sin rastreadores, sin marca de agua. Ves tus imágenes y nada más.</li><li data-t="why2"><b>Local.</b> Tu propio dispositivo hace todos los cálculos, en el navegador. No hay nada que instalar.</li><li data-t="why3"><b>Privado.</b> Tus imágenes nunca se suben. La página incluso indica al navegador que bloquee cualquier transferencia.</li><li data-t="why4"><b>Potente.</b> Cientos de fotos, archivos ZIP completos, bloques de varios tamaños, fotos inclinadas. El único límite es la memoria de tu dispositivo.</li><li data-t="why5"><b>Listo para imprimir.</b> Desde una copia de 10 × 15 cm hasta un póster A0, con hasta 300 dpi.</li><li data-t="why6"><b>Gratis.</b> Sin cuenta, sin periodo de prueba, sin versión de pago.</li><li data-t="why7"><b>Caras claras.</b> Las fotos se centran en las caras y las zonas que marques aparecen con teselas más pequeñas.</li><li data-t="why8"><b>Tú decides.</b> Cambia fotos sueltas, limita las repeticiones, mueve los recortes y añade texto sobre el mosaico o dentro de él.</li><li data-t="why9"><b>Fácil de compartir.</b> Guarda en JPEG, PNG o PDF, como póster en hojas A4 o como un archivo HTML para ampliar.</li><li data-t="why10"><b>También para fotos de iPhone.</b> Los HEIC se abren en cualquier navegador, sueltos o desde un ZIP.</li><li data-t="why11"><b>Piedras en vez de fotos.</b> Convierte una imagen en un mosaico romano, bizantino, cubista, islámico, al estilo de Klimt o Gaudí, o en vidriera, bloques de construcción, cuentas o punto de cruz.</li><li data-t="why12"><b>Palabras y formas.</b> Rellena un nombre, un número, un corazón, una estrella o tu propio contorno con fotos o piedras.</li><li data-t="why13"><b>Con plano para construirlo.</b> Los mosaicos de piedras se guardan como PDF con piezas numeradas y lista de colores, en hojas A4.</li><li data-t="why14"><b>En vídeo.</b> Haz que las piezas entren volando o aléjate de una pieza hasta ver la imagen completa.</li></ul>
+  </details>
 </dialog>
 </body>
 </html>

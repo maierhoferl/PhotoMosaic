@@ -32,15 +32,15 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/de/","description":"Mach aus einem Bild ein Mosaik: aus deinen Fotos oder aus Steinen, römisch, byzantinisch, kubistisch oder wie Klimt. Kostenlos, ohne Werbung und Upload.","inLanguage":"de","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["Werbefrei. Keine Banner, keine Tracker, kein Wasserzeichen. Du siehst deine Bilder und sonst nichts.","Lokal. Dein eigenes Gerät rechnet, direkt im Browser. Du musst nichts installieren.","Privat. Deine Bilder werden nie hochgeladen. Die Seite weist den Browser sogar an, jede Übertragung zu blockieren.","Leistungsstark. Hunderte Fotos, ganze ZIP-Archive, gemischte Blockgrößen, gekippte Abzüge. Die Grenze setzt nur der Speicher deines Geräts.","Druckfertig. Vom Abzug in 10 × 15 cm bis zum A0-Poster, mit bis zu 300 dpi.","Kostenlos. Kein Konto, keine Testphase, keine Bezahlversion.","Klare Gesichter. Fotos werden auf Gesichter zentriert, und markierte Bereiche erscheinen in kleineren Kacheln.","Du bestimmst. Einzelne Fotos tauschen, Wiederholungen begrenzen, Ausschnitte verschieben und Text über oder in das Mosaik setzen.","Leicht zu teilen. Speichern als JPEG, PNG oder PDF, als Poster auf A4-Blättern oder als eine HTML-Datei zum Hineinzoomen.","Auch für iPhone-Fotos. HEIC öffnet sich in jedem Browser, einzeln oder aus einer ZIP-Datei.","Steine statt Fotos. Mach aus einem Bild ein Mosaik im römischen, byzantinischen, kubistischen oder islamischen Stil, wie Klimt oder Gaudí, oder aus Buntglas, Klemmbausteinen, Perlen oder Kreuzstichen.","Wörter und Formen. Fülle einen Namen, eine Zahl, ein Herz, einen Stern oder deinen eigenen Umriss mit Fotos oder Steinen.","Mit Bastelvorlage. Steinmosaike gibt es als PDF mit nummerierten Teilen und Farbliste, auf A4-Blättern.","Als Video. Lass die Kacheln einfliegen oder zoome von einer Kachel zum ganzen Bild."]}</script>
 <!-- /seo -->
-<link rel="icon" href="../icon.svg?v=4d2f67d6">
-<link rel="stylesheet" href="../style.css?v=4d2f67d6">
-<script type="module" src="../app.js?v=4d2f67d6"></script>
+<link rel="icon" href="../icon.svg?v=7a318728">
+<link rel="stylesheet" href="../style.css?v=7a318728">
+<script type="module" src="../app.js?v=7a318728"></script>
 </head>
 <body data-start>
 <section id="start">
   <header id="top">
     <div class="top">
-      <h1><img src="../logo.svg?v=4d2f67d6" alt="PhotoMosaic"> <span data-t="h1">Fotomosaik kostenlos erstellen</span></h1>
+      <h1><img src="../logo.svg?v=7a318728" alt="PhotoMosaic"> <span data-t="h1">Fotomosaik kostenlos erstellen</span></h1>
       <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
     </div>
     <div class="top">
@@ -51,9 +51,9 @@
   </header>
   <h2 data-t="modeAsk">Was möchtest du machen?</h2>
   <div id="modes">
-    <button type="button" value="photo"><img src="../mode-photo.jpg?v=4d2f67d6" alt="" width="800" height="600"><b data-t="mosaicPhoto">Fotomosaik</b><span data-t="modePhoto">Viele deiner Fotos ergeben zusammen ein großes Bild. Du brauchst ein Hauptbild und Fotos.</span></button>
-    <button type="button" value="stone"><img src="../mode-stone.jpg?v=4d2f67d6" alt="" width="800" height="600"><b data-t="mosaicStone">Steinmosaik</b><span data-t="modeStone">Ein Bild wird zu farbigen Steinen, von römisch bis Gaudí, oder zu Buntglas, Klemmbausteinen und Perlen. Du brauchst nur dieses Bild.</span></button>
-    <button type="button" value="word"><img src="../mode-word.jpg?v=4d2f67d6" alt="" width="800" height="600"><b data-t="mosaicWord">Wort oder Form</b><span data-t="modeWord">Ein Name, eine Zahl, ein Herz, ein Stern oder dein eigener Umriss auf einfarbigem Hintergrund, aus deinen Fotos oder aus Steinen.</span></button>
+    <button type="button" value="photo"><img src="../mode-photo.jpg?v=7a318728" alt="" width="800" height="600"><b data-t="mosaicPhoto">Fotomosaik</b><span data-t="modePhoto">Viele deiner Fotos ergeben zusammen ein großes Bild. Du brauchst ein Hauptbild und Fotos.</span></button>
+    <button type="button" value="stone"><img src="../mode-stone.jpg?v=7a318728" alt="" width="800" height="600"><b data-t="mosaicStone">Steinmosaik</b><span data-t="modeStone">Ein Bild wird zu farbigen Steinen, von römisch bis Gaudí, oder zu Buntglas, Klemmbausteinen und Perlen. Du brauchst nur dieses Bild.</span></button>
+    <button type="button" value="word"><img src="../mode-word.jpg?v=7a318728" alt="" width="800" height="600"><b data-t="mosaicWord">Wort oder Form</b><span data-t="modeWord">Ein Name, eine Zahl, ein Herz, ein Stern oder dein eigener Umriss auf einfarbigem Hintergrund, aus deinen Fotos oder aus Steinen.</span></button>
   </div>
 </section>
 
@@ -275,46 +275,83 @@
   <button type="button" id="photoReset" data-t="cropReset">Zurücksetzen</button>
 </dialog>
 
-<dialog id="guide" aria-labelledby="guideTitle">
+<dialog id="guide" aria-labelledby="guideTitle" data-kind="photo">
   <form method="dialog"><h2 id="guideTitle" data-t="guide">Anleitung</h2><button data-t="close">Schließen</button></form>
 
+  <!-- the same three kinds as on the start screen. data-for: only shown for these kinds -->
   <section id="film">
-    <h3 data-t="hHow">So entsteht ein Mosaik</h3>
+    <h3 id="guideAsk" data-t="modeAsk">Was möchtest du machen?</h3>
+    <div id="guideKinds" role="group" aria-labelledby="guideAsk">
+      <button type="button" value="photo"><img src="../mode-photo.jpg?v=7a318728" alt="" width="800" height="600"><b data-t="mosaicPhoto">Fotomosaik</b></button>
+      <button type="button" value="stone"><img src="../mode-stone.jpg?v=7a318728" alt="" width="800" height="600"><b data-t="mosaicStone">Steinmosaik</b></button>
+      <button type="button" value="word"><img src="../mode-word.jpg?v=7a318728" alt="" width="800" height="600"><b data-t="mosaicWord">Wort oder Form</b></button>
+    </div>
+    <p data-for="photo" data-t="modePhoto">Viele deiner Fotos ergeben zusammen ein großes Bild. Du brauchst ein Hauptbild und Fotos.</p>
+    <p data-for="stone" data-t="modeStone">Ein Bild wird zu farbigen Steinen, von römisch bis Gaudí, oder zu Buntglas, Klemmbausteinen und Perlen. Du brauchst nur dieses Bild.</p>
+    <p data-for="word" data-t="modeWord">Ein Name, eine Zahl, ein Herz, ein Stern oder dein eigener Umriss auf einfarbigem Hintergrund, aus deinen Fotos oder aus Steinen.</p>
     <canvas width="720" height="540" aria-hidden="true"></canvas>
-    <ol><li><button type="button" data-t="how1"><b>Hauptbild wählen.</b> Das Feld ganz oben in den Einstellungen. Klare Motive mit starkem Hell-Dunkel-Kontrast wirken am besten, etwa ein Gesicht.</button></li><li><button type="button" data-t="how2"><b>Fotos hinzufügen.</b> Bilder oder ganze ZIP-Dateien wählen oder hineinziehen. Offensichtliche Duplikate werden aussortiert. Du findest sie unter den Fotos und kannst sie per Klick zurückholen.</button></li><li><button type="button" data-t="how3"><b>Einstellen.</b> Die Vorschau zeigt jede Änderung. „Vergrößern“ holt sie näher heran.</button></li><li><button type="button" data-t="how4"><b>Mosaik speichern.</b> Du bekommst eine Datei in voller Auflösung, als JPEG, PNG oder PDF. Danach kannst du Hauptbild oder Fotos einzeln austauschen und das nächste Mosaik speichern.</button></li></ol>
+    <div>
+      <ol data-for="photo"><li><button type="button" data-t="how1"><b>Hauptbild wählen.</b> Das Feld ganz oben in den Einstellungen. Klare Motive mit starkem Hell-Dunkel-Kontrast wirken am besten, etwa ein Gesicht.</button></li><li><button type="button" data-t="how2"><b>Fotos hinzufügen.</b> Bilder oder ganze ZIP-Dateien wählen oder hineinziehen.</button></li><li><button type="button" data-t="how3"><b>Einstellen.</b> Die Vorschau zeigt jede Änderung. „Vergrößern“ holt sie näher heran.</button></li><li><button type="button" data-t="how4"><b>Mosaik speichern.</b> Du bekommst eine Datei in voller Auflösung, als JPEG, PNG oder PDF.</button></li></ol>
+      <ol data-for="stone"><li><button type="button" data-t="how1"><b>Hauptbild wählen.</b> Das Feld ganz oben in den Einstellungen. Klare Motive mit starkem Hell-Dunkel-Kontrast wirken am besten, etwa ein Gesicht.</button></li><li><button type="button" data-t="s2"><b>Stil wählen.</b> Er bestimmt Form, Muster und Farben der Steine. Alle Stile siehst du weiter unten.</button></li><li><button type="button" data-t="how3"><b>Einstellen.</b> Die Vorschau zeigt jede Änderung. „Vergrößern“ holt sie näher heran.</button></li><li><button type="button" data-t="how4"><b>Mosaik speichern.</b> Du bekommst eine Datei in voller Auflösung, als JPEG, PNG oder PDF.</button></li></ol>
+      <ol data-for="word"><li><button type="button" data-t="w1"><b>Wort oder Form wählen.</b> Gib einen Namen, eine Zahl oder ein kurzes Wort ein. Oder nimm Herz, Stern, Kreis oder deinen eigenen Umriss.</button></li><li><button type="button" data-t="w2"><b>Fotos oder Steine wählen.</b> Unter „Besteht aus“ legst du fest, was die Form füllt. Für Fotos klickst du danach auf „Fotos hinzufügen“. Steine brauchen keine Fotos.</button></li><li><button type="button" data-t="how3"><b>Einstellen.</b> Die Vorschau zeigt jede Änderung. „Vergrößern“ holt sie näher heran.</button></li><li><button type="button" data-t="how4"><b>Mosaik speichern.</b> Du bekommst eine Datei in voller Auflösung, als JPEG, PNG oder PDF.</button></li></ol>
+      <button type="button" id="guideStart" data-t="gStart">Jetzt starten</button>
+    </div>
   </section>
 
-  <h3 data-t="hWhy">Warum PhotoMosaic</h3>
-  <ul><li data-t="why1"><b>Werbefrei.</b> Keine Banner, keine Tracker, kein Wasserzeichen. Du siehst deine Bilder und sonst nichts.</li><li data-t="why2"><b>Lokal.</b> Dein eigenes Gerät rechnet, direkt im Browser. Du musst nichts installieren.</li><li data-t="why3"><b>Privat.</b> Deine Bilder werden nie hochgeladen. Die Seite weist den Browser sogar an, jede Übertragung zu blockieren.</li><li data-t="why4"><b>Leistungsstark.</b> Hunderte Fotos, ganze ZIP-Archive, gemischte Blockgrößen, gekippte Abzüge. Die Grenze setzt nur der Speicher deines Geräts.</li><li data-t="why5"><b>Druckfertig.</b> Vom Abzug in 10 × 15 cm bis zum A0-Poster, mit bis zu 300 dpi.</li><li data-t="why6"><b>Kostenlos.</b> Kein Konto, keine Testphase, keine Bezahlversion.</li><li data-t="why7"><b>Klare Gesichter.</b> Fotos werden auf Gesichter zentriert, und markierte Bereiche erscheinen in kleineren Kacheln.</li><li data-t="why8"><b>Du bestimmst.</b> Einzelne Fotos tauschen, Wiederholungen begrenzen, Ausschnitte verschieben und Text über oder in das Mosaik setzen.</li><li data-t="why9"><b>Leicht zu teilen.</b> Speichern als JPEG, PNG oder PDF, als Poster auf A4-Blättern oder als eine HTML-Datei zum Hineinzoomen.</li><li data-t="why10"><b>Auch für iPhone-Fotos.</b> HEIC öffnet sich in jedem Browser, einzeln oder aus einer ZIP-Datei.</li><li data-t="why11"><b>Steine statt Fotos.</b> Mach aus einem Bild ein Mosaik im römischen, byzantinischen, kubistischen oder islamischen Stil, wie Klimt oder Gaudí, oder aus Buntglas, Klemmbausteinen, Perlen oder Kreuzstichen.</li><li data-t="why12"><b>Wörter und Formen.</b> Fülle einen Namen, eine Zahl, ein Herz, einen Stern oder deinen eigenen Umriss mit Fotos oder Steinen.</li><li data-t="why13"><b>Mit Bastelvorlage.</b> Steinmosaike gibt es als PDF mit nummerierten Teilen und Farbliste, auf A4-Blättern.</li><li data-t="why14"><b>Als Video.</b> Lass die Kacheln einfliegen oder zoome von einer Kachel zum ganzen Bild.</li></ul>
+  <section data-for="stone">
+    <h3 data-t="style">Stil</h3>
+    <ul id="guideStyles">
+      <li><canvas data-style="roman" width="400" height="300" aria-hidden="true"></canvas><p data-t="d_roman"><b>Römisch.</b> Kleine Steine in Erdfarben, in Reihen entlang der Konturen gelegt.</p></li>
+      <li><canvas data-style="byzantine" width="400" height="300" aria-hidden="true"></canvas><p data-t="d_byzantine"><b>Byzantinisch.</b> Schimmerndes Glas in tiefen Farben. Ein ruhiger Hintergrund wird zu Gold.</p></li>
+      <li><canvas data-style="klimt" width="400" height="300" aria-hidden="true"></canvas><p data-t="d_klimt"><b>Klimt.</b> Goldene Rechtecke mit Spiralen, Augen und Dreiecken. Gesichter behalten ihre eigenen Farben.</p></li>
+      <li><canvas data-style="cubist" width="400" height="300" aria-hidden="true"></canvas><p data-t="d_cubist"><b>Kubistisch.</b> Große kantige Flächen in gedämpften Farben, wie zur Zeit von Picasso und Braque.</p></li>
+      <li><canvas data-style="gaudi" width="400" height="300" aria-hidden="true"></canvas><p data-t="d_gaudi"><b>Gaudí.</b> Zerbrochene, bunt glasierte Fliesen mit weißen Fugen, wie im Park Güell.</p></li>
+      <li><canvas data-style="islamic" width="400" height="300" aria-hidden="true"></canvas><p data-t="d_islamic"><b>Islamisch.</b> Achtzackige Sterne und Kreuze in Türkis, Kobaltblau und Ocker.</p></li>
+      <li><canvas data-style="pool" width="400" height="300" aria-hidden="true"></canvas><p data-t="d_pool"><b>Quadratische Fliesen.</b> Ein gleichmäßiges Raster glänzender Fliesen, wie im Schwimmbad.</p></li>
+      <li><canvas data-style="glass" width="400" height="300" aria-hidden="true"></canvas><p data-t="d_glass"><b>Buntglas.</b> Große, leuchtende Scheiben zwischen dunklen Bleistegen.</p></li>
+      <li><canvas data-style="bricks" width="400" height="300" aria-hidden="true"></canvas><p data-t="d_bricks"><b>Klemmbausteine.</b> Runde Noppen, je 8 mm, in festen Farben.</p></li>
+      <li><canvas data-style="beads" width="400" height="300" aria-hidden="true"></canvas><p data-t="d_beads"><b>Perlen.</b> Bügelperlen, je 5 mm, auf einer Steckplatte.</p></li>
+      <li><canvas data-style="stitch" width="400" height="300" aria-hidden="true"></canvas><p data-t="d_stitch"><b>Kreuzstich.</b> Ein Kreuz pro Feld, als Vorlage zum Sticken.</p></li>
+    </ul>
+  </section>
 
-  <h3 data-t="hStone">Mosaike aus Steinen</h3>
-  <p data-t="dStone">Wähle „Steinmosaik“, um aus dem Hauptbild ein klassisches Mosaik ganz ohne Fotos zu machen. Der Stil bestimmt Form, Muster und Farben der Steine:</p>
-  <ul><li data-t="d_roman"><b>Römisch.</b> Kleine Steine in Erdfarben, in Reihen entlang der Konturen gelegt.</li><li data-t="d_byzantine"><b>Byzantinisch.</b> Schimmerndes Glas in tiefen Farben. Ein ruhiger Hintergrund wird zu Gold.</li><li data-t="d_klimt"><b>Klimt.</b> Goldene Rechtecke mit Spiralen, Augen und Dreiecken. Gesichter behalten ihre eigenen Farben.</li><li data-t="d_cubist"><b>Kubistisch.</b> Große kantige Flächen in gedämpften Farben, wie zur Zeit von Picasso und Braque.</li><li data-t="d_gaudi"><b>Gaudí.</b> Zerbrochene, bunt glasierte Fliesen mit weißen Fugen, wie im Park Güell.</li><li data-t="d_islamic"><b>Islamisch.</b> Achtzackige Sterne und Kreuze in Türkis, Kobaltblau und Ocker.</li><li data-t="d_pool"><b>Quadratische Fliesen.</b> Ein gleichmäßiges Raster glänzender Fliesen, wie im Schwimmbad.</li><li data-t="d_glass"><b>Buntglas.</b> Große, leuchtende Scheiben zwischen dunklen Bleistegen.</li><li data-t="d_bricks"><b>Klemmbausteine.</b> Runde Noppen, je 8 mm, in festen Farben.</li><li data-t="d_beads"><b>Perlen.</b> Bügelperlen, je 5 mm, auf einer Steckplatte.</li><li data-t="d_stitch"><b>Kreuzstich.</b> Ein Kreuz pro Feld, als Vorlage zum Sticken.</li></ul>
-
-  <p data-t="dPlan">Um ein Steinmosaik selbst zu bauen, speichere es als „PDF – Bastelvorlage zum Nachbauen“. Du bekommst eine Farbliste mit Stückzahlen und A4-Blätter mit einer Farbnummer auf jedem Stein.</p>
-
-  <h3 data-t="mosaicWord">Wort oder Form</h3>
-  <p data-t="dWord">Wähle „Wort oder Form“ und gib einen Namen, eine Zahl oder ein kurzes Wort ein. Oder nimm Herz, Stern, Kreis oder deinen eigenen Umriss. Fotos füllen die Form, entweder scharf geschnitten oder nur als ganze Fotos. Oder fülle sie mit Steinen in einem beliebigen Stil, dann brauchst du keine Fotos.</p>
-
-  <h3 data-t="hVideo">Als Video teilen</h3>
-  <p data-t="dVideo">Unter „Dateityp“ kannst du auch ein kurzes Video speichern: Die Kacheln fliegen einzeln ein, oder der Blick geht von einer einzelnen Kachel zurück zum ganzen Bild. Es wird auf deinem Gerät aufgenommen.</p>
-
+  <!-- in the order of the settings in the app, under the same names -->
   <h3 data-t="hSet">Die wichtigsten Einstellungen</h3>
+  <p data-t="dSet">Du kannst alles lassen, wie es ist: Die App rechnet auch ohne Änderungen ein Mosaik aus. Die Namen hier sind dieselben wie in der App. Probier die Regler unter den Bildern aus.</p>
   <dl>
+    <div data-for="word"><dt data-t="shape">Form</dt><dd data-demo="form"></dd><dd data-t="wordHint">Kurze Wörter wirken am besten. Die Eingabetaste beginnt eine neue Zeile.</dd></div>
+    <div data-for="word"><dt data-t="shapeOwn">Eigener Umriss</dt><dd data-demo="own"></dd><dd data-t="ownHint">Am besten klappt eine dunkle Figur auf hellem, einfarbigem Hintergrund oder ein transparentes PNG.</dd></div>
+    <div data-for="word"><dt data-t="wordEdge">Kanten</dt><dd data-demo="edge"></dd><dd data-t="dEdge">„Scharf geschnitten“ ergibt glatte Kanten. Bei „Nur ganze Fotos“ wird kein Foto beschnitten, dafür sind die Kanten stufig.</dd></div>
+    <div data-for="word"><dt data-t="wordTint">Fotos einfärben</dt><dd data-demo="tint"></dd><dd data-t="dTint">Bei 0 % behalten die Fotos ihre eigenen Farben. Je höher der Wert, desto mehr nehmen sie die gewählte Farbe an.</dd></div>
+    <div data-for="stone"><dt data-t="stones">Steine pro Reihe</dt><dd data-demo="stones"></dd><dd data-t="dStones">Mehr Steine zeigen das Bild genauer, weniger Steine wirken gröber und sind einzeln besser zu sehen.</dd></div>
+    <div data-for="stone"><dt data-t="joint">Breite der Fugen</dt><dd data-demo="joint"></dd><dd data-t="dJoint">Der Abstand zwischen den Steinen. Schmale Fugen lassen das Bild ruhiger wirken, breite betonen die einzelnen Steine.</dd></div>
+    <div data-for="stone"><dt data-t="dye">Farben des Stils</dt><dd data-demo="dye"></dd><dd data-t="dDye">Bei 0 % behalten die Steine die Farben deines Bilds. Je höher der Wert, desto mehr nehmen sie die typischen Farben des Stils an.</dd></div>
     <div><dt data-t="fmtRes">Format und Auflösung</dt><dd data-demo="format"></dd><dd data-t="dFormat">Druckgröße in cm oder Bildschirmgröße in Pixeln. 300 dpi passen für alles, was man aus der Nähe ansieht. Für große Poster reichen 150 bis 200 dpi.</dd></div>
-    <div><dt data-t="cols">Kacheln pro Reihe</dt><dd data-demo="cols"></dd><dd data-t="dCols">Mehr Kacheln zeigen das Hauptbild genauer, weniger Kacheln machen die einzelnen Fotos besser erkennbar.</dd></div>
-    <div><dt data-t="mix">Größere Blöcke einmischen</dt><dd data-demo="mix"></dd><dd data-t="dMix">Mischt Fotos in doppelter, dreifacher oder vierfacher Kantenlänge dazu. Der Flächenanteil bestimmt, wie viel davon. Große Blöcke landen bevorzugt in ruhigen Bereichen des Hauptbilds.</dd></div>
-    <div><dt data-t="tilt">Fotos drehen</dt><dd data-demo="tilt"></dd><dd data-t="dTilt">Dreht jedes Foto zufällig bis zu diesem Winkel, sodass sie sich wie lose Abzüge überlappen. Bei 0° liegen sie gerade. Starkes Drehen macht das Hauptbild unschärfer.</dd></div>
-    <div><dt data-t="brush">Blöcke per Klick setzen</dt><dd data-demo="brush"></dd><dd data-t="dBrush">Größe wählen und in die Vorschau klicken, um an dieser Stelle einen Block festzulegen. Ein weiterer Klick darauf entfernt ihn. Mit 1 × 1 hältst du eine Stelle fein, etwa Augen. Per Tastatur geht es mit den Pfeiltasten und Enter. Gesetzte Blöcke bleiben auch nach „Neu mischen“.</dd></div>
-    <div><dt data-t="focus">Gesichter und Details</dt><dd data-demo="focus"></dd><dd data-t="dFocus">Markiere Gesichter oder andere feine Stellen in der Vorschau. Dort schrumpfen die Kacheln auf die Hälfte oder ein Viertel, und von jedem Foto wird der passendste Ausschnitt gezeigt. Alle anderen Kacheln behalten ihre Größe. Zum Vergleichen das Häkchen entfernen: Die Markierungen bleiben.</dd></div>
-    <div><dt data-t="swap">Fotos tauschen</dt><dd data-demo="swap"></dd><dd data-t="dSwap">„Fotos tauschen“ über der Vorschau einschalten und eine Kachel anklicken, um ihr ein anderes Foto zu geben oder das jetzige festzuhalten. Alle anderen Kacheln bleiben, wie sie sind. Per Tastatur geht es mit den Pfeiltasten und Enter.</dd></div>
-    <div><dt data-t="repeats">Wiederholungen</dt><dd data-demo="repeats"></dd><dd data-t="dRepeats">Bestimmt, wie weit gleiche Fotos auseinanderliegen und wie oft jedes Foto vorkommen darf. Bei zu wenigen Fotos liegen gleiche so weit wie möglich auseinander. Selbst gewählte Fotos bleiben immer.</dd></div>
-    <div><dt data-t="bright">Helligkeit</dt><dd data-demo="bright"></dd><dd data-t="dBright">Passt jedes Foto an die Helligkeit des Hauptbilds an. Höher macht das Motiv deutlicher, niedriger lässt die Fotos natürlicher.</dd></div>
-    <div><dt data-t="colour">Farbe</dt><dd data-demo="colour"></dd><dd data-t="dColour">Tönt die Fotos in den Farben des Hauptbilds. Bei 0 % behalten sie ihre eigenen Farben.</dd></div>
-    <div><dt data-t="through">Hauptbild durchscheinen</dt><dd data-demo="through"></dd><dd data-t="dThrough">Lässt das Hauptbild durchscheinen, auch innerhalb einer Kachel. So werden Augen und Kanten deutlich. Die Fotos werden dabei mitgetönt. Bei 0 % ist es aus.</dd></div>
-    <div><dt data-t="shuffle">Neu mischen</dt><dd data-demo="shuffle"></dd><dd data-t="dShuffle">Verteilt die Fotos neu, alle Einstellungen bleiben.</dd></div>
+    <div data-for="photo"><dt data-t="cols">Kacheln pro Reihe</dt><dd data-demo="cols"></dd><dd data-t="dCols">Mehr Kacheln zeigen das Hauptbild genauer, weniger Kacheln machen die einzelnen Fotos besser erkennbar.</dd></div>
+    <div data-for="photo"><dt data-t="tilt">Fotos drehen</dt><dd data-demo="tilt"></dd><dd data-t="dTilt">Dreht jedes Foto zufällig bis zu diesem Winkel, sodass sie sich wie lose Abzüge überlappen. Bei 0° liegen sie gerade. Starkes Drehen macht das Hauptbild unschärfer.</dd></div>
+    <div data-for="photo"><dt data-t="mix">Größere Blöcke einmischen</dt><dd data-demo="mix"></dd><dd data-t="dMix">Mischt Fotos in doppelter, dreifacher oder vierfacher Kantenlänge dazu. Der Flächenanteil bestimmt, wie viel davon. Große Blöcke landen bevorzugt in ruhigen Bereichen des Hauptbilds.</dd></div>
+    <div data-for="photo"><dt data-t="brush">Blöcke per Klick setzen</dt><dd data-demo="brush"></dd><dd data-t="dBrush">Größe wählen und in die Vorschau klicken, um an dieser Stelle einen Block festzulegen. Ein weiterer Klick darauf entfernt ihn. Mit 1 × 1 hältst du eine Stelle fein, etwa Augen. Per Tastatur geht es mit den Pfeiltasten und Enter. Gesetzte Blöcke bleiben auch nach „Neu mischen“.</dd></div>
+    <div data-for="photo stone"><dt data-t="focus">Gesichter und Details</dt><dd data-demo="focus"></dd><dd data-for="photo" data-t="dFocus">Markiere Gesichter oder andere feine Stellen in der Vorschau. Dort schrumpfen die Kacheln auf die Hälfte oder ein Viertel, und von jedem Foto wird der passendste Ausschnitt gezeigt. Alle anderen Kacheln behalten ihre Größe. Zum Vergleichen das Häkchen entfernen: Die Markierungen bleiben.</dd><dd data-for="stone" data-t="stoneHint">Braucht keine Fotos, nur das Hauptbild. Gesichter bekommen kleinere Steine. Unter „Gesichter und Details“ kannst du die Bereiche selbst markieren.</dd></div>
+    <div data-for="photo"><dt data-t="repeats">Wiederholungen</dt><dd data-demo="repeats"></dd><dd data-t="dRepeats">Bestimmt, wie weit gleiche Fotos auseinanderliegen und wie oft jedes Foto vorkommen darf. Bei zu wenigen Fotos liegen gleiche so weit wie möglich auseinander. Selbst gewählte Fotos bleiben immer.</dd></div>
+    <div data-for="photo"><dt data-t="bright">Helligkeit</dt><dd data-demo="bright"></dd><dd data-t="dBright">Passt jedes Foto an die Helligkeit des Hauptbilds an. Höher macht das Motiv deutlicher, niedriger lässt die Fotos natürlicher.</dd></div>
+    <div data-for="photo"><dt data-t="colour">Farbe</dt><dd data-demo="colour"></dd><dd data-t="dColour">Tönt die Fotos in den Farben des Hauptbilds. Bei 0 % behalten sie ihre eigenen Farben.</dd></div>
+    <div data-for="photo"><dt data-t="through">Hauptbild durchscheinen</dt><dd data-demo="through"></dd><dd data-t="dThrough">Lässt das Hauptbild durchscheinen, auch innerhalb einer Kachel. So werden Augen und Kanten deutlich. Die Fotos werden dabei mitgetönt. Bei 0 % ist es aus.</dd></div>
+    <div data-for="photo stone"><dt data-t="text">Text</dt><dd data-demo="text"></dd><dd data-t="dText">Setz einen Namen oder ein Datum auf das Mosaik. Oder lass die Kacheln selbst die Buchstaben bilden, am besten mit einem kurzen, großen Wort.</dd></div>
+    <div data-for="photo"><dt data-t="swap">Fotos tauschen</dt><dd data-demo="swap"></dd><dd data-t="dSwap">„Fotos tauschen“ über der Vorschau einschalten und eine Kachel anklicken, um ihr ein anderes Foto zu geben oder das jetzige festzuhalten. Alle anderen Kacheln bleiben, wie sie sind. Per Tastatur geht es mit den Pfeiltasten und Enter.</dd></div>
+    <div data-for="photo"><dt data-t="shuffle">Neu mischen</dt><dd data-demo="shuffle"></dd><dd data-t="dShuffle">Verteilt die Fotos neu, alle Einstellungen bleiben.</dd></div>
+  </dl>
+  <div id="guideMore" data-for="word"><p data-t="gMore">Alle weiteren Einstellungen sind dort erklärt, je nachdem, woraus dein Wort oder deine Form besteht:</p><button type="button" value="photo" data-t="mosaicPhoto">Fotomosaik</button> <button type="button" value="stone" data-t="mosaicStone">Steinmosaik</button></div>
+
+  <h3 data-t="save">Mosaik speichern</h3>
+  <dl>
+    <div><dt data-t="hPrint">Drucken lassen</dt><dd data-demo="print"></dd><dd data-t="print">Wähle das Format, das du beim Fotodienst bestellst, und lade das gespeicherte JPEG dort hoch. Schalte automatische Bildverbesserung beim Dienst aus, sonst verschiebt sie die angepassten Farben. Manche Dienste schneiden am Rand wenige Millimeter ab.</dd></div>
+    <div><dt data-t="kindSheets">PDF – Poster auf A4-Seiten</dt><dd data-demo="sheets"></dd><dd data-t="sheetsHint">Mit 100 % drucken, nicht „An Seite anpassen“. Jedes Blatt links und oben an den Marken schneiden und an den Marken des Nachbarblatts aufkleben.</dd></div>
+    <div data-for="stone word"><dt data-t="kindPlan">PDF – Bastelvorlage zum Nachbauen</dt><dd data-demo="plan"></dd><dd data-t="dPlan">Um ein Steinmosaik selbst zu bauen, speichere es als „PDF – Bastelvorlage zum Nachbauen“. Du bekommst eine Farbliste mit Stückzahlen und A4-Blätter mit einer Farbnummer auf jedem Stein.</dd></div>
+    <div data-for="photo word"><dt data-t="kindHtml">HTML – zum Zoomen und Teilen</dt><dd data-demo="html"></dd><dd data-t="htmlHint">Eine Datei, die jeder Browser öffnet, auch offline. Wer sie bekommt, kann jedes verwendete Foto ansehen und speichern.</dd></div>
+    <div><dt data-t="hVideo">Als Video teilen</dt><dd data-demo="video"></dd><dd data-t="dVideo">Unter „Dateityp“ kannst du auch ein kurzes Video speichern: Die Kacheln fliegen einzeln ein, oder der Blick geht von einer einzelnen Kachel zurück zum ganzen Bild. Es wird auf deinem Gerät aufgenommen.</dd></div>
   </dl>
 
+  <section data-for="photo word">
   <h3 data-t="hArchive">Deine Fotos als Archiv holen</h3>
   <div data-demo="archive"></div>
   <p data-t="archive">Lade deine Sammlung am Computer als ZIP herunter und wähle die Datei hier unter „Fotos hinzufügen“. Entpacken ist nicht nötig, mehrere ZIP-Dateien gehen auf einmal. Menünamen können sich ändern.</p>
@@ -335,12 +372,14 @@
     <p data-t="other1">Im Browser anmelden, einen Ordner, ein Album oder mehrere Fotos markieren und „Herunterladen“ wählen. Du bekommst eine ZIP-Datei. Sehr große Mengen lehnen die Dienste ab, lade sie dann in Teilen.</p>
   </details>
   <p data-t="heic">HEIC-Fotos funktionieren in jedem Browser, das Einlesen dauert aber länger als bei JPEG. Videos und andere Dateien im Archiv werden übersprungen.</p>
-
-  <h3 data-t="hPrint">Drucken lassen</h3>
-  <p data-t="print">Wähle das Format, das du beim Fotodienst bestellst, und lade das gespeicherte JPEG dort hoch. Schalte automatische Bildverbesserung beim Dienst aus, sonst verschiebt sie die angepassten Farben. Manche Dienste schneiden am Rand wenige Millimeter ab.</p>
+  </section>
 
   <h3 data-t="hGood">Gut zu wissen</h3>
   <p data-t="good">Nach dem Schließen oder Neuladen der Seite sind Hauptbild und Fotos weg, außer „Bilder auf diesem Gerät behalten“ ist eingeschaltet. Wie viele Fotos und wie große Formate möglich sind, hängt vom Speicher deines Geräts ab. Am Computer geht mehr als am Handy.</p>
+  <details>
+    <summary data-t="hWhy">Warum PhotoMosaic</summary>
+    <ul><li data-t="why1"><b>Werbefrei.</b> Keine Banner, keine Tracker, kein Wasserzeichen. Du siehst deine Bilder und sonst nichts.</li><li data-t="why2"><b>Lokal.</b> Dein eigenes Gerät rechnet, direkt im Browser. Du musst nichts installieren.</li><li data-t="why3"><b>Privat.</b> Deine Bilder werden nie hochgeladen. Die Seite weist den Browser sogar an, jede Übertragung zu blockieren.</li><li data-t="why4"><b>Leistungsstark.</b> Hunderte Fotos, ganze ZIP-Archive, gemischte Blockgrößen, gekippte Abzüge. Die Grenze setzt nur der Speicher deines Geräts.</li><li data-t="why5"><b>Druckfertig.</b> Vom Abzug in 10 × 15 cm bis zum A0-Poster, mit bis zu 300 dpi.</li><li data-t="why6"><b>Kostenlos.</b> Kein Konto, keine Testphase, keine Bezahlversion.</li><li data-t="why7"><b>Klare Gesichter.</b> Fotos werden auf Gesichter zentriert, und markierte Bereiche erscheinen in kleineren Kacheln.</li><li data-t="why8"><b>Du bestimmst.</b> Einzelne Fotos tauschen, Wiederholungen begrenzen, Ausschnitte verschieben und Text über oder in das Mosaik setzen.</li><li data-t="why9"><b>Leicht zu teilen.</b> Speichern als JPEG, PNG oder PDF, als Poster auf A4-Blättern oder als eine HTML-Datei zum Hineinzoomen.</li><li data-t="why10"><b>Auch für iPhone-Fotos.</b> HEIC öffnet sich in jedem Browser, einzeln oder aus einer ZIP-Datei.</li><li data-t="why11"><b>Steine statt Fotos.</b> Mach aus einem Bild ein Mosaik im römischen, byzantinischen, kubistischen oder islamischen Stil, wie Klimt oder Gaudí, oder aus Buntglas, Klemmbausteinen, Perlen oder Kreuzstichen.</li><li data-t="why12"><b>Wörter und Formen.</b> Fülle einen Namen, eine Zahl, ein Herz, einen Stern oder deinen eigenen Umriss mit Fotos oder Steinen.</li><li data-t="why13"><b>Mit Bastelvorlage.</b> Steinmosaike gibt es als PDF mit nummerierten Teilen und Farbliste, auf A4-Blättern.</li><li data-t="why14"><b>Als Video.</b> Lass die Kacheln einfliegen oder zoome von einer Kachel zum ganzen Bild.</li></ul>
+  </details>
 </dialog>
 </body>
 </html>
