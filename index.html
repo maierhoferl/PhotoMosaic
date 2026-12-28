@@ -32,15 +32,15 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/","description":"Turn a picture into a mosaic: from your own photos, or from stones in Roman, Byzantine, Klimt or Cubist style. Free, no ads, no upload, up to A0.","inLanguage":"en","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["Ad-free. No banners, no trackers, no watermark. You see your pictures and nothing else.","Local. Your own device does all the computing, right in the browser. Nothing to install.","Private. Your pictures are never uploaded. The page even tells the browser to block every transfer.","Powerful. Hundreds of photos, whole ZIP archives, mixed block sizes, tilted prints. Only your device's memory sets the limit.","Ready to print. From a 10 × 15 cm print to an A0 poster, at up to 300 dpi.","Free. No account, no trial period, no paid version.","Clear faces. Photos are centred on faces, and areas you mark appear in smaller tiles.","Your choice. Swap single photos, limit repeats, move any crop, and add text over or in the mosaic.","Easy to share. Save as JPEG, PNG or PDF, as a poster on A4 sheets, or as one HTML file to zoom into.","Made for iPhone photos too. HEIC opens in every browser, one by one or from a ZIP file.","Stones instead of photos. Turn one picture into a Roman, Byzantine, Klimt, Cubist, Gaudí or Islamic mosaic, or into stained glass, toy bricks, beads or cross-stitch.","Words and shapes. Fill a name, a number, a heart, a star or your own outline with photos or stones.","A plan to build it. Stone mosaics come as a PDF with numbered pieces and a list of colours, on A4 sheets.","As a video. Let the tiles fly in, or zoom out from one tile to the whole picture."]}</script>
 <!-- /seo -->
-<link rel="icon" href="icon.svg?v=4d2f67d6">
-<link rel="stylesheet" href="style.css?v=4d2f67d6">
-<script type="module" src="app.js?v=4d2f67d6"></script>
+<link rel="icon" href="icon.svg?v=e5277496">
+<link rel="stylesheet" href="style.css?v=e5277496">
+<script type="module" src="app.js?v=e5277496"></script>
 </head>
 <body data-start>
 <section id="start">
   <header id="top">
     <div class="top">
-      <h1><img src="logo.svg?v=4d2f67d6" alt="PhotoMosaic"> <span data-t="h1">Free photo mosaic maker</span></h1>
+      <h1><img src="logo.svg?v=e5277496" alt="PhotoMosaic"> <span data-t="h1">Free photo mosaic maker</span></h1>
       <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
     </div>
     <div class="top">
@@ -51,9 +51,9 @@
   </header>
   <h2 data-t="modeAsk">What do you want to make?</h2>
   <div id="modes">
-    <button type="button" value="photo"><img src="mode-photo.jpg?v=4d2f67d6" alt="" width="800" height="600"><b data-t="mosaicPhoto">Photo mosaic</b><span data-t="modePhoto">Many of your photos together form one large picture. You need a main picture and photos.</span></button>
-    <button type="button" value="stone"><img src="mode-stone.jpg?v=4d2f67d6" alt="" width="800" height="600"><b data-t="mosaicStone">Stone mosaic</b><span data-t="modeStone">One picture turns into coloured stones, from Roman to Gaudí, or into stained glass, toy bricks and beads. You only need that picture.</span></button>
-    <button type="button" value="word"><img src="mode-word.jpg?v=4d2f67d6" alt="" width="800" height="600"><b data-t="mosaicWord">Word or shape</b><span data-t="modeWord">A name, a number, a heart, a star or your own outline on a plain background, made of your photos or of stones.</span></button>
+    <button type="button" value="photo"><img src="mode-photo.jpg?v=e5277496" alt="" width="800" height="600"><b data-t="mosaicPhoto">Photo mosaic</b><span data-t="modePhoto">Many of your photos together form one large picture. You need a main picture and photos.</span></button>
+    <button type="button" value="stone"><img src="mode-stone.jpg?v=e5277496" alt="" width="800" height="600"><b data-t="mosaicStone">Stone mosaic</b><span data-t="modeStone">One picture turns into coloured stones, from Roman to Gaudí, or into stained glass, toy bricks and beads. You only need that picture.</span></button>
+    <button type="button" value="word"><img src="mode-word.jpg?v=e5277496" alt="" width="800" height="600"><b data-t="mosaicWord">Word or shape</b><span data-t="modeWord">A name, a number, a heart, a star or your own outline on a plain background, made of your photos or of stones.</span></button>
   </div>
 </section>
 
@@ -275,46 +275,83 @@
   <button type="button" id="photoReset" data-t="cropReset">Reset</button>
 </dialog>
 
-<dialog id="guide" aria-labelledby="guideTitle">
+<dialog id="guide" aria-labelledby="guideTitle" data-kind="photo">
   <form method="dialog"><h2 id="guideTitle" data-t="guide">Guide</h2><button data-t="close">Close</button></form>
 
+  <!-- the same three kinds as on the start screen. data-for: only shown for these kinds -->
   <section id="film">
-    <h3 data-t="hHow">How to make a mosaic</h3>
+    <h3 id="guideAsk" data-t="modeAsk">What do you want to make?</h3>
+    <div id="guideKinds" role="group" aria-labelledby="guideAsk">
+      <button type="button" value="photo"><img src="mode-photo.jpg?v=e5277496" alt="" width="800" height="600"><b data-t="mosaicPhoto">Photo mosaic</b></button>
+      <button type="button" value="stone"><img src="mode-stone.jpg?v=e5277496" alt="" width="800" height="600"><b data-t="mosaicStone">Stone mosaic</b></button>
+      <button type="button" value="word"><img src="mode-word.jpg?v=e5277496" alt="" width="800" height="600"><b data-t="mosaicWord">Word or shape</b></button>
+    </div>
+    <p data-for="photo" data-t="modePhoto">Many of your photos together form one large picture. You need a main picture and photos.</p>
+    <p data-for="stone" data-t="modeStone">One picture turns into coloured stones, from Roman to Gaudí, or into stained glass, toy bricks and beads. You only need that picture.</p>
+    <p data-for="word" data-t="modeWord">A name, a number, a heart, a star or your own outline on a plain background, made of your photos or of stones.</p>
     <canvas width="720" height="540" aria-hidden="true"></canvas>
-    <ol><li><button type="button" data-t="how1"><b>Choose main picture.</b> Use the field at the top of the settings. Clear subjects with strong light and dark contrast work best, such as a face.</button></li><li><button type="button" data-t="how2"><b>Add photos.</b> Choose pictures or whole ZIP files, or drag them in. Obvious duplicates are sorted out. You find them below the photos and can bring them back with a click.</button></li><li><button type="button" data-t="how3"><b>Adjust.</b> The preview shows every change. “Enlarge” brings it closer.</button></li><li><button type="button" data-t="how4"><b>Save mosaic.</b> You get a file in full resolution, as JPEG, PNG or PDF. Then you can swap the main picture or single photos and save the next mosaic.</button></li></ol>
+    <div>
+      <ol data-for="photo"><li><button type="button" data-t="how1"><b>Choose main picture.</b> Use the field at the top of the settings. Clear subjects with strong light and dark contrast work best, such as a face.</button></li><li><button type="button" data-t="how2"><b>Add photos.</b> Choose pictures or whole ZIP files, or drag them in.</button></li><li><button type="button" data-t="how3"><b>Adjust.</b> The preview shows every change. “Enlarge” brings it closer.</button></li><li><button type="button" data-t="how4"><b>Save mosaic.</b> You get a file in full resolution, as JPEG, PNG or PDF.</button></li></ol>
+      <ol data-for="stone"><li><button type="button" data-t="how1"><b>Choose main picture.</b> Use the field at the top of the settings. Clear subjects with strong light and dark contrast work best, such as a face.</button></li><li><button type="button" data-t="s2"><b>Choose a style.</b> It decides the shape, pattern and colours of the stones. All styles are shown further down.</button></li><li><button type="button" data-t="how3"><b>Adjust.</b> The preview shows every change. “Enlarge” brings it closer.</button></li><li><button type="button" data-t="how4"><b>Save mosaic.</b> You get a file in full resolution, as JPEG, PNG or PDF.</button></li></ol>
+      <ol data-for="word"><li><button type="button" data-t="w1"><b>Choose a word or shape.</b> Type a name, a number or a short word. Or take a heart, star, circle or your own outline.</button></li><li><button type="button" data-t="w2"><b>Choose photos or stones.</b> “Made of” sets what fills the shape. For photos, click “Add photos” next. Stones need no photos.</button></li><li><button type="button" data-t="how3"><b>Adjust.</b> The preview shows every change. “Enlarge” brings it closer.</button></li><li><button type="button" data-t="how4"><b>Save mosaic.</b> You get a file in full resolution, as JPEG, PNG or PDF.</button></li></ol>
+      <button type="button" id="guideStart" data-t="gStart">Start now</button>
+    </div>
   </section>
 
-  <h3 data-t="hWhy">Why PhotoMosaic</h3>
-  <ul><li data-t="why1"><b>Ad-free.</b> No banners, no trackers, no watermark. You see your pictures and nothing else.</li><li data-t="why2"><b>Local.</b> Your own device does all the computing, right in the browser. Nothing to install.</li><li data-t="why3"><b>Private.</b> Your pictures are never uploaded. The page even tells the browser to block every transfer.</li><li data-t="why4"><b>Powerful.</b> Hundreds of photos, whole ZIP archives, mixed block sizes, tilted prints. Only your device's memory sets the limit.</li><li data-t="why5"><b>Ready to print.</b> From a 10 × 15 cm print to an A0 poster, at up to 300 dpi.</li><li data-t="why6"><b>Free.</b> No account, no trial period, no paid version.</li><li data-t="why7"><b>Clear faces.</b> Photos are centred on faces, and areas you mark appear in smaller tiles.</li><li data-t="why8"><b>Your choice.</b> Swap single photos, limit repeats, move any crop, and add text over or in the mosaic.</li><li data-t="why9"><b>Easy to share.</b> Save as JPEG, PNG or PDF, as a poster on A4 sheets, or as one HTML file to zoom into.</li><li data-t="why10"><b>Made for iPhone photos too.</b> HEIC opens in every browser, one by one or from a ZIP file.</li><li data-t="why11"><b>Stones instead of photos.</b> Turn one picture into a Roman, Byzantine, Klimt, Cubist, Gaudí or Islamic mosaic, or into stained glass, toy bricks, beads or cross-stitch.</li><li data-t="why12"><b>Words and shapes.</b> Fill a name, a number, a heart, a star or your own outline with photos or stones.</li><li data-t="why13"><b>A plan to build it.</b> Stone mosaics come as a PDF with numbered pieces and a list of colours, on A4 sheets.</li><li data-t="why14"><b>As a video.</b> Let the tiles fly in, or zoom out from one tile to the whole picture.</li></ul>
+  <section data-for="stone">
+    <h3 data-t="style">Style</h3>
+    <ul id="guideStyles">
+      <li><canvas data-style="roman" width="400" height="300" aria-hidden="true"></canvas><p data-t="d_roman"><b>Roman.</b> Small stones in earthy colours, laid in rows that follow the outlines.</p></li>
+      <li><canvas data-style="byzantine" width="400" height="300" aria-hidden="true"></canvas><p data-t="d_byzantine"><b>Byzantine.</b> Shimmering glass in deep colours. A calm background turns to gold.</p></li>
+      <li><canvas data-style="klimt" width="400" height="300" aria-hidden="true"></canvas><p data-t="d_klimt"><b>Klimt.</b> Golden rectangles with spirals, eyes and triangles. Faces keep their own colours.</p></li>
+      <li><canvas data-style="cubist" width="400" height="300" aria-hidden="true"></canvas><p data-t="d_cubist"><b>Cubist.</b> Large angular planes in muted colours, as in the days of Picasso and Braque.</p></li>
+      <li><canvas data-style="gaudi" width="400" height="300" aria-hidden="true"></canvas><p data-t="d_gaudi"><b>Gaudí.</b> Broken, brightly glazed tiles with white joints, as in Park Güell.</p></li>
+      <li><canvas data-style="islamic" width="400" height="300" aria-hidden="true"></canvas><p data-t="d_islamic"><b>Islamic.</b> Eight-pointed stars and crosses in turquoise, cobalt and ochre.</p></li>
+      <li><canvas data-style="pool" width="400" height="300" aria-hidden="true"></canvas><p data-t="d_pool"><b>Square tiles.</b> An even grid of glossy tiles, as in a swimming pool.</p></li>
+      <li><canvas data-style="glass" width="400" height="300" aria-hidden="true"></canvas><p data-t="d_glass"><b>Stained glass.</b> Large glowing panes between dark strips of lead.</p></li>
+      <li><canvas data-style="bricks" width="400" height="300" aria-hidden="true"></canvas><p data-t="d_bricks"><b>Toy bricks.</b> Round studs, 8 mm each, in fixed colours.</p></li>
+      <li><canvas data-style="beads" width="400" height="300" aria-hidden="true"></canvas><p data-t="d_beads"><b>Beads.</b> Fuse beads, 5 mm each, on a pegboard.</p></li>
+      <li><canvas data-style="stitch" width="400" height="300" aria-hidden="true"></canvas><p data-t="d_stitch"><b>Cross-stitch.</b> One cross per field, as a pattern for embroidery.</p></li>
+    </ul>
+  </section>
 
-  <h3 data-t="hStone">Mosaics of stones</h3>
-  <p data-t="dStone">Choose “Stone mosaic” to turn the main picture into a classical mosaic, without any photos. The style decides the shape, the pattern and the colours of the stones:</p>
-  <ul><li data-t="d_roman"><b>Roman.</b> Small stones in earthy colours, laid in rows that follow the outlines.</li><li data-t="d_byzantine"><b>Byzantine.</b> Shimmering glass in deep colours. A calm background turns to gold.</li><li data-t="d_klimt"><b>Klimt.</b> Golden rectangles with spirals, eyes and triangles. Faces keep their own colours.</li><li data-t="d_cubist"><b>Cubist.</b> Large angular planes in muted colours, as in the days of Picasso and Braque.</li><li data-t="d_gaudi"><b>Gaudí.</b> Broken, brightly glazed tiles with white joints, as in Park Güell.</li><li data-t="d_islamic"><b>Islamic.</b> Eight-pointed stars and crosses in turquoise, cobalt and ochre.</li><li data-t="d_pool"><b>Square tiles.</b> An even grid of glossy tiles, as in a swimming pool.</li><li data-t="d_glass"><b>Stained glass.</b> Large glowing panes between dark strips of lead.</li><li data-t="d_bricks"><b>Toy bricks.</b> Round studs, 8 mm each, in fixed colours.</li><li data-t="d_beads"><b>Beads.</b> Fuse beads, 5 mm each, on a pegboard.</li><li data-t="d_stitch"><b>Cross-stitch.</b> One cross per field, as a pattern for embroidery.</li></ul>
-
-  <p data-t="dPlan">To build a stone mosaic yourself, save it as “PDF – plan to build it yourself”. You get a list of colours with the number of pieces, and A4 sheets with a colour number on every stone.</p>
-
-  <h3 data-t="mosaicWord">Word or shape</h3>
-  <p data-t="dWord">Choose “Word or shape” and type a name, a number or a short word, or pick a heart, star, circle or your own outline. Photos fill it, either cut sharply to shape or as whole photos only. Or fill it with stones in any style, then you need no photos.</p>
-
-  <h3 data-t="hVideo">Share it as a video</h3>
-  <p data-t="dVideo">Under “File type” you can also save a short video: the tiles fly in one by one, or the view moves from a single tile back to the whole picture. It is recorded on your device.</p>
-
+  <!-- in the order of the settings in the app, under the same names -->
   <h3 data-t="hSet">The main settings</h3>
+  <p data-t="dSet">You can leave everything as it is: the app makes a mosaic without any changes. The names here are the same as in the app. Try the sliders below the pictures.</p>
   <dl>
+    <div data-for="word"><dt data-t="shape">Shape</dt><dd data-demo="form"></dd><dd data-t="wordHint">Short words work best. Enter starts a new line.</dd></div>
+    <div data-for="word"><dt data-t="shapeOwn">Own outline</dt><dd data-demo="own"></dd><dd data-t="ownHint">Works best with a dark figure on a plain, light background, or with a transparent PNG.</dd></div>
+    <div data-for="word"><dt data-t="wordEdge">Edges</dt><dd data-demo="edge"></dd><dd data-t="dEdge">“Cut to shape” gives smooth edges. With “Whole photos only” no photo is cut, but the edges are stepped.</dd></div>
+    <div data-for="word"><dt data-t="wordTint">Tint photos</dt><dd data-demo="tint"></dd><dd data-t="dTint">At 0% the photos keep their own colours. The higher the value, the more they take on the colour you chose.</dd></div>
+    <div data-for="stone"><dt data-t="stones">Stones per row</dt><dd data-demo="stones"></dd><dd data-t="dStones">More stones show the picture in more detail, fewer stones look coarser and are easier to see one by one.</dd></div>
+    <div data-for="stone"><dt data-t="joint">Width of the joints</dt><dd data-demo="joint"></dd><dd data-t="dJoint">The space between the stones. Narrow joints make the picture calmer, wide ones bring out the single stones.</dd></div>
+    <div data-for="stone"><dt data-t="dye">Colours of the style</dt><dd data-demo="dye"></dd><dd data-t="dDye">At 0% the stones keep the colours of your picture. The higher the value, the more they take on the typical colours of the style.</dd></div>
     <div><dt data-t="fmtRes">Format and resolution</dt><dd data-demo="format"></dd><dd data-t="dFormat">Print size in cm or screen size in pixels. 300 dpi suits anything viewed up close. For large posters, 150 to 200 dpi is enough.</dd></div>
-    <div><dt data-t="cols">Tiles per row</dt><dd data-demo="cols"></dd><dd data-t="dCols">More tiles show the main picture in more detail, fewer tiles make the single photos easier to recognise.</dd></div>
-    <div><dt data-t="mix">Mix in larger blocks</dt><dd data-demo="mix"></dd><dd data-t="dMix">Adds photos at two, three or four times the edge length. The area setting controls how many. Large blocks prefer calm parts of the main picture.</dd></div>
-    <div><dt data-t="tilt">Tilt photos</dt><dd data-demo="tilt"></dd><dd data-t="dTilt">Turns each photo at random up to this angle, so they overlap like loose prints. At 0° they lie straight. A strong tilt makes the main picture less sharp.</dd></div>
-    <div><dt data-t="brush">Place blocks by click</dt><dd data-demo="brush"></dd><dd data-t="dBrush">Pick a size and click the preview to fix a block there. Another click removes it. Use 1 × 1 to keep a spot fine, such as eyes. On the keyboard, use the arrow keys and Enter. Placed blocks stay after “Shuffle”.</dd></div>
-    <div><dt data-t="focus">Faces and details</dt><dd data-demo="focus"></dd><dd data-t="dFocus">Mark faces or other fine spots in the preview. There the tiles shrink to a half or a quarter, and each photo is cropped to fit its spot best. All other tiles keep their size. Untick it to compare: your marks stay.</dd></div>
-    <div><dt data-t="swap">Swap photos</dt><dd data-demo="swap"></dd><dd data-t="dSwap">Switch on “Swap photos” above the preview and click a tile to give it another photo or keep the one it has. All other tiles stay as they are. On the keyboard, use the arrow keys and Enter.</dd></div>
-    <div><dt data-t="repeats">Repeats</dt><dd data-demo="repeats"></dd><dd data-t="dRepeats">Sets how far apart copies of a photo lie and how often each photo may appear. With too few photos, copies lie as far apart as possible. Photos you chose yourself always stay.</dd></div>
-    <div><dt data-t="bright">Brightness</dt><dd data-demo="bright"></dd><dd data-t="dBright">Matches each photo to the brightness of the main picture. Higher makes the subject clearer, lower keeps the photos more natural.</dd></div>
-    <div><dt data-t="colour">Colour</dt><dd data-demo="colour"></dd><dd data-t="dColour">Tints the photos in the colours of the main picture. At 0% they keep their own colours.</dd></div>
-    <div><dt data-t="through">Main picture shows through</dt><dd data-demo="through"></dd><dd data-t="dThrough">Lets the main picture show through, even inside a single tile, so eyes and edges become clear. It also tints the photos. At 0% it is off.</dd></div>
-    <div><dt data-t="shuffle">Shuffle</dt><dd data-demo="shuffle"></dd><dd data-t="dShuffle">Distributes the photos again. All settings stay.</dd></div>
+    <div data-for="photo"><dt data-t="cols">Tiles per row</dt><dd data-demo="cols"></dd><dd data-t="dCols">More tiles show the main picture in more detail, fewer tiles make the single photos easier to recognise.</dd></div>
+    <div data-for="photo"><dt data-t="tilt">Tilt photos</dt><dd data-demo="tilt"></dd><dd data-t="dTilt">Turns each photo at random up to this angle, so they overlap like loose prints. At 0° they lie straight. A strong tilt makes the main picture less sharp.</dd></div>
+    <div data-for="photo"><dt data-t="mix">Mix in larger blocks</dt><dd data-demo="mix"></dd><dd data-t="dMix">Adds photos at two, three or four times the edge length. The area setting controls how many. Large blocks prefer calm parts of the main picture.</dd></div>
+    <div data-for="photo"><dt data-t="brush">Place blocks by click</dt><dd data-demo="brush"></dd><dd data-t="dBrush">Pick a size and click the preview to fix a block there. Another click removes it. Use 1 × 1 to keep a spot fine, such as eyes. On the keyboard, use the arrow keys and Enter. Placed blocks stay after “Shuffle”.</dd></div>
+    <div data-for="photo stone"><dt data-t="focus">Faces and details</dt><dd data-demo="focus"></dd><dd data-for="photo" data-t="dFocus">Mark faces or other fine spots in the preview. There the tiles shrink to a half or a quarter, and each photo is cropped to fit its spot best. All other tiles keep their size. Untick it to compare: your marks stay.</dd><dd data-for="stone" data-t="stoneHint">Needs no photos, only the main picture. Faces get smaller stones. Under “Faces and details” you can mark the areas yourself.</dd></div>
+    <div data-for="photo"><dt data-t="repeats">Repeats</dt><dd data-demo="repeats"></dd><dd data-t="dRepeats">Sets how far apart copies of a photo lie and how often each photo may appear. With too few photos, copies lie as far apart as possible. Photos you chose yourself always stay.</dd></div>
+    <div data-for="photo"><dt data-t="bright">Brightness</dt><dd data-demo="bright"></dd><dd data-t="dBright">Matches each photo to the brightness of the main picture. Higher makes the subject clearer, lower keeps the photos more natural.</dd></div>
+    <div data-for="photo"><dt data-t="colour">Colour</dt><dd data-demo="colour"></dd><dd data-t="dColour">Tints the photos in the colours of the main picture. At 0% they keep their own colours.</dd></div>
+    <div data-for="photo"><dt data-t="through">Main picture shows through</dt><dd data-demo="through"></dd><dd data-t="dThrough">Lets the main picture show through, even inside a single tile, so eyes and edges become clear. It also tints the photos. At 0% it is off.</dd></div>
+    <div data-for="photo stone"><dt data-t="text">Text</dt><dd data-demo="text"></dd><dd data-t="dText">Put a name or a date on the mosaic. Or let the tiles themselves form the letters, best with one short, large word.</dd></div>
+    <div data-for="photo"><dt data-t="swap">Swap photos</dt><dd data-demo="swap"></dd><dd data-t="dSwap">Switch on “Swap photos” above the preview and click a tile to give it another photo or keep the one it has. All other tiles stay as they are. On the keyboard, use the arrow keys and Enter.</dd></div>
+    <div data-for="photo"><dt data-t="shuffle">Shuffle</dt><dd data-demo="shuffle"></dd><dd data-t="dShuffle">Distributes the photos again. All settings stay.</dd></div>
+  </dl>
+  <div id="guideMore" data-for="word"><p data-t="gMore">All other settings are explained there, depending on what your word or shape is made of:</p><button type="button" value="photo" data-t="mosaicPhoto">Photo mosaic</button> <button type="button" value="stone" data-t="mosaicStone">Stone mosaic</button></div>
+
+  <h3 data-t="save">Save mosaic</h3>
+  <dl>
+    <div><dt data-t="hPrint">Have it printed</dt><dd data-demo="print"></dd><dd data-t="print">Choose the format you will order from the photo service and upload the saved JPEG there. Turn off automatic image enhancement, or it will shift the matched colours. Some services trim a few millimetres at the edge.</dd></div>
+    <div><dt data-t="kindSheets">PDF – poster on A4 sheets</dt><dd data-demo="sheets"></dd><dd data-t="sheetsHint">Print at 100 %, not “fit to page”. Cut each sheet at the marks on its left and top, then glue it onto its neighbour at the marks there.</dd></div>
+    <div data-for="stone word"><dt data-t="kindPlan">PDF – plan to build it yourself</dt><dd data-demo="plan"></dd><dd data-t="dPlan">To build a stone mosaic yourself, save it as “PDF – plan to build it yourself”. You get a list of colours with the number of pieces, and A4 sheets with a colour number on every stone.</dd></div>
+    <div data-for="photo word"><dt data-t="kindHtml">HTML – to zoom and share</dt><dd data-demo="html"></dd><dd data-t="htmlHint">One file that opens in any browser, even offline. Anyone who gets it can view and save every photo used in it.</dd></div>
+    <div><dt data-t="hVideo">Share it as a video</dt><dd data-demo="video"></dd><dd data-t="dVideo">Under “File type” you can also save a short video: the tiles fly in one by one, or the view moves from a single tile back to the whole picture. It is recorded on your device.</dd></div>
   </dl>
 
+  <section data-for="photo word">
   <h3 data-t="hArchive">Get your photos as an archive</h3>
   <div data-demo="archive"></div>
   <p data-t="archive">Download your collection as a ZIP on a computer and choose the file here under “Add photos”. No need to unpack it, and several ZIP files work at once. Menu names may change.</p>
@@ -335,12 +372,14 @@
     <p data-t="other1">Sign in with the browser, select a folder, an album or several photos and choose “Download”. You get a ZIP file. The services refuse very large amounts, so download those in parts.</p>
   </details>
   <p data-t="heic">HEIC photos work in every browser, but take longer to read than JPEG. Videos and other files in the archive are skipped.</p>
-
-  <h3 data-t="hPrint">Have it printed</h3>
-  <p data-t="print">Choose the format you will order from the photo service and upload the saved JPEG there. Turn off automatic image enhancement, or it will shift the matched colours. Some services trim a few millimetres at the edge.</p>
+  </section>
 
   <h3 data-t="hGood">Good to know</h3>
   <p data-t="good">Closing or reloading the page removes the main picture and photos, unless “Keep pictures on this device” is on. How many photos and how large a format you can use depends on your device's memory. A computer can handle more than a phone.</p>
+  <details>
+    <summary data-t="hWhy">Why PhotoMosaic</summary>
+    <ul><li data-t="why1"><b>Ad-free.</b> No banners, no trackers, no watermark. You see your pictures and nothing else.</li><li data-t="why2"><b>Local.</b> Your own device does all the computing, right in the browser. Nothing to install.</li><li data-t="why3"><b>Private.</b> Your pictures are never uploaded. The page even tells the browser to block every transfer.</li><li data-t="why4"><b>Powerful.</b> Hundreds of photos, whole ZIP archives, mixed block sizes, tilted prints. Only your device's memory sets the limit.</li><li data-t="why5"><b>Ready to print.</b> From a 10 × 15 cm print to an A0 poster, at up to 300 dpi.</li><li data-t="why6"><b>Free.</b> No account, no trial period, no paid version.</li><li data-t="why7"><b>Clear faces.</b> Photos are centred on faces, and areas you mark appear in smaller tiles.</li><li data-t="why8"><b>Your choice.</b> Swap single photos, limit repeats, move any crop, and add text over or in the mosaic.</li><li data-t="why9"><b>Easy to share.</b> Save as JPEG, PNG or PDF, as a poster on A4 sheets, or as one HTML file to zoom into.</li><li data-t="why10"><b>Made for iPhone photos too.</b> HEIC opens in every browser, one by one or from a ZIP file.</li><li data-t="why11"><b>Stones instead of photos.</b> Turn one picture into a Roman, Byzantine, Klimt, Cubist, Gaudí or Islamic mosaic, or into stained glass, toy bricks, beads or cross-stitch.</li><li data-t="why12"><b>Words and shapes.</b> Fill a name, a number, a heart, a star or your own outline with photos or stones.</li><li data-t="why13"><b>A plan to build it.</b> Stone mosaics come as a PDF with numbered pieces and a list of colours, on A4 sheets.</li><li data-t="why14"><b>As a video.</b> Let the tiles fly in, or zoom out from one tile to the whole picture.</li></ul>
+  </details>
 </dialog>
 </body>
 </html>

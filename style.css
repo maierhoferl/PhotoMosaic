@@ -151,25 +151,36 @@ progress { width: 100%; height: 8px; margin-top: 8px; accent-color: var(--lapis)
 /* guide */
 #guide { width: min(940px, calc(100vw - 24px)); max-height: calc(100dvh - 48px); padding: 0 32px 32px; border: 0; border-radius: 6px; background: var(--paper); color: inherit; overflow-y: auto; }
 #guide::backdrop { background: #0f1840cc; }
+#guide[data-kind=photo] [data-for]:not([data-for~=photo]), #guide[data-kind=stone] [data-for]:not([data-for~=stone]), #guide[data-kind=word] [data-for]:not([data-for~=word]) { display: none !important; }
 #guide form { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; margin: 0 -32px; padding: 18px 32px; background: var(--lapis); color: #fff; }
 #guide h2 { font-size: 28px; line-height: 1.15; font-weight: 600; margin: 0; }
-#guide h3 { font-size: 21px; font-weight: 600; color: var(--lapis); margin: 32px 0 8px; }
+#guide h3 { font-size: 24px; line-height: 1.25; font-weight: 600; color: var(--lapis); margin: 44px 0 8px; } :lang(ur) #guide h3 { line-height: 1.8; }
 #guide ol, #guide ul { margin: 6px 0 14px; padding-inline-start: 22px; } #guide li { margin-bottom: 6px; }
-#guide > p, #guide > ul, #guide > details { max-width: 700px; }
-#film { display: grid; grid-template: auto 1fr / minmax(0, 1.15fr) minmax(0, 1fr); gap: 14px 28px; margin: 0 -32px; padding: 8px 32px 32px; background: var(--lapis); color: #fff; }
-#guide #film h3 { grid-column: 1 / -1; color: #fff; margin: 0; }
-#film canvas { width: 100%; height: auto; align-self: center; }
-#guide #film ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; align-content: center; } #guide #film li { margin: 0; }
-#film button { width: 100%; padding: 10px 14px; font-weight: 400; text-align: start; color: var(--pale); background: none; border-color: transparent; }
-#film button:hover { border-color: var(--edge); } #film button[aria-current] { color: var(--lapis); background: #fff; }
+#guide > p, #guide section:not(#film) > p { max-width: 700px; }
+#film { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px 28px; margin: 0 -32px; padding: 4px 32px 32px; background: var(--lapis); color: #fff; }
+#film > :is(h3, p, #guideKinds) { grid-column: 1 / -1; } #guide #film h3 { color: #fff; margin: 0; } #film > p { font-size: 17px; }
+#film > canvas { width: 100%; height: auto; align-self: center; }
+#film > div:last-child { display: grid; gap: 14px; align-content: center; }
+#guide #film ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; counter-reset: step; } #guide #film li { margin: 0; counter-increment: step; }
+#film button { color: var(--pale); background: none; border-color: transparent; font-weight: 400; }
+#film li button { position: relative; width: 100%; padding: 10px 14px; padding-inline-start: 52px; text-align: start; }
+#film li button::before { content: counter(step); position: absolute; inset-inline-start: 13px; top: 10px; width: 26px; height: 26px; border: 1px solid currentColor; border-radius: 50%; font-weight: 600; line-height: 24px; text-align: center; }
+#film li button:hover { border-color: var(--edge); } #film li button[aria-current] { color: var(--lapis); background: #fff; }
+#guideKinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+#film #guideKinds button { display: flex; align-items: center; gap: 14px; padding: 0; overflow: hidden; text-align: start; color: #fff; background: var(--card); border: 2px solid var(--edge); border-radius: 8px; }
+#guideKinds img { width: 104px; height: 78px; object-fit: cover; flex-shrink: 0; } #guideKinds b { font: 600 18px/1.25 var(--display); padding-inline-end: 10px; min-width: 0; overflow-wrap: break-word; } :lang(ur) #guideKinds b { line-height: 1.8; }
+#film #guideKinds button:hover { border-color: #fff; } #film #guideKinds button[aria-pressed=true] { color: var(--lapis); background: #fff; border-color: #fff; }
+#film #guideStart { justify-self: start; font-weight: 600; background: var(--gold); border-color: var(--gold); color: var(--night); }
 #film :focus-visible, #guide form :focus-visible { outline-color: #fff; }
-#guide dl { margin: 18px 0 0; display: grid; gap: 30px; }
-#guide dl > div { display: grid; grid-template: auto 1fr / 280px minmax(0, 1fr); column-gap: 28px; }
-#guide dt { font-weight: 700; font-size: 17px; margin-bottom: 4px; } #guide dd { margin: 0; }
-#guide dd[data-demo] { grid-area: 1 / 1 / 3 / 2; }
-[data-demo] canvas { display: block; width: 100%; height: auto; } [data-demo=brush] canvas, [data-demo=swap] canvas { cursor: crosshair; } [data-demo=archive] canvas { cursor: pointer; margin: 14px 0; }
-.dial { display: flex; align-items: center; gap: 12px; margin-top: 6px; min-height: 30px; accent-color: var(--lapis); font-variant-numeric: tabular-nums; }
-.dial input { flex: 1; min-width: 0; } .dial span { min-width: 3em; text-align: end; white-space: nowrap; } .dial button { width: 100%; }
+#guide dl { margin: 18px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 28px; }
+#guide dl > div { display: flex; flex-direction: column; }
+#guide dt { font-weight: 700; font-size: 17px; margin: 10px 0 4px; } #guide dd { margin: 0; }
+#guide dd[data-demo] { order: -1; }
+#guide #guideStyles { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 24px 20px; } #guideStyles canvas { display: block; width: 100%; height: auto; margin-bottom: 8px; }
+#guideMore { margin-top: 28px; padding: 16px 18px; background: #ececec; border-radius: 4px; } #guideMore p { margin-bottom: 12px; }
+[data-demo] canvas { display: block; width: 100%; height: auto; } :is([data-demo=brush], [data-demo=swap]) canvas { cursor: crosshair; } [data-demo=archive] canvas { cursor: pointer; margin: 14px 0; }
+.dial { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 8px; min-height: 38px; accent-color: var(--lapis); font-variant-numeric: tabular-nums; }
+.dial input { flex: 1; min-width: 0; } .dial span { min-width: 3em; text-align: end; white-space: nowrap; } .dial button { padding: 5px 10px; } .dial button[aria-pressed=true] { color: #fff; background: var(--lapis); border-color: var(--lapis); }
 #guide details { margin: 10px 0; padding: 10px 14px; background: #ececec; border-radius: 4px; } #guide details p { margin-top: 10px; }
 #guide a { color: #2a45b0; }
 
@@ -180,7 +191,12 @@ progress { width: 100%; height: 8px; margin-top: 8px; accent-color: var(--lapis)
   #stage { container-type: normal; order: -1; padding: 84px 34px 32px; } #preview { max-height: 56dvh; } .zoomed#stage { max-height: 80dvh; }
   #library { max-height: 60dvh; } #panel { overflow: visible; } #tools { top: 8px; inset-inline-end: 8px; }
   #busy { position: fixed; top: 8px; inset-inline-start: 8px; } /* stays in view while scrolling through the settings */
-  #film, #guide dl > div { display: block; } #film canvas { margin: 12px 0; } #guide dd[data-demo] { max-width: 340px; margin-bottom: 8px; }
+  #film { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 620px) {
+  #guide { padding: 0 18px 24px; } #guide form, #film { margin: 0 -18px; padding-inline: 18px; } #guide dl { grid-template-columns: minmax(0, 1fr); }
+  #guideKinds { gap: 8px; } #film #guideKinds button { flex-direction: column; align-items: stretch; gap: 0; } #guideKinds img { width: 100%; height: auto; } #guideKinds b { padding: 8px 6px; font-size: 14px; hyphens: auto; }
+  #guide #guideStyles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 14px; }
 }
 
 /* ratings and comments, a page of its own */

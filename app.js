@@ -1,17 +1,17 @@
-import { HEX, hexAt, hexBlocks, hexFeatures, hexPoints, polygon, figure, cellRect, wordBlocks, paintPhoto, trace, traceSub, splitBlocks, cropsOf, aimAt, detailProfile, boostDetail, shrinkMeans, tiltScale, pinnedBlocks, placePins, releasePin, rankPhotos, rng, tiltOf, correction, overlaps, SUB, FEAT, coverCrop, gridFor, boxMeans, layoutBlocks, blockFeatures, meanRGB, fingerprint, isDuplicate, jpegDpiHeader, pngDpiChunk } from './core.js?v=4d2f67d6';
-import { listZipImages } from './zip.js?v=4d2f67d6';
-import { findFaces } from './faces.js?v=4d2f67d6';
-import { openImage } from './heic.js?v=4d2f67d6';
-import { FONTS, blankWord, coverAround, drawTexts, drawWord, hitsText, measureText, wordAspect } from './text.js?v=4d2f67d6';
-import { a4Sheets, buildPdf, onePage } from './pdf.js?v=4d2f67d6';
-import { photoSide, viewerPage } from './viewer.js?v=4d2f67d6';
-import { STYLES, paintStones } from './stones.js?v=4d2f67d6';
-import { nameOf, planOf, planPages, planned } from './plan.js?v=4d2f67d6';
-import { flyIn, videoSize, videoType, zoomOut } from './video.js?v=4d2f67d6';
-import { HALO, eyeColor } from './eye.js?v=4d2f67d6';
-import { openGuide } from './guide.js?v=4d2f67d6';
-import { readState, readStoredPhoto, writeSession, forgetSession } from './store.js?v=4d2f67d6';
-import { LANGS, FLAGS, RTL, setLang, startLang, pageOf, t, iso, rich, num, pct } from './i18n.js?v=4d2f67d6';
+import { HEX, hexAt, hexBlocks, hexFeatures, hexPoints, polygon, figure, cellRect, wordBlocks, paintPhoto, trace, traceSub, splitBlocks, cropsOf, aimAt, detailProfile, boostDetail, shrinkMeans, tiltScale, pinnedBlocks, placePins, releasePin, rankPhotos, rng, tiltOf, correction, overlaps, SUB, FEAT, coverCrop, gridFor, boxMeans, layoutBlocks, blockFeatures, meanRGB, fingerprint, isDuplicate, jpegDpiHeader, pngDpiChunk } from './core.js?v=e5277496';
+import { listZipImages } from './zip.js?v=e5277496';
+import { findFaces } from './faces.js?v=e5277496';
+import { openImage } from './heic.js?v=e5277496';
+import { FONTS, blankWord, coverAround, drawTexts, drawWord, hitsText, measureText, wordAspect } from './text.js?v=e5277496';
+import { a4Sheets, buildPdf, onePage } from './pdf.js?v=e5277496';
+import { photoSide, viewerPage } from './viewer.js?v=e5277496';
+import { STYLES, paintStones } from './stones.js?v=e5277496';
+import { nameOf, planOf, planPages, planned } from './plan.js?v=e5277496';
+import { flyIn, videoSize, videoType, zoomOut } from './video.js?v=e5277496';
+import { HALO, eyeColor } from './eye.js?v=e5277496';
+import { openGuide } from './guide.js?v=e5277496';
+import { readState, readStoredPhoto, writeSession, forgetSession } from './store.js?v=e5277496';
+import { LANGS, FLAGS, RTL, setLang, startLang, pageOf, t, iso, rich, num, pct } from './i18n.js?v=e5277496';
 
 const $ = id => document.getElementById(id);
 const MINI = 96, CACHE = 512, MAIN = 1600, PREVIEW = 1800;
@@ -387,7 +387,7 @@ function matchStones(g) {
 /** Starts the worker on a task. An outdated run would only delay this one, so it ends. */
 function runWorker(id, task, done) {
   worker?.terminate();
-  worker = new Worker(new URL('worker.js?v=4d2f67d6', import.meta.url), { type: 'module' });
+  worker = new Worker(new URL('worker.js?v=e5277496', import.meta.url), { type: 'module' });
   worker.onerror = () => { $('busy').hidden = true; say('failed'); };
   worker.onmessage = ({ data: r }) => { if (r.id === id && id === jobId) done(r); };
   worker.postMessage({ id, ...task });
@@ -1091,7 +1091,7 @@ $('clear').onclick = () => { if (confirm(t('clearAsk'))) { photos = []; dupes = 
 $('warnClose').onclick = () => { badMain = []; badPhotos = []; showWarning(); };
 $('shuffle').onclick = () => { seed++; update(); };
 $('save').onclick = save;
-$('guideOpen').onclick = openGuide;
+$('guideOpen').onclick = () => openGuide($('mosaic').value);
 $('guide').onclick = e => { if (e.target === $('guide')) $('guide').close(); }; // click on the backdrop
 const toggleZoom = $('zoom').onclick = () => {
   const on = $('stage').classList.toggle('zoomed'); $('zoom').ariaPressed = on; $('zoom').textContent = t(on ? 'zoomOut' : 'zoomIn');

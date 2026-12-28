@@ -32,15 +32,15 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/zh/","description":"把一张图片变成马赛克：用你自己的照片，或用石块拼成罗马、拜占庭、立体主义或克里姆特风格。免费、无广告、无需上传，最大 A0。","inLanguage":"zh","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["无广告。没有横幅，没有跟踪器，没有水印。你只会看到自己的图片。","本地运行。所有计算都由你自己的设备在浏览器中完成，无需安装。","保护隐私。图片绝不会上传。页面还会让浏览器阻止任何传输。","功能强大。数百张照片、整个 ZIP 压缩包、多种大小的图块、倾斜的照片，唯一的限制是设备内存。","可直接打印。从 10 × 15 厘米的照片到 A0 海报，最高 300 dpi。","免费。无需注册，没有试用期，也没有付费版。","面部清晰。照片会以面部为中心，标记的区域用更小的拼块显示。","由你决定。更换单张照片、限制重复、移动裁剪位置，还可在马赛克上方或内部添加文字。","轻松分享。保存为 JPEG、PNG 或 PDF，也可存为 A4 拼接海报，或一个可缩放的 HTML 文件。","也支持 iPhone 照片。HEIC 在任何浏览器中都能打开，单张或 ZIP 压缩包均可。","用石块代替照片。把一张图片变成罗马、拜占庭、克里姆特、立体主义、高迪或伊斯兰风格的镶嵌画，或变成彩色玻璃、积木、拼豆或十字绣。","文字和形状。用照片或石块填满名字、数字、爱心、星星或你自己的轮廓。","附制作图纸。石块镶嵌画可保存为 A4 纸 PDF，带零件编号和颜色清单。","保存为视频。让拼块飞入，或从一个拼块拉远到全图。"]}</script>
 <!-- /seo -->
-<link rel="icon" href="../icon.svg?v=4d2f67d6">
-<link rel="stylesheet" href="../style.css?v=4d2f67d6">
-<script type="module" src="../app.js?v=4d2f67d6"></script>
+<link rel="icon" href="../icon.svg?v=e5277496">
+<link rel="stylesheet" href="../style.css?v=e5277496">
+<script type="module" src="../app.js?v=e5277496"></script>
 </head>
 <body data-start>
 <section id="start">
   <header id="top">
     <div class="top">
-      <h1><img src="../logo.svg?v=4d2f67d6" alt="PhotoMosaic"> <span data-t="h1">免费制作照片马赛克</span></h1>
+      <h1><img src="../logo.svg?v=e5277496" alt="PhotoMosaic"> <span data-t="h1">免费制作照片马赛克</span></h1>
       <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
     </div>
     <div class="top">
@@ -51,9 +51,9 @@
   </header>
   <h2 data-t="modeAsk">你想制作什么？</h2>
   <div id="modes">
-    <button type="button" value="photo"><img src="../mode-photo.jpg?v=4d2f67d6" alt="" width="800" height="600"><b data-t="mosaicPhoto">照片马赛克</b><span data-t="modePhoto">用你的许多照片拼成一张大图。需要一张主图和若干照片。</span></button>
-    <button type="button" value="stone"><img src="../mode-stone.jpg?v=4d2f67d6" alt="" width="800" height="600"><b data-t="mosaicStone">石材镶嵌画</b><span data-t="modeStone">把一张图片变成彩色石块，从罗马风格到高迪风格，或变成彩色玻璃、积木和拼豆。只需要这一张图片。</span></button>
-    <button type="button" value="word"><img src="../mode-word.jpg?v=4d2f67d6" alt="" width="800" height="600"><b data-t="mosaicWord">文字或形状</b><span data-t="modeWord">在纯色背景上用你的照片或石块组成名字、数字、爱心、星星或你自己的轮廓。</span></button>
+    <button type="button" value="photo"><img src="../mode-photo.jpg?v=e5277496" alt="" width="800" height="600"><b data-t="mosaicPhoto">照片马赛克</b><span data-t="modePhoto">用你的许多照片拼成一张大图。需要一张主图和若干照片。</span></button>
+    <button type="button" value="stone"><img src="../mode-stone.jpg?v=e5277496" alt="" width="800" height="600"><b data-t="mosaicStone">石材镶嵌画</b><span data-t="modeStone">把一张图片变成彩色石块，从罗马风格到高迪风格，或变成彩色玻璃、积木和拼豆。只需要这一张图片。</span></button>
+    <button type="button" value="word"><img src="../mode-word.jpg?v=e5277496" alt="" width="800" height="600"><b data-t="mosaicWord">文字或形状</b><span data-t="modeWord">在纯色背景上用你的照片或石块组成名字、数字、爱心、星星或你自己的轮廓。</span></button>
   </div>
 </section>
 
@@ -275,46 +275,83 @@
   <button type="button" id="photoReset" data-t="cropReset">重置</button>
 </dialog>
 
-<dialog id="guide" aria-labelledby="guideTitle">
+<dialog id="guide" aria-labelledby="guideTitle" data-kind="photo">
   <form method="dialog"><h2 id="guideTitle" data-t="guide">使用说明</h2><button data-t="close">关闭</button></form>
 
+  <!-- the same three kinds as on the start screen. data-for: only shown for these kinds -->
   <section id="film">
-    <h3 data-t="hHow">如何制作马赛克</h3>
+    <h3 id="guideAsk" data-t="modeAsk">你想制作什么？</h3>
+    <div id="guideKinds" role="group" aria-labelledby="guideAsk">
+      <button type="button" value="photo"><img src="../mode-photo.jpg?v=e5277496" alt="" width="800" height="600"><b data-t="mosaicPhoto">照片马赛克</b></button>
+      <button type="button" value="stone"><img src="../mode-stone.jpg?v=e5277496" alt="" width="800" height="600"><b data-t="mosaicStone">石材镶嵌画</b></button>
+      <button type="button" value="word"><img src="../mode-word.jpg?v=e5277496" alt="" width="800" height="600"><b data-t="mosaicWord">文字或形状</b></button>
+    </div>
+    <p data-for="photo" data-t="modePhoto">用你的许多照片拼成一张大图。需要一张主图和若干照片。</p>
+    <p data-for="stone" data-t="modeStone">把一张图片变成彩色石块，从罗马风格到高迪风格，或变成彩色玻璃、积木和拼豆。只需要这一张图片。</p>
+    <p data-for="word" data-t="modeWord">在纯色背景上用你的照片或石块组成名字、数字、爱心、星星或你自己的轮廓。</p>
     <canvas width="720" height="540" aria-hidden="true"></canvas>
-    <ol><li><button type="button" data-t="how1"><b>选择主图。</b> 使用设置顶部的区域。主体清晰、明暗对比强的图片效果最好，例如人脸。</button></li><li><button type="button" data-t="how2"><b>添加照片。</b> 选择或拖入图片，也可以是整个 ZIP 文件。明显重复的照片会被挑出，显示在照片下方，点击即可恢复。</button></li><li><button type="button" data-t="how3"><b>调整。</b> 预览会显示每次改动。点“放大”可以看得更近。</button></li><li><button type="button" data-t="how4"><b>保存马赛克。</b> 您会得到一个全分辨率文件（JPEG、PNG 或 PDF）。之后可以更换主图或个别照片，再保存下一幅。</button></li></ol>
+    <div>
+      <ol data-for="photo"><li><button type="button" data-t="how1"><b>选择主图。</b> 使用设置顶部的区域。主体清晰、明暗对比强的图片效果最好，例如人脸。</button></li><li><button type="button" data-t="how2"><b>添加照片。</b> 选择或拖入图片，也可以是整个 ZIP 文件。</button></li><li><button type="button" data-t="how3"><b>调整。</b> 预览会显示每次改动。点“放大”可以看得更近。</button></li><li><button type="button" data-t="how4"><b>保存马赛克。</b> 您会得到一个全分辨率文件（JPEG、PNG 或 PDF）。</button></li></ol>
+      <ol data-for="stone"><li><button type="button" data-t="how1"><b>选择主图。</b> 使用设置顶部的区域。主体清晰、明暗对比强的图片效果最好，例如人脸。</button></li><li><button type="button" data-t="s2"><b>选择风格。</b> 风格决定石块的形状、图案和色彩。下方展示了所有风格。</button></li><li><button type="button" data-t="how3"><b>调整。</b> 预览会显示每次改动。点“放大”可以看得更近。</button></li><li><button type="button" data-t="how4"><b>保存马赛克。</b> 您会得到一个全分辨率文件（JPEG、PNG 或 PDF）。</button></li></ol>
+      <ol data-for="word"><li><button type="button" data-t="w1"><b>选择文字或形状。</b> 输入名字、数字或一个短词，或者选用爱心、星星、圆形或您自己的轮廓。</button></li><li><button type="button" data-t="w2"><b>选择照片或石块。</b> 在“材料”中决定用什么填充形状。使用照片时，接着点击“添加照片”。石块不需要照片。</button></li><li><button type="button" data-t="how3"><b>调整。</b> 预览会显示每次改动。点“放大”可以看得更近。</button></li><li><button type="button" data-t="how4"><b>保存马赛克。</b> 您会得到一个全分辨率文件（JPEG、PNG 或 PDF）。</button></li></ol>
+      <button type="button" id="guideStart" data-t="gStart">立即开始</button>
+    </div>
   </section>
 
-  <h3 data-t="hWhy">为什么选择 PhotoMosaic</h3>
-  <ul><li data-t="why1"><b>无广告。</b>没有横幅，没有跟踪器，没有水印。你只会看到自己的图片。</li><li data-t="why2"><b>本地运行。</b>所有计算都由你自己的设备在浏览器中完成，无需安装。</li><li data-t="why3"><b>保护隐私。</b>图片绝不会上传。页面还会让浏览器阻止任何传输。</li><li data-t="why4"><b>功能强大。</b>数百张照片、整个 ZIP 压缩包、多种大小的图块、倾斜的照片，唯一的限制是设备内存。</li><li data-t="why5"><b>可直接打印。</b>从 10 × 15 厘米的照片到 A0 海报，最高 300 dpi。</li><li data-t="why6"><b>免费。</b>无需注册，没有试用期，也没有付费版。</li><li data-t="why7"><b>面部清晰。</b>照片会以面部为中心，标记的区域用更小的拼块显示。</li><li data-t="why8"><b>由你决定。</b>更换单张照片、限制重复、移动裁剪位置，还可在马赛克上方或内部添加文字。</li><li data-t="why9"><b>轻松分享。</b>保存为 JPEG、PNG 或 PDF，也可存为 A4 拼接海报，或一个可缩放的 HTML 文件。</li><li data-t="why10"><b>也支持 iPhone 照片。</b>HEIC 在任何浏览器中都能打开，单张或 ZIP 压缩包均可。</li><li data-t="why11"><b>用石块代替照片。</b>把一张图片变成罗马、拜占庭、克里姆特、立体主义、高迪或伊斯兰风格的镶嵌画，或变成彩色玻璃、积木、拼豆或十字绣。</li><li data-t="why12"><b>文字和形状。</b>用照片或石块填满名字、数字、爱心、星星或你自己的轮廓。</li><li data-t="why13"><b>附制作图纸。</b>石块镶嵌画可保存为 A4 纸 PDF，带零件编号和颜色清单。</li><li data-t="why14"><b>保存为视频。</b>让拼块飞入，或从一个拼块拉远到全图。</li></ul>
+  <section data-for="stone">
+    <h3 data-t="style">风格</h3>
+    <ul id="guideStyles">
+      <li><canvas data-style="roman" width="400" height="300" aria-hidden="true"></canvas><p data-t="d_roman"><b>罗马。</b>大地色的小石块，沿轮廓成行排列。</p></li>
+      <li><canvas data-style="byzantine" width="400" height="300" aria-hidden="true"></canvas><p data-t="d_byzantine"><b>拜占庭。</b>色彩浓郁、微微闪光的玻璃，平静的背景会变成金色。</p></li>
+      <li><canvas data-style="klimt" width="400" height="300" aria-hidden="true"></canvas><p data-t="d_klimt"><b>克里姆特。</b>金色矩形，饰有螺旋、眼睛和三角形，面部保留原有色彩。</p></li>
+      <li><canvas data-style="cubist" width="400" height="300" aria-hidden="true"></canvas><p data-t="d_cubist"><b>立体主义。</b>色调柔和的大块棱角平面，如毕加索和布拉克的时代。</p></li>
+      <li><canvas data-style="gaudi" width="400" height="300" aria-hidden="true"></canvas><p data-t="d_gaudi"><b>高迪。</b>色彩鲜艳的碎釉瓷砖配白色接缝，如奎尔公园。</p></li>
+      <li><canvas data-style="islamic" width="400" height="300" aria-hidden="true"></canvas><p data-t="d_islamic"><b>伊斯兰。</b>绿松石色、钴蓝色和赭石色的八角星与十字。</p></li>
+      <li><canvas data-style="pool" width="400" height="300" aria-hidden="true"></canvas><p data-t="d_pool"><b>方形瓷砖。</b>整齐排列的光亮瓷砖，如游泳池。</p></li>
+      <li><canvas data-style="glass" width="400" height="300" aria-hidden="true"></canvas><p data-t="d_glass"><b>彩色玻璃。</b>深色铅条之间的大块透亮玻璃。</p></li>
+      <li><canvas data-style="bricks" width="400" height="300" aria-hidden="true"></canvas><p data-t="d_bricks"><b>积木。</b>每颗 8 毫米的圆形积木，颜色固定。</p></li>
+      <li><canvas data-style="beads" width="400" height="300" aria-hidden="true"></canvas><p data-t="d_beads"><b>拼豆。</b>每颗 5 毫米，拼在底板上。</p></li>
+      <li><canvas data-style="stitch" width="400" height="300" aria-hidden="true"></canvas><p data-t="d_stitch"><b>十字绣。</b>每格一个十字，可作为刺绣图样。</p></li>
+    </ul>
+  </section>
 
-  <h3 data-t="hStone">石块镶嵌画</h3>
-  <p data-t="dStone">选择“石材镶嵌画”，无需任何照片即可把主图变成古典镶嵌画。风格决定石块的形状、图案和色彩：</p>
-  <ul><li data-t="d_roman"><b>罗马。</b>大地色的小石块，沿轮廓成行排列。</li><li data-t="d_byzantine"><b>拜占庭。</b>色彩浓郁、微微闪光的玻璃，平静的背景会变成金色。</li><li data-t="d_klimt"><b>克里姆特。</b>金色矩形，饰有螺旋、眼睛和三角形，面部保留原有色彩。</li><li data-t="d_cubist"><b>立体主义。</b>色调柔和的大块棱角平面，如毕加索和布拉克的时代。</li><li data-t="d_gaudi"><b>高迪。</b>色彩鲜艳的碎釉瓷砖配白色接缝，如奎尔公园。</li><li data-t="d_islamic"><b>伊斯兰。</b>绿松石色、钴蓝色和赭石色的八角星与十字。</li><li data-t="d_pool"><b>方形瓷砖。</b>整齐排列的光亮瓷砖，如游泳池。</li><li data-t="d_glass"><b>彩色玻璃。</b>深色铅条之间的大块透亮玻璃。</li><li data-t="d_bricks"><b>积木。</b>每颗 8 毫米的圆形积木，颜色固定。</li><li data-t="d_beads"><b>拼豆。</b>每颗 5 毫米，拼在底板上。</li><li data-t="d_stitch"><b>十字绣。</b>每格一个十字，可作为刺绣图样。</li></ul>
-
-  <p data-t="dPlan">想亲手制作石块镶嵌画，请保存为“PDF – 自己动手制作的图纸”。你会得到带数量的颜色清单，以及每块石头都标有颜色编号的 A4 图纸。</p>
-
-  <h3 data-t="mosaicWord">文字或形状</h3>
-  <p data-t="dWord">选择“文字或形状”，输入名字、数字或短词，或选用爱心、星星、圆形或你自己的轮廓。照片会填满它，可以按轮廓清晰裁切，也可以只用完整照片。你也可以用任意风格的石块来填充，这样就不需要照片。</p>
-
-  <h3 data-t="hVideo">以视频分享</h3>
-  <p data-t="dVideo">在“文件类型”中还可以保存一段短视频：拼块逐个飞入，或画面从单个拼块拉远到全图。视频在你的设备上录制。</p>
-
+  <!-- in the order of the settings in the app, under the same names -->
   <h3 data-t="hSet">主要设置</h3>
+  <p data-t="dSet">所有设置都可以保持不变：不做任何改动，应用也能生成马赛克。这里的名称与应用中的相同。试试图片下方的滑块。</p>
   <dl>
+    <div data-for="word"><dt data-t="shape">形状</dt><dd data-demo="form"></dd><dd data-t="wordHint">短词效果最好。按回车键换行。</dd></div>
+    <div data-for="word"><dt data-t="shapeOwn">自定义轮廓</dt><dd data-demo="own"></dd><dd data-t="ownHint">最适合浅色纯色背景上的深色图形，或透明背景的 PNG。</dd></div>
+    <div data-for="word"><dt data-t="wordEdge">边缘</dt><dd data-demo="edge"></dd><dd data-t="dEdge">“按轮廓裁切”的边缘平滑。选择“仅用完整照片”时照片不会被裁切，但边缘呈阶梯状。</dd></div>
+    <div data-for="word"><dt data-t="wordTint">为照片着色</dt><dd data-demo="tint"></dd><dd data-t="dTint">0% 时照片保持原色。数值越高，越接近所选的颜色。</dd></div>
+    <div data-for="stone"><dt data-t="stones">每行石块数</dt><dd data-demo="stones"></dd><dd data-t="dStones">石块越多，图片越精细；石块越少，画面越粗犷，每块石头也越容易看清。</dd></div>
+    <div data-for="stone"><dt data-t="joint">接缝宽度</dt><dd data-demo="joint"></dd><dd data-t="dJoint">石块之间的间隔。接缝窄，画面更平静；接缝宽，每块石头更突出。</dd></div>
+    <div data-for="stone"><dt data-t="dye">风格色彩</dt><dd data-demo="dye"></dd><dd data-t="dDye">0% 时石块保持图片原有的颜色。数值越高，越接近该风格的典型色彩。</dd></div>
     <div><dt data-t="fmtRes">尺寸和分辨率</dt><dd data-demo="format"></dd><dd data-t="dFormat">以厘米为单位的打印尺寸，或以像素为单位的屏幕尺寸。近看的作品适合 300 dpi，大海报 150 至 200 dpi 就够了。</dd></div>
-    <div><dt data-t="cols">每行拼块数</dt><dd data-demo="cols"></dd><dd data-t="dCols">拼块越多，主图越精细；拼块越少，每张照片越容易辨认。</dd></div>
-    <div><dt data-t="mix">混入更大的拼块</dt><dd data-demo="mix"></dd><dd data-t="dMix">混入边长为两倍、三倍或四倍的照片。面积设置决定数量。大拼块会优先放在主图较平静的区域。</dd></div>
-    <div><dt data-t="tilt">旋转照片</dt><dd data-demo="tilt"></dd><dd data-t="dTilt">将每张照片在此角度内随机旋转，像散放的相片一样相互重叠。0° 时照片保持平直。角度越大，主图越不清晰。</dd></div>
-    <div><dt data-t="brush">点击放置拼块</dt><dd data-demo="brush"></dd><dd data-t="dBrush">选择尺寸后点击预览，即可在该处固定一个拼块，再次点击可移除。用 1 × 1 可以保留细节，例如眼睛。键盘操作使用方向键和回车键。点“重新排列”后，已放置的拼块仍会保留。</dd></div>
-    <div><dt data-t="focus">面部与细节</dt><dd data-demo="focus"></dd><dd data-t="dFocus">在预览中标记面部或其他细节丰富的位置。那里的拼块会缩小到二分之一或四分之一，每张照片也会裁剪出最匹配的部分。其他拼块大小不变。取消勾选即可对比，标记会保留。</dd></div>
-    <div><dt data-t="swap">更换照片</dt><dd data-demo="swap"></dd><dd data-t="dSwap">打开预览上方的“更换照片”，点击一个拼块，即可换成其他照片或固定当前照片。其他拼块保持不变。键盘操作使用方向键和回车键。</dd></div>
-    <div><dt data-t="repeats">重复</dt><dd data-demo="repeats"></dd><dd data-t="dRepeats">设置相同照片之间的距离，以及每张照片最多出现几次。照片太少时，相同照片会尽量远离。您自己选择的照片始终保留。</dd></div>
-    <div><dt data-t="bright">亮度</dt><dd data-demo="bright"></dd><dd data-t="dBright">让每张照片的亮度接近主图。数值越高，主体越清楚；越低，照片越自然。</dd></div>
-    <div><dt data-t="colour">颜色</dt><dd data-demo="colour"></dd><dd data-t="dColour">用主图的颜色为照片着色。0% 时照片保持原色。</dd></div>
-    <div><dt data-t="through">透出主图</dt><dd data-demo="through"></dd><dd data-t="dThrough">让主图透出来，即使在单个拼块内部也能看到，眼睛和轮廓因此更清晰。照片也会随之着色。0% 时关闭。</dd></div>
-    <div><dt data-t="shuffle">重新排列</dt><dd data-demo="shuffle"></dd><dd data-t="dShuffle">重新分配照片，所有设置保持不变。</dd></div>
+    <div data-for="photo"><dt data-t="cols">每行拼块数</dt><dd data-demo="cols"></dd><dd data-t="dCols">拼块越多，主图越精细；拼块越少，每张照片越容易辨认。</dd></div>
+    <div data-for="photo"><dt data-t="tilt">旋转照片</dt><dd data-demo="tilt"></dd><dd data-t="dTilt">将每张照片在此角度内随机旋转，像散放的相片一样相互重叠。0° 时照片保持平直。角度越大，主图越不清晰。</dd></div>
+    <div data-for="photo"><dt data-t="mix">混入更大的拼块</dt><dd data-demo="mix"></dd><dd data-t="dMix">混入边长为两倍、三倍或四倍的照片。面积设置决定数量。大拼块会优先放在主图较平静的区域。</dd></div>
+    <div data-for="photo"><dt data-t="brush">点击放置拼块</dt><dd data-demo="brush"></dd><dd data-t="dBrush">选择尺寸后点击预览，即可在该处固定一个拼块，再次点击可移除。用 1 × 1 可以保留细节，例如眼睛。键盘操作使用方向键和回车键。点“重新排列”后，已放置的拼块仍会保留。</dd></div>
+    <div data-for="photo stone"><dt data-t="focus">面部与细节</dt><dd data-demo="focus"></dd><dd data-for="photo" data-t="dFocus">在预览中标记面部或其他细节丰富的位置。那里的拼块会缩小到二分之一或四分之一，每张照片也会裁剪出最匹配的部分。其他拼块大小不变。取消勾选即可对比，标记会保留。</dd><dd data-for="stone" data-t="stoneHint">不需要照片，只需主图。面部会使用更小的石块。你也可以在“面部与细节”中自行标记区域。</dd></div>
+    <div data-for="photo"><dt data-t="repeats">重复</dt><dd data-demo="repeats"></dd><dd data-t="dRepeats">设置相同照片之间的距离，以及每张照片最多出现几次。照片太少时，相同照片会尽量远离。您自己选择的照片始终保留。</dd></div>
+    <div data-for="photo"><dt data-t="bright">亮度</dt><dd data-demo="bright"></dd><dd data-t="dBright">让每张照片的亮度接近主图。数值越高，主体越清楚；越低，照片越自然。</dd></div>
+    <div data-for="photo"><dt data-t="colour">颜色</dt><dd data-demo="colour"></dd><dd data-t="dColour">用主图的颜色为照片着色。0% 时照片保持原色。</dd></div>
+    <div data-for="photo"><dt data-t="through">透出主图</dt><dd data-demo="through"></dd><dd data-t="dThrough">让主图透出来，即使在单个拼块内部也能看到，眼睛和轮廓因此更清晰。照片也会随之着色。0% 时关闭。</dd></div>
+    <div data-for="photo stone"><dt data-t="text">文字</dt><dd data-demo="text"></dd><dd data-t="dText">在马赛克上加上名字或日期，或者让拼块自己组成文字，最适合又短又大的词。</dd></div>
+    <div data-for="photo"><dt data-t="swap">更换照片</dt><dd data-demo="swap"></dd><dd data-t="dSwap">打开预览上方的“更换照片”，点击一个拼块，即可换成其他照片或固定当前照片。其他拼块保持不变。键盘操作使用方向键和回车键。</dd></div>
+    <div data-for="photo"><dt data-t="shuffle">重新排列</dt><dd data-demo="shuffle"></dd><dd data-t="dShuffle">重新分配照片，所有设置保持不变。</dd></div>
+  </dl>
+  <div id="guideMore" data-for="word"><p data-t="gMore">其他设置请看以下说明，取决于您的文字或形状由什么组成：</p><button type="button" value="photo" data-t="mosaicPhoto">照片马赛克</button> <button type="button" value="stone" data-t="mosaicStone">石材镶嵌画</button></div>
+
+  <h3 data-t="save">保存马赛克</h3>
+  <dl>
+    <div><dt data-t="hPrint">送去冲印</dt><dd data-demo="print"></dd><dd data-t="print">选择您要在冲印服务订购的尺寸，然后上传保存的 JPEG。请关闭该服务的自动图像增强，否则会改变已匹配的颜色。有些服务会在边缘裁掉几毫米。</dd></div>
+    <div><dt data-t="kindSheets">PDF – 用 A4 纸拼成海报</dt><dd data-demo="sheets"></dd><dd data-t="sheetsHint">请按 100% 打印，不要选择“适合页面”。沿左侧和上方的标记裁切每张纸，再对准相邻纸张上的标记粘贴。</dd></div>
+    <div data-for="stone word"><dt data-t="kindPlan">PDF – 自己动手制作的图纸</dt><dd data-demo="plan"></dd><dd data-t="dPlan">想亲手制作石块镶嵌画，请保存为“PDF – 自己动手制作的图纸”。你会得到带数量的颜色清单，以及每块石头都标有颜色编号的 A4 图纸。</dd></div>
+    <div data-for="photo word"><dt data-t="kindHtml">HTML – 可缩放，便于分享</dt><dd data-demo="html"></dd><dd data-t="htmlHint">单个文件，任何浏览器都能打开，离线也可以。收到文件的人可以查看并保存其中使用的每张照片。</dd></div>
+    <div><dt data-t="hVideo">以视频分享</dt><dd data-demo="video"></dd><dd data-t="dVideo">在“文件类型”中还可以保存一段短视频：拼块逐个飞入，或画面从单个拼块拉远到全图。视频在你的设备上录制。</dd></div>
   </dl>
 
+  <section data-for="photo word">
   <h3 data-t="hArchive">把您的照片下载为压缩包</h3>
   <div data-demo="archive"></div>
   <p data-t="archive">在电脑上把照片下载为 ZIP，然后在这里点“添加照片”选择该文件。无需解压，也可以一次选择多个 ZIP。菜单名称可能会变化。</p>
@@ -335,12 +372,14 @@
     <p data-t="other1">在浏览器中登录，选中文件夹、相册或多张照片，然后选择“下载”，即可得到 ZIP 文件。数量过大时服务会拒绝，请分批下载。</p>
   </details>
   <p data-t="heic">所有浏览器都能使用 HEIC 照片，但读取时间比 JPEG 长。压缩包中的视频和其他文件会被跳过。</p>
-
-  <h3 data-t="hPrint">送去冲印</h3>
-  <p data-t="print">选择您要在冲印服务订购的尺寸，然后上传保存的 JPEG。请关闭该服务的自动图像增强，否则会改变已匹配的颜色。有些服务会在边缘裁掉几毫米。</p>
+  </section>
 
   <h3 data-t="hGood">注意事项</h3>
   <p data-t="good">关闭或重新加载页面后，主图和照片都会消失，除非已开启“在此设备上保留图片”。可用的照片数量和尺寸取决于设备内存，电脑比手机能处理更多。</p>
+  <details>
+    <summary data-t="hWhy">为什么选择 PhotoMosaic</summary>
+    <ul><li data-t="why1"><b>无广告。</b>没有横幅，没有跟踪器，没有水印。你只会看到自己的图片。</li><li data-t="why2"><b>本地运行。</b>所有计算都由你自己的设备在浏览器中完成，无需安装。</li><li data-t="why3"><b>保护隐私。</b>图片绝不会上传。页面还会让浏览器阻止任何传输。</li><li data-t="why4"><b>功能强大。</b>数百张照片、整个 ZIP 压缩包、多种大小的图块、倾斜的照片，唯一的限制是设备内存。</li><li data-t="why5"><b>可直接打印。</b>从 10 × 15 厘米的照片到 A0 海报，最高 300 dpi。</li><li data-t="why6"><b>免费。</b>无需注册，没有试用期，也没有付费版。</li><li data-t="why7"><b>面部清晰。</b>照片会以面部为中心，标记的区域用更小的拼块显示。</li><li data-t="why8"><b>由你决定。</b>更换单张照片、限制重复、移动裁剪位置，还可在马赛克上方或内部添加文字。</li><li data-t="why9"><b>轻松分享。</b>保存为 JPEG、PNG 或 PDF，也可存为 A4 拼接海报，或一个可缩放的 HTML 文件。</li><li data-t="why10"><b>也支持 iPhone 照片。</b>HEIC 在任何浏览器中都能打开，单张或 ZIP 压缩包均可。</li><li data-t="why11"><b>用石块代替照片。</b>把一张图片变成罗马、拜占庭、克里姆特、立体主义、高迪或伊斯兰风格的镶嵌画，或变成彩色玻璃、积木、拼豆或十字绣。</li><li data-t="why12"><b>文字和形状。</b>用照片或石块填满名字、数字、爱心、星星或你自己的轮廓。</li><li data-t="why13"><b>附制作图纸。</b>石块镶嵌画可保存为 A4 纸 PDF，带零件编号和颜色清单。</li><li data-t="why14"><b>保存为视频。</b>让拼块飞入，或从一个拼块拉远到全图。</li></ul>
+  </details>
 </dialog>
 </body>
 </html>

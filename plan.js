@@ -1,6 +1,6 @@
 // The building plan for a stone mosaic: which colours to buy, how many stones of each, and sheets that show where every stone goes.
-import { a4Sheets } from './pdf.js?v=4d2f67d6';
-import { STYLES, area, coloursOf, nearest } from './stones.js?v=4d2f67d6';
+import { a4Sheets } from './pdf.js?v=e5277496';
+import { STYLES, area, coloursOf, nearest } from './stones.js?v=e5277496';
 
 /** The colours in use, most stones first, as { rgb, count }, and for every stone its colour's place in that list. dye as in paintStones(). */
 export function planOf(m, dye) {
