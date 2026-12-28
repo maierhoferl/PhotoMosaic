@@ -435,6 +435,27 @@ assert.equal(Buffer.from(c.pngDpiChunk(300)).toString('hex'), '00000009704859730
   const one = await get(), two = await get(`?before=${one.comments.at(-1).id}`);
   assert.equal(one.count, 24); assert.equal(one.average, 4.5); assert(one.more && !two.more); assert.deepEqual([...one.comments, ...two.comments].map(d => d.id), Array.from({ length: 24 }, (_, i) => 24 - i));
   assert(!('approved' in one.comments[0])); free = false; assert.equal((await post(good)).status, 429);
+
+  // the mail to the owner and the page behind its link
+  free = true; const mails = [], jobs = [], ctx = { waitUntil: p => jobs.push(p) };
+  const send = async (d, EMAIL = { send: async m => { mails.push(m); } }) => {
+    const body = JSON.stringify(d), req = new Request('https://x/comments', { method: 'POST', body, headers: { origin: site, 'content-length': Buffer.byteLength(body) } });
+    const res = await api.fetch(req, { ...env, EMAIL, MAIL_FROM: 'a@x', MAIL_TO: 'b@x', REVIEW_KEY: 'k' }, ctx); await Promise.all(jobs); return res.status;
+  };
+  const open = (link, action) => api.fetch(new Request(link, action && { method: 'POST', body: new URLSearchParams({ action }) }), { ...env, REVIEW_KEY: 'k' });
+  const state = id => db.prepare('SELECT approved FROM comments WHERE id = ?').get(id)?.approved;
+  assert.equal(await send({ ...good, website: 'spam' }), 201); assert.equal(mails.length, 0, 'no mail for spam');
+  assert.equal(await send(good), 201); assert.equal(mails.length, 1); assert.equal(mails[0].to, 'b@x');
+  const link = mails[0].text.match(/https:\S+/)[0], id = Number(new URL(link).searchParams.get('id'));
+  const html = await (await open(link)).text(); assert(!html.includes('<b>cat') && html.includes('&#60;b&#62;cat')); assert.equal(state(id), 0, 'opening the link changes nothing');
+  for (const bad of [link.replace(`id=${id}`, 'id=1'), link.slice(0, -1), link.replace(/key=.*/, ''), link.replace(/key=.*/, `key=${'0'.repeat(64)}`)]) assert.equal((await open(bad, 'delete')).status, 403, bad);
+  assert.equal((await api.fetch(new Request(link), env)).status, 403, 'closed without a secret');
+  assert.equal((await open(link, 'x')).status, 400); assert.equal(state(id), 0); assert.equal(state(1), 1);
+  assert.equal((await open(link, 'publish')).status, 200); assert.equal(state(id), 1);
+  assert.equal((await open(link, 'delete')).status, 200); assert.equal(state(id), undefined); assert.equal((await open(link)).status, 404);
+  const { error } = console; console.error = () => {};
+  const count = () => db.prepare('SELECT COUNT(*) AS n FROM comments').get().n, before = count();
+  assert.equal(await send(good, { send: async () => { throw new Error('down'); } }), 201); assert.equal(count(), before + 1, 'kept although the mail failed'); console.error = error;
 }
 
 // generated pages are up to date

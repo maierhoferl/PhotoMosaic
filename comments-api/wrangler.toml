@@ -4,6 +4,12 @@ compatibility_date = "2026-12-01"
 
 [vars]
 ALLOWED_ORIGIN = "https://maierhoferl.github.io"
+MAIL_FROM = "photomosaic@mail.lorenzmaierhofer.com"
+
+# Mail about each new comment. The secrets MAIL_TO (a verified destination address) and REVIEW_KEY (signs the links) turn it on.
+[[send_email]]
+name = "EMAIL"
+allowed_sender_addresses = ["photomosaic@mail.lorenzmaierhofer.com"]
 
 [[d1_databases]]
 binding = "DB"
