@@ -1,5 +1,5 @@
 // The picture on the empty sheet: an eye with a halo of bands, coloured like smalti glass.
-const HALO = [[233, 181, 47], [246, 228, 178], [178, 62, 40], [233, 181, 47], [24, 122, 132], [35, 62, 158], [22, 36, 92]];
+export const HALO = [[233, 181, 47], [246, 228, 178], [178, 62, 40], [233, 181, 47], [24, 122, 132], [35, 62, 158], [22, 36, 92]];
 const A = 0.8, LID = 0.42, K = (A * A - LID * LID) / (2 * LID), R = LID + K; // eye shape: overlap of two circles
 
 /** Colour at x (-1..1 across the sheet) and y (same scale). tall = height / width, n varies single tiles. */

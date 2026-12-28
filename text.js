@@ -1,4 +1,4 @@
-// Text boxes on or in the mosaic. No DOM: the caller passes the canvas context.
+// Text boxes on or in the mosaic, and words made of photos. The caller passes the canvas context.
 // A box is { text, font, color, size, angle, inside, x, y }: x and y are the centre (0..1 of the sheet),
 // size is a percentage of the sheet's shorter side, angle is in degrees.
 
@@ -15,11 +15,15 @@ export const FONTS = {
 };
 const LINE = 1.25, RTL = /^\P{L}*[\p{Script=Arabic}\p{Script=Hebrew}]/u;
 
+const setFont = (ctx, font, px) => {
+  ctx.font = (FONTS[font] ?? FONTS.sans).replace('#', `${px}px`);
+  if ('lang' in ctx && globalThis.document) ctx.lang = document.documentElement.lang; // same glyphs on the export canvas, which is not in the page
+};
+
 /** Prepares ctx for the box and returns where it lies on a W x H sheet: centre, size, angle in radians. */
 export function measureText(ctx, box, W, H) {
   const px = Math.max(1, box.size / 100 * Math.min(W, H)), lines = box.text.split('\n');
-  ctx.font = (FONTS[box.font] ?? FONTS.sans).replace('#', `${px}px`);
-  if ('lang' in ctx && globalThis.document) ctx.lang = document.documentElement.lang; // same glyphs on the export canvas, which is not in the page
+  setFont(ctx, box.font, px);
   const w = Math.max(px / 2, ...lines.map(l => ctx.measureText(l).width));
   return { x: box.x * W, y: box.y * H, w: w + px * 0.3, h: lines.length * px * LINE, angle: box.angle * Math.PI / 180, px, lines };
 }
@@ -45,5 +49,53 @@ export function drawTexts(ctx, boxes, W, H) {
     ctx.lineWidth = m.px * 0.08; ctx.strokeStyle = outlineFor(box.color); ctx.fillStyle = box.color;
     for (const how of ['strokeText', 'fillText']) m.lines.forEach((l, i) => { ctx.direction = RTL.test(l) ? 'rtl' : 'ltr'; ctx[how](l, 0, at(i)); });
     ctx.restore();
+  }
+}
+
+// ---------- a word that fills the sheet ----------
+
+const PAD = 0.06, INK = 200, GAP = 0.12; // margin as part of the shorter side, font size for measuring, space between lines as part of it
+
+/** Lines as [text, baseline] and the extent of their ink at font size INK. Capitals leave no room below, so lines are stacked by their ink. word: { text, font }. */
+function inkOf(ctx, { text, font }) {
+  ctx.save(); setFont(ctx, font, INK); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  let l = Infinity, r = -Infinity, h = -INK * GAP;
+  const lines = text.split('\n').filter(s => s.trim()).map(line => {
+    line = line.trim(); ctx.direction = RTL.test(line) ? 'rtl' : 'ltr';
+    const m = ctx.measureText(line), y = h + INK * GAP + m.actualBoundingBoxAscent;
+    l = Math.min(l, -m.actualBoundingBoxLeft); r = Math.max(r, m.actualBoundingBoxRight); h = y + m.actualBoundingBoxDescent;
+    return [line, y];
+  });
+  ctx.restore();
+  return { lines, l, w: Math.max(1, r - l), h: Math.max(1, h) };
+}
+
+/** Width / height of the sheet the word fills best. */
+export function wordAspect(ctx, word) {
+  if (!word.text.trim()) return 4 / 3;
+  const { w, h } = inkOf(ctx, word), fit = a => a * (1 - 2 * PAD) + 2 * PAD;
+  return Math.min(8, Math.max(1 / 8, w > h ? fit(w / h) : 1 / fit(h / w)));
+}
+
+/** Fills the letters with the current fillStyle, as large as a W x H sheet allows. */
+export function drawWord(ctx, word, W, H) {
+  if (!word.text.trim()) return;
+  const { lines, l, w, h } = inkOf(ctx, word), pad = 2 * PAD * Math.min(W, H), k = Math.min((W - pad) / w, (H - pad) / h);
+  ctx.save(); setFont(ctx, word.font, INK * k); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  for (const [line, y] of lines) {
+    ctx.direction = RTL.test(line) ? 'rtl' : 'ltr';
+    ctx.fillText(line, W / 2 - (l + w / 2) * k, H / 2 + (y - h / 2) * k);
+  }
+  ctx.restore();
+}
+
+/** Covers everything but the letters with a colour. In pieces, a second canvas of print size would take too much memory. */
+export function coverAround(ctx, word, color) {
+  const { width: W, height: H } = ctx.canvas, S = 2048, c = document.createElement('canvas'), piece = c.getContext('2d');
+  for (let y = 0; y < H; y += S) for (let x = 0; x < W; x += S) {
+    c.width = Math.min(S, W - x); c.height = Math.min(S, H - y); // also clears it
+    piece.fillStyle = color; piece.fillRect(0, 0, c.width, c.height);
+    piece.globalCompositeOperation = 'destination-out'; piece.translate(-x, -y); drawWord(piece, word, W, H);
+    ctx.drawImage(c, x, y);
   }
 }

@@ -1,7 +1,7 @@
 // Moving pictures for the guide. They run the real mosaic code on the eye from the empty sheet and on drawn stand-in photos.
-import { SUB, FEAT, boxMeans, layoutBlocks, splitBlocks, shrinkMeans, blockFeatures, matchTiles, meanRGB, pinnedBlocks, coverCrop, cellRect, paintPhoto, trace } from './core.js?v=88c65cfb';
-import { eyeColor } from './eye.js?v=88c65cfb';
-import { t, iso, num, pct } from './i18n.js?v=88c65cfb';
+import { SUB, FEAT, boxMeans, layoutBlocks, splitBlocks, shrinkMeans, blockFeatures, matchTiles, meanRGB, pinnedBlocks, coverCrop, cellRect, paintPhoto, trace } from './core.js?v=93f40e03';
+import { eyeColor } from './eye.js?v=93f40e03';
+import { t, iso, num, pct } from './i18n.js?v=93f40e03';
 
 const guide = document.getElementById('guide'), film = document.getElementById('film');
 const still = matchMedia('(prefers-reduced-motion: reduce)');

@@ -30,17 +30,17 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/zh/","description":"把一张图片变成马赛克：用你自己的照片，或用石块拼成罗马、拜占庭、立体主义或克里姆特风格。免费、无广告、无需上传，最大 A0。","inLanguage":"zh","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["无广告。没有横幅，没有跟踪器，没有水印。你只会看到自己的图片。","本地运行。所有计算都由你自己的设备在浏览器中完成，无需安装。","保护隐私。图片绝不会上传。页面还会让浏览器阻止任何传输。","功能强大。数百张照片、整个 ZIP 压缩包、多种大小的图块、倾斜的照片，唯一的限制是设备内存。","可直接打印。从 10 × 15 厘米的照片到 A0 海报，最高 300 dpi。","免费。无需注册，没有试用期，也没有付费版。","面部清晰。照片会以面部为中心，标记的区域用更小的拼块显示。","由你决定。更换单张照片、限制重复、移动裁剪位置，还可在马赛克上方或内部添加文字。","轻松分享。保存为 JPEG、PNG 或 PDF，也可存为 A4 拼接海报，或一个可缩放的 HTML 文件。","也支持 iPhone 照片。HEIC 在任何浏览器中都能打开，单张或 ZIP 压缩包均可。","用石块代替照片。把一张图片变成罗马、拜占庭、克里姆特、立体主义、高迪、伊斯兰或方形瓷砖风格的镶嵌画。"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/zh/","description":"把一张图片变成马赛克：用你自己的照片，或用石块拼成罗马、拜占庭、立体主义或克里姆特风格。免费、无广告、无需上传，最大 A0。","inLanguage":"zh","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["无广告。没有横幅，没有跟踪器，没有水印。你只会看到自己的图片。","本地运行。所有计算都由你自己的设备在浏览器中完成，无需安装。","保护隐私。图片绝不会上传。页面还会让浏览器阻止任何传输。","功能强大。数百张照片、整个 ZIP 压缩包、多种大小的图块、倾斜的照片，唯一的限制是设备内存。","可直接打印。从 10 × 15 厘米的照片到 A0 海报，最高 300 dpi。","免费。无需注册，没有试用期，也没有付费版。","面部清晰。照片会以面部为中心，标记的区域用更小的拼块显示。","由你决定。更换单张照片、限制重复、移动裁剪位置，还可在马赛克上方或内部添加文字。","轻松分享。保存为 JPEG、PNG 或 PDF，也可存为 A4 拼接海报，或一个可缩放的 HTML 文件。","也支持 iPhone 照片。HEIC 在任何浏览器中都能打开，单张或 ZIP 压缩包均可。","用石块代替照片。把一张图片变成罗马、拜占庭、克里姆特、立体主义、高迪、伊斯兰或方形瓷砖风格的镶嵌画。","用照片拼字。在纯色背景上写下名字或短词，字由你的照片拼成。"]}</script>
 <!-- /seo -->
-<link rel="icon" href="../icon.svg?v=88c65cfb">
-<link rel="stylesheet" href="../style.css?v=88c65cfb">
-<script type="module" src="../app.js?v=88c65cfb"></script>
+<link rel="icon" href="../icon.svg?v=93f40e03">
+<link rel="stylesheet" href="../style.css?v=93f40e03">
+<script type="module" src="../app.js?v=93f40e03"></script>
 </head>
-<body>
-<form id="panel" autocomplete="off">
-  <header>
+<body data-start>
+<section id="start">
+  <header id="top">
     <div class="top">
-      <h1><img src="../logo.svg?v=88c65cfb" alt="PhotoMosaic"> <span data-t="h1">免费制作照片马赛克</span></h1>
+      <h1><img src="../logo.svg?v=93f40e03" alt="PhotoMosaic"> <span data-t="h1">免费制作照片马赛克</span></h1>
       <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
     </div>
     <div class="top">
@@ -49,26 +49,55 @@
     </div>
     <a class="tell" href="../comments/" target="_blank" data-t="comments">评分与留言</a>
   </header>
+  <h2 data-t="modeAsk">你想制作什么？</h2>
+  <div id="modes">
+    <button type="button" value="photo"><img src="../mode-photo.jpg?v=93f40e03" alt="" width="800" height="600"><b data-t="mosaicPhoto">照片马赛克</b><span data-t="modePhoto">用你的许多照片拼成一张大图。需要一张主图和若干照片。</span></button>
+    <button type="button" value="stone"><img src="../mode-stone.jpg?v=93f40e03" alt="" width="800" height="600"><b data-t="mosaicStone">石材镶嵌画</b><span data-t="modeStone">把一张图片变成彩色石块，从罗马风格到高迪风格。只需要这一张图片。</span></button>
+    <button type="button" value="word"><img src="../mode-word.jpg?v=93f40e03" alt="" width="800" height="600"><b data-t="mosaicWord">照片拼字</b><span data-t="modeWord">在纯色背景上写一个名字或短词，字由你的照片拼成。只需要照片。</span></button>
+  </div>
+</section>
 
-  <label class="drop" id="mainDrop">
+<form id="panel" autocomplete="off">
+
+  <div id="mode">
+    <input type="hidden" id="mosaic" value="photo">
+    <img id="modeView" alt=""><p><span data-t="mosaic">马赛克类型</span> <b id="modeName"></b></p>
+    <button type="button" id="modeChange" data-t="modeChange">更改</button>
+  </div>
+
+  <label class="drop pic" id="mainDrop">
     <input type="file" id="mainFile" accept="image/*,.heic,.heif">
     <canvas id="mainThumb" width="1" height="1" hidden></canvas>
     <span id="mainLabel"></span>
   </label>
 
-  <fieldset>
-    <legend id="mosaicLabel" data-t="mosaic">马赛克类型</legend>
-    <div class="chips" role="radiogroup" aria-labelledby="mosaicLabel">
-      <label class="chip"><input type="radio" name="mosaic" value="photo" checked><span data-t="mosaicPhoto">照片</span></label><label class="chip"><input type="radio" name="mosaic" value="stone" id="mosaicStone"><span data-t="mosaicStone">石块</span></label>
+  <fieldset id="wordSet" hidden>
+    <legend data-t="wordText">词语或短文字</legend>
+    <textarea id="word" rows="2" maxlength="80" dir="auto" data-aria="wordText" aria-describedby="wordHint">LOVE</textarea>
+    <p id="wordHint" data-t="wordHint">短词效果最好。按回车键换行。</p>
+    <div class="row">
+      <label><span data-t="font">字体</span><select id="wordFont"></select></label>
+      <label class="swatch"><span data-t="wordBack">背景</span><input type="color" id="wordBack" value="#15171f"></label>
     </div>
-    <div id="stoneSet" hidden>
-      <label><span data-t="style">风格</span><select id="style"><option value="roman" data-t="style_roman">罗马</option><option value="byzantine" data-t="style_byzantine">拜占庭</option><option value="klimt" data-t="style_klimt">克里姆特</option><option value="cubist" data-t="style_cubist">立体主义</option><option value="gaudi" data-t="style_gaudi">高迪</option><option value="islamic" data-t="style_islamic">伊斯兰</option><option value="pool" data-t="style_pool">方形瓷砖</option></select></label>
-      <label><span><span data-t="stones">每行石块数</span> <output for="stones"></output></span><input type="range" id="stones" min="20" max="200" value="80"></label>
-      <label><span><span data-t="joint">接缝宽度</span> <output for="joint"></output></span><input type="range" id="joint" min="0" max="40" value="12"></label>
-      <label><span><span data-t="dye">风格色彩</span> <output for="dye"></output></span><input type="range" id="dye" min="0" max="100" value="75"></label>
-      <p id="stoneHint" data-t="stoneHint">不需要照片，只需主图。面部会使用更小的石块。你也可以在“面部与细节”中自行标记区域。</p>
-      <p id="stoneInfo"></p>
+    <div class="chips" role="radiogroup" aria-labelledby="wordEdge">
+      <span id="wordEdge" data-t="wordEdge">文字边缘</span>
+      <label class="chip"><input type="radio" name="edge" value="cut" checked><span data-t="wordCut">按轮廓裁切</span></label><label class="chip"><input type="radio" name="edge" value="whole" id="wordWhole"><span data-t="wordWhole">仅用完整照片</span></label>
     </div>
+    <p id="wordWholeHint" hidden data-t="wordWholeHint">边缘的照片不会被裁切，因此边缘呈阶梯状。适合粗体字和较多的每行拼块数。</p>
+    <div class="row">
+      <label><span><span data-t="wordTint">为照片着色</span> <output for="wordTint"></output></span><input type="range" id="wordTint" min="0" max="100" value="0"></label>
+      <label class="swatch"><span data-t="colour">颜色</span><input type="color" id="wordColor" value="#e9b52f"></label>
+    </div>
+  </fieldset>
+
+  <fieldset id="stoneSet" hidden>
+    <legend data-t="mosaicStone">石材镶嵌画</legend>
+    <label><span data-t="style">风格</span><select id="style"><option value="roman" data-t="style_roman">罗马</option><option value="byzantine" data-t="style_byzantine">拜占庭</option><option value="klimt" data-t="style_klimt">克里姆特</option><option value="cubist" data-t="style_cubist">立体主义</option><option value="gaudi" data-t="style_gaudi">高迪</option><option value="islamic" data-t="style_islamic">伊斯兰</option><option value="pool" data-t="style_pool">方形瓷砖</option></select></label>
+    <label><span><span data-t="stones">每行石块数</span> <output for="stones"></output></span><input type="range" id="stones" min="20" max="200" value="80"></label>
+    <label><span><span data-t="joint">接缝宽度</span> <output for="joint"></output></span><input type="range" id="joint" min="0" max="40" value="12"></label>
+    <label><span><span data-t="dye">风格色彩</span> <output for="dye"></output></span><input type="range" id="dye" min="0" max="100" value="75"></label>
+    <p id="stoneHint" data-t="stoneHint">不需要照片，只需主图。面部会使用更小的石块。你也可以在“面部与细节”中自行标记区域。</p>
+    <p id="stoneInfo"></p>
   </fieldset>
 
   <fieldset id="cropSet" hidden>
@@ -119,7 +148,7 @@
     <button type="button" id="unpin" hidden></button>
   </fieldset>
 
-  <fieldset>
+  <fieldset class="pic">
     <legend data-t="focus">面部与细节</legend>
     <label class="check"><input type="checkbox" id="focusOn" checked><span data-t="focusOn">用更小的拼块显示标记区域</span></label>
     <div id="focusEdit">
@@ -142,14 +171,14 @@
     <button type="button" id="unlock" hidden></button>
   </fieldset>
 
-  <fieldset class="photo">
+  <fieldset class="photo pic">
     <legend data-t="match">与主图匹配</legend>
     <label><span><span data-t="bright">亮度</span> <output for="bright"></output></span><input type="range" id="bright" min="0" max="100" value="80"></label>
     <label><span><span data-t="colour">颜色</span> <output for="colour"></output></span><input type="range" id="colour" min="0" max="100" value="0"></label>
     <label><span><span data-t="through">透出主图</span> <output for="through"></output></span><input type="range" id="through" min="0" max="100" value="50"></label>
   </fieldset>
 
-  <fieldset id="textSet">
+  <fieldset id="textSet" class="pic">
     <legend data-t="text">文字</legend>
     <button type="button" id="textAdd" data-t="textAdd">添加文字</button>
     <label id="textPickRow" hidden><span data-t="textPick">编辑文字</span><select id="textPick"></select></label>
@@ -247,11 +276,14 @@
   </section>
 
   <h3 data-t="hWhy">为什么选择 PhotoMosaic</h3>
-  <ul><li data-t="why1"><b>无广告。</b>没有横幅，没有跟踪器，没有水印。你只会看到自己的图片。</li><li data-t="why2"><b>本地运行。</b>所有计算都由你自己的设备在浏览器中完成，无需安装。</li><li data-t="why3"><b>保护隐私。</b>图片绝不会上传。页面还会让浏览器阻止任何传输。</li><li data-t="why4"><b>功能强大。</b>数百张照片、整个 ZIP 压缩包、多种大小的图块、倾斜的照片，唯一的限制是设备内存。</li><li data-t="why5"><b>可直接打印。</b>从 10 × 15 厘米的照片到 A0 海报，最高 300 dpi。</li><li data-t="why6"><b>免费。</b>无需注册，没有试用期，也没有付费版。</li><li data-t="why7"><b>面部清晰。</b>照片会以面部为中心，标记的区域用更小的拼块显示。</li><li data-t="why8"><b>由你决定。</b>更换单张照片、限制重复、移动裁剪位置，还可在马赛克上方或内部添加文字。</li><li data-t="why9"><b>轻松分享。</b>保存为 JPEG、PNG 或 PDF，也可存为 A4 拼接海报，或一个可缩放的 HTML 文件。</li><li data-t="why10"><b>也支持 iPhone 照片。</b>HEIC 在任何浏览器中都能打开，单张或 ZIP 压缩包均可。</li><li data-t="why11"><b>用石块代替照片。</b>把一张图片变成罗马、拜占庭、克里姆特、立体主义、高迪、伊斯兰或方形瓷砖风格的镶嵌画。</li></ul>
+  <ul><li data-t="why1"><b>无广告。</b>没有横幅，没有跟踪器，没有水印。你只会看到自己的图片。</li><li data-t="why2"><b>本地运行。</b>所有计算都由你自己的设备在浏览器中完成，无需安装。</li><li data-t="why3"><b>保护隐私。</b>图片绝不会上传。页面还会让浏览器阻止任何传输。</li><li data-t="why4"><b>功能强大。</b>数百张照片、整个 ZIP 压缩包、多种大小的图块、倾斜的照片，唯一的限制是设备内存。</li><li data-t="why5"><b>可直接打印。</b>从 10 × 15 厘米的照片到 A0 海报，最高 300 dpi。</li><li data-t="why6"><b>免费。</b>无需注册，没有试用期，也没有付费版。</li><li data-t="why7"><b>面部清晰。</b>照片会以面部为中心，标记的区域用更小的拼块显示。</li><li data-t="why8"><b>由你决定。</b>更换单张照片、限制重复、移动裁剪位置，还可在马赛克上方或内部添加文字。</li><li data-t="why9"><b>轻松分享。</b>保存为 JPEG、PNG 或 PDF，也可存为 A4 拼接海报，或一个可缩放的 HTML 文件。</li><li data-t="why10"><b>也支持 iPhone 照片。</b>HEIC 在任何浏览器中都能打开，单张或 ZIP 压缩包均可。</li><li data-t="why11"><b>用石块代替照片。</b>把一张图片变成罗马、拜占庭、克里姆特、立体主义、高迪、伊斯兰或方形瓷砖风格的镶嵌画。</li><li data-t="why12"><b>用照片拼字。</b>在纯色背景上写下名字或短词，字由你的照片拼成。</li></ul>
 
   <h3 data-t="hStone">石块镶嵌画</h3>
-  <p data-t="dStone">选择“石块”，无需任何照片即可把主图变成古典镶嵌画。风格决定石块的形状、图案和色彩：</p>
+  <p data-t="dStone">选择“石材镶嵌画”，无需任何照片即可把主图变成古典镶嵌画。风格决定石块的形状、图案和色彩：</p>
   <ul><li data-t="d_roman"><b>罗马。</b>大地色的小石块，沿轮廓成行排列。</li><li data-t="d_byzantine"><b>拜占庭。</b>色彩浓郁、微微闪光的玻璃，平静的背景会变成金色。</li><li data-t="d_klimt"><b>克里姆特。</b>金色矩形，饰有螺旋、眼睛和三角形，面部保留原有色彩。</li><li data-t="d_cubist"><b>立体主义。</b>色调柔和的大块棱角平面，如毕加索和布拉克的时代。</li><li data-t="d_gaudi"><b>高迪。</b>色彩鲜艳的碎釉瓷砖配白色接缝，如奎尔公园。</li><li data-t="d_islamic"><b>伊斯兰。</b>绿松石色、钴蓝色和赭石色的八角星与十字。</li><li data-t="d_pool"><b>方形瓷砖。</b>整齐排列的光亮瓷砖，如游泳池。</li></ul>
+
+  <h3 data-t="mosaicWord">照片拼字</h3>
+  <p data-t="dWord">选择“照片拼字”，输入名字或短词，再添加照片。照片组成文字，背景保持纯色。文字可以按轮廓清晰裁切，也可以只用完整照片拼成。</p>
 
   <h3 data-t="hSet">主要设置</h3>
   <dl>

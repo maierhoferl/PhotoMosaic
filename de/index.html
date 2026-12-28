@@ -30,17 +30,17 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/de/","description":"Mach aus einem Bild ein Mosaik: aus deinen Fotos oder aus Steinen, römisch, byzantinisch, kubistisch oder wie Klimt. Kostenlos, ohne Werbung und Upload.","inLanguage":"de","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["Werbefrei. Keine Banner, keine Tracker, kein Wasserzeichen. Du siehst deine Bilder und sonst nichts.","Lokal. Dein eigenes Gerät rechnet, direkt im Browser. Du musst nichts installieren.","Privat. Deine Bilder werden nie hochgeladen. Die Seite weist den Browser sogar an, jede Übertragung zu blockieren.","Leistungsstark. Hunderte Fotos, ganze ZIP-Archive, gemischte Blockgrößen, gekippte Abzüge. Die Grenze setzt nur der Speicher deines Geräts.","Druckfertig. Vom Abzug in 10 × 15 cm bis zum A0-Poster, mit bis zu 300 dpi.","Kostenlos. Kein Konto, keine Testphase, keine Bezahlversion.","Klare Gesichter. Fotos werden auf Gesichter zentriert, und markierte Bereiche erscheinen in kleineren Kacheln.","Du bestimmst. Einzelne Fotos tauschen, Wiederholungen begrenzen, Ausschnitte verschieben und Text über oder in das Mosaik setzen.","Leicht zu teilen. Speichern als JPEG, PNG oder PDF, als Poster auf A4-Blättern oder als eine HTML-Datei zum Hineinzoomen.","Auch für iPhone-Fotos. HEIC öffnet sich in jedem Browser, einzeln oder aus einer ZIP-Datei.","Steine statt Fotos. Mach aus einem Bild ein Mosaik im römischen, byzantinischen, kubistischen oder islamischen Stil, wie Klimt, wie Gaudí oder aus quadratischen Fliesen."]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/de/","description":"Mach aus einem Bild ein Mosaik: aus deinen Fotos oder aus Steinen, römisch, byzantinisch, kubistisch oder wie Klimt. Kostenlos, ohne Werbung und Upload.","inLanguage":"de","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["Werbefrei. Keine Banner, keine Tracker, kein Wasserzeichen. Du siehst deine Bilder und sonst nichts.","Lokal. Dein eigenes Gerät rechnet, direkt im Browser. Du musst nichts installieren.","Privat. Deine Bilder werden nie hochgeladen. Die Seite weist den Browser sogar an, jede Übertragung zu blockieren.","Leistungsstark. Hunderte Fotos, ganze ZIP-Archive, gemischte Blockgrößen, gekippte Abzüge. Die Grenze setzt nur der Speicher deines Geräts.","Druckfertig. Vom Abzug in 10 × 15 cm bis zum A0-Poster, mit bis zu 300 dpi.","Kostenlos. Kein Konto, keine Testphase, keine Bezahlversion.","Klare Gesichter. Fotos werden auf Gesichter zentriert, und markierte Bereiche erscheinen in kleineren Kacheln.","Du bestimmst. Einzelne Fotos tauschen, Wiederholungen begrenzen, Ausschnitte verschieben und Text über oder in das Mosaik setzen.","Leicht zu teilen. Speichern als JPEG, PNG oder PDF, als Poster auf A4-Blättern oder als eine HTML-Datei zum Hineinzoomen.","Auch für iPhone-Fotos. HEIC öffnet sich in jedem Browser, einzeln oder aus einer ZIP-Datei.","Steine statt Fotos. Mach aus einem Bild ein Mosaik im römischen, byzantinischen, kubistischen oder islamischen Stil, wie Klimt, wie Gaudí oder aus quadratischen Fliesen.","Wörter aus Fotos. Schreib einen Namen oder ein kurzes Wort auf einfarbigen Hintergrund, mit Buchstaben aus deinen Fotos."]}</script>
 <!-- /seo -->
-<link rel="icon" href="../icon.svg?v=88c65cfb">
-<link rel="stylesheet" href="../style.css?v=88c65cfb">
-<script type="module" src="../app.js?v=88c65cfb"></script>
+<link rel="icon" href="../icon.svg?v=93f40e03">
+<link rel="stylesheet" href="../style.css?v=93f40e03">
+<script type="module" src="../app.js?v=93f40e03"></script>
 </head>
-<body>
-<form id="panel" autocomplete="off">
-  <header>
+<body data-start>
+<section id="start">
+  <header id="top">
     <div class="top">
-      <h1><img src="../logo.svg?v=88c65cfb" alt="PhotoMosaic"> <span data-t="h1">Fotomosaik kostenlos erstellen</span></h1>
+      <h1><img src="../logo.svg?v=93f40e03" alt="PhotoMosaic"> <span data-t="h1">Fotomosaik kostenlos erstellen</span></h1>
       <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
     </div>
     <div class="top">
@@ -49,26 +49,55 @@
     </div>
     <a class="tell" href="../comments/" target="_blank" data-t="comments">Bewertungen und Kommentare</a>
   </header>
+  <h2 data-t="modeAsk">Was möchtest du machen?</h2>
+  <div id="modes">
+    <button type="button" value="photo"><img src="../mode-photo.jpg?v=93f40e03" alt="" width="800" height="600"><b data-t="mosaicPhoto">Fotomosaik</b><span data-t="modePhoto">Viele deiner Fotos ergeben zusammen ein großes Bild. Du brauchst ein Hauptbild und Fotos.</span></button>
+    <button type="button" value="stone"><img src="../mode-stone.jpg?v=93f40e03" alt="" width="800" height="600"><b data-t="mosaicStone">Steinmosaik</b><span data-t="modeStone">Ein Bild wird zu farbigen Steinen, von römisch bis Gaudí. Du brauchst nur dieses Bild.</span></button>
+    <button type="button" value="word"><img src="../mode-word.jpg?v=93f40e03" alt="" width="800" height="600"><b data-t="mosaicWord">Wort aus Fotos</b><span data-t="modeWord">Ein Name oder kurzes Wort auf einfarbigem Hintergrund, die Buchstaben bestehen aus deinen Fotos. Du brauchst nur Fotos.</span></button>
+  </div>
+</section>
 
-  <label class="drop" id="mainDrop">
+<form id="panel" autocomplete="off">
+
+  <div id="mode">
+    <input type="hidden" id="mosaic" value="photo">
+    <img id="modeView" alt=""><p><span data-t="mosaic">Art des Mosaiks</span> <b id="modeName"></b></p>
+    <button type="button" id="modeChange" data-t="modeChange">Ändern</button>
+  </div>
+
+  <label class="drop pic" id="mainDrop">
     <input type="file" id="mainFile" accept="image/*,.heic,.heif">
     <canvas id="mainThumb" width="1" height="1" hidden></canvas>
     <span id="mainLabel"></span>
   </label>
 
-  <fieldset>
-    <legend id="mosaicLabel" data-t="mosaic">Art des Mosaiks</legend>
-    <div class="chips" role="radiogroup" aria-labelledby="mosaicLabel">
-      <label class="chip"><input type="radio" name="mosaic" value="photo" checked><span data-t="mosaicPhoto">Fotos</span></label><label class="chip"><input type="radio" name="mosaic" value="stone" id="mosaicStone"><span data-t="mosaicStone">Steine</span></label>
+  <fieldset id="wordSet" hidden>
+    <legend data-t="wordText">Wort oder kurzer Text</legend>
+    <textarea id="word" rows="2" maxlength="80" dir="auto" data-aria="wordText" aria-describedby="wordHint">LOVE</textarea>
+    <p id="wordHint" data-t="wordHint">Kurze Wörter wirken am besten. Die Eingabetaste beginnt eine neue Zeile.</p>
+    <div class="row">
+      <label><span data-t="font">Schrift</span><select id="wordFont"></select></label>
+      <label class="swatch"><span data-t="wordBack">Hintergrund</span><input type="color" id="wordBack" value="#15171f"></label>
     </div>
-    <div id="stoneSet" hidden>
-      <label><span data-t="style">Stil</span><select id="style"><option value="roman" data-t="style_roman">Römisch</option><option value="byzantine" data-t="style_byzantine">Byzantinisch</option><option value="klimt" data-t="style_klimt">Klimt</option><option value="cubist" data-t="style_cubist">Kubistisch</option><option value="gaudi" data-t="style_gaudi">Gaudí</option><option value="islamic" data-t="style_islamic">Islamisch</option><option value="pool" data-t="style_pool">Quadratische Fliesen</option></select></label>
-      <label><span><span data-t="stones">Steine pro Reihe</span> <output for="stones"></output></span><input type="range" id="stones" min="20" max="200" value="80"></label>
-      <label><span><span data-t="joint">Breite der Fugen</span> <output for="joint"></output></span><input type="range" id="joint" min="0" max="40" value="12"></label>
-      <label><span><span data-t="dye">Farben des Stils</span> <output for="dye"></output></span><input type="range" id="dye" min="0" max="100" value="75"></label>
-      <p id="stoneHint" data-t="stoneHint">Braucht keine Fotos, nur das Hauptbild. Gesichter bekommen kleinere Steine. Unter „Gesichter und Details“ kannst du die Bereiche selbst markieren.</p>
-      <p id="stoneInfo"></p>
+    <div class="chips" role="radiogroup" aria-labelledby="wordEdge">
+      <span id="wordEdge" data-t="wordEdge">Kanten der Buchstaben</span>
+      <label class="chip"><input type="radio" name="edge" value="cut" checked><span data-t="wordCut">Scharf geschnitten</span></label><label class="chip"><input type="radio" name="edge" value="whole" id="wordWhole"><span data-t="wordWhole">Nur ganze Fotos</span></label>
     </div>
+    <p id="wordWholeHint" hidden data-t="wordWholeHint">Kein Foto wird an den Kanten beschnitten, sie werden dadurch stufig. Am besten mit fetter Schrift und vielen Kacheln pro Reihe.</p>
+    <div class="row">
+      <label><span><span data-t="wordTint">Fotos einfärben</span> <output for="wordTint"></output></span><input type="range" id="wordTint" min="0" max="100" value="0"></label>
+      <label class="swatch"><span data-t="colour">Farbe</span><input type="color" id="wordColor" value="#e9b52f"></label>
+    </div>
+  </fieldset>
+
+  <fieldset id="stoneSet" hidden>
+    <legend data-t="mosaicStone">Steinmosaik</legend>
+    <label><span data-t="style">Stil</span><select id="style"><option value="roman" data-t="style_roman">Römisch</option><option value="byzantine" data-t="style_byzantine">Byzantinisch</option><option value="klimt" data-t="style_klimt">Klimt</option><option value="cubist" data-t="style_cubist">Kubistisch</option><option value="gaudi" data-t="style_gaudi">Gaudí</option><option value="islamic" data-t="style_islamic">Islamisch</option><option value="pool" data-t="style_pool">Quadratische Fliesen</option></select></label>
+    <label><span><span data-t="stones">Steine pro Reihe</span> <output for="stones"></output></span><input type="range" id="stones" min="20" max="200" value="80"></label>
+    <label><span><span data-t="joint">Breite der Fugen</span> <output for="joint"></output></span><input type="range" id="joint" min="0" max="40" value="12"></label>
+    <label><span><span data-t="dye">Farben des Stils</span> <output for="dye"></output></span><input type="range" id="dye" min="0" max="100" value="75"></label>
+    <p id="stoneHint" data-t="stoneHint">Braucht keine Fotos, nur das Hauptbild. Gesichter bekommen kleinere Steine. Unter „Gesichter und Details“ kannst du die Bereiche selbst markieren.</p>
+    <p id="stoneInfo"></p>
   </fieldset>
 
   <fieldset id="cropSet" hidden>
@@ -119,7 +148,7 @@
     <button type="button" id="unpin" hidden></button>
   </fieldset>
 
-  <fieldset>
+  <fieldset class="pic">
     <legend data-t="focus">Gesichter und Details</legend>
     <label class="check"><input type="checkbox" id="focusOn" checked><span data-t="focusOn">Markierte Bereiche mit kleineren Kacheln zeigen</span></label>
     <div id="focusEdit">
@@ -142,14 +171,14 @@
     <button type="button" id="unlock" hidden></button>
   </fieldset>
 
-  <fieldset class="photo">
+  <fieldset class="photo pic">
     <legend data-t="match">Anpassung ans Hauptbild</legend>
     <label><span><span data-t="bright">Helligkeit</span> <output for="bright"></output></span><input type="range" id="bright" min="0" max="100" value="80"></label>
     <label><span><span data-t="colour">Farbe</span> <output for="colour"></output></span><input type="range" id="colour" min="0" max="100" value="0"></label>
     <label><span><span data-t="through">Hauptbild durchscheinen</span> <output for="through"></output></span><input type="range" id="through" min="0" max="100" value="50"></label>
   </fieldset>
 
-  <fieldset id="textSet">
+  <fieldset id="textSet" class="pic">
     <legend data-t="text">Text</legend>
     <button type="button" id="textAdd" data-t="textAdd">Text hinzufügen</button>
     <label id="textPickRow" hidden><span data-t="textPick">Text bearbeiten</span><select id="textPick"></select></label>
@@ -247,11 +276,14 @@
   </section>
 
   <h3 data-t="hWhy">Warum PhotoMosaic</h3>
-  <ul><li data-t="why1"><b>Werbefrei.</b> Keine Banner, keine Tracker, kein Wasserzeichen. Du siehst deine Bilder und sonst nichts.</li><li data-t="why2"><b>Lokal.</b> Dein eigenes Gerät rechnet, direkt im Browser. Du musst nichts installieren.</li><li data-t="why3"><b>Privat.</b> Deine Bilder werden nie hochgeladen. Die Seite weist den Browser sogar an, jede Übertragung zu blockieren.</li><li data-t="why4"><b>Leistungsstark.</b> Hunderte Fotos, ganze ZIP-Archive, gemischte Blockgrößen, gekippte Abzüge. Die Grenze setzt nur der Speicher deines Geräts.</li><li data-t="why5"><b>Druckfertig.</b> Vom Abzug in 10 × 15 cm bis zum A0-Poster, mit bis zu 300 dpi.</li><li data-t="why6"><b>Kostenlos.</b> Kein Konto, keine Testphase, keine Bezahlversion.</li><li data-t="why7"><b>Klare Gesichter.</b> Fotos werden auf Gesichter zentriert, und markierte Bereiche erscheinen in kleineren Kacheln.</li><li data-t="why8"><b>Du bestimmst.</b> Einzelne Fotos tauschen, Wiederholungen begrenzen, Ausschnitte verschieben und Text über oder in das Mosaik setzen.</li><li data-t="why9"><b>Leicht zu teilen.</b> Speichern als JPEG, PNG oder PDF, als Poster auf A4-Blättern oder als eine HTML-Datei zum Hineinzoomen.</li><li data-t="why10"><b>Auch für iPhone-Fotos.</b> HEIC öffnet sich in jedem Browser, einzeln oder aus einer ZIP-Datei.</li><li data-t="why11"><b>Steine statt Fotos.</b> Mach aus einem Bild ein Mosaik im römischen, byzantinischen, kubistischen oder islamischen Stil, wie Klimt, wie Gaudí oder aus quadratischen Fliesen.</li></ul>
+  <ul><li data-t="why1"><b>Werbefrei.</b> Keine Banner, keine Tracker, kein Wasserzeichen. Du siehst deine Bilder und sonst nichts.</li><li data-t="why2"><b>Lokal.</b> Dein eigenes Gerät rechnet, direkt im Browser. Du musst nichts installieren.</li><li data-t="why3"><b>Privat.</b> Deine Bilder werden nie hochgeladen. Die Seite weist den Browser sogar an, jede Übertragung zu blockieren.</li><li data-t="why4"><b>Leistungsstark.</b> Hunderte Fotos, ganze ZIP-Archive, gemischte Blockgrößen, gekippte Abzüge. Die Grenze setzt nur der Speicher deines Geräts.</li><li data-t="why5"><b>Druckfertig.</b> Vom Abzug in 10 × 15 cm bis zum A0-Poster, mit bis zu 300 dpi.</li><li data-t="why6"><b>Kostenlos.</b> Kein Konto, keine Testphase, keine Bezahlversion.</li><li data-t="why7"><b>Klare Gesichter.</b> Fotos werden auf Gesichter zentriert, und markierte Bereiche erscheinen in kleineren Kacheln.</li><li data-t="why8"><b>Du bestimmst.</b> Einzelne Fotos tauschen, Wiederholungen begrenzen, Ausschnitte verschieben und Text über oder in das Mosaik setzen.</li><li data-t="why9"><b>Leicht zu teilen.</b> Speichern als JPEG, PNG oder PDF, als Poster auf A4-Blättern oder als eine HTML-Datei zum Hineinzoomen.</li><li data-t="why10"><b>Auch für iPhone-Fotos.</b> HEIC öffnet sich in jedem Browser, einzeln oder aus einer ZIP-Datei.</li><li data-t="why11"><b>Steine statt Fotos.</b> Mach aus einem Bild ein Mosaik im römischen, byzantinischen, kubistischen oder islamischen Stil, wie Klimt, wie Gaudí oder aus quadratischen Fliesen.</li><li data-t="why12"><b>Wörter aus Fotos.</b> Schreib einen Namen oder ein kurzes Wort auf einfarbigen Hintergrund, mit Buchstaben aus deinen Fotos.</li></ul>
 
   <h3 data-t="hStone">Mosaike aus Steinen</h3>
-  <p data-t="dStone">Wähle „Steine“, um aus dem Hauptbild ein klassisches Mosaik ganz ohne Fotos zu machen. Der Stil bestimmt Form, Muster und Farben der Steine:</p>
+  <p data-t="dStone">Wähle „Steinmosaik“, um aus dem Hauptbild ein klassisches Mosaik ganz ohne Fotos zu machen. Der Stil bestimmt Form, Muster und Farben der Steine:</p>
   <ul><li data-t="d_roman"><b>Römisch.</b> Kleine Steine in Erdfarben, in Reihen entlang der Konturen gelegt.</li><li data-t="d_byzantine"><b>Byzantinisch.</b> Schimmerndes Glas in tiefen Farben. Ein ruhiger Hintergrund wird zu Gold.</li><li data-t="d_klimt"><b>Klimt.</b> Goldene Rechtecke mit Spiralen, Augen und Dreiecken. Gesichter behalten ihre eigenen Farben.</li><li data-t="d_cubist"><b>Kubistisch.</b> Große kantige Flächen in gedämpften Farben, wie zur Zeit von Picasso und Braque.</li><li data-t="d_gaudi"><b>Gaudí.</b> Zerbrochene, bunt glasierte Fliesen mit weißen Fugen, wie im Park Güell.</li><li data-t="d_islamic"><b>Islamisch.</b> Achtzackige Sterne und Kreuze in Türkis, Kobaltblau und Ocker.</li><li data-t="d_pool"><b>Quadratische Fliesen.</b> Ein gleichmäßiges Raster glänzender Fliesen, wie im Schwimmbad.</li></ul>
+
+  <h3 data-t="mosaicWord">Wort aus Fotos</h3>
+  <p data-t="dWord">Wähle „Wort aus Fotos“, gib einen Namen oder ein kurzes Wort ein und füge Fotos hinzu. Die Fotos bilden die Buchstaben, der Hintergrund bleibt einfarbig. Die Buchstaben sind entweder scharf geschnitten oder bestehen nur aus ganzen Fotos.</p>
 
   <h3 data-t="hSet">Die wichtigsten Einstellungen</h3>
   <dl>

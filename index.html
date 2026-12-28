@@ -30,17 +30,17 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/","description":"Turn a picture into a mosaic: from your own photos, or from stones in Roman, Byzantine, Klimt or Cubist style. Free, no ads, no upload, up to A0.","inLanguage":"en","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["Ad-free. No banners, no trackers, no watermark. You see your pictures and nothing else.","Local. Your own device does all the computing, right in the browser. Nothing to install.","Private. Your pictures are never uploaded. The page even tells the browser to block every transfer.","Powerful. Hundreds of photos, whole ZIP archives, mixed block sizes, tilted prints. Only your device's memory sets the limit.","Ready to print. From a 10 × 15 cm print to an A0 poster, at up to 300 dpi.","Free. No account, no trial period, no paid version.","Clear faces. Photos are centred on faces, and areas you mark appear in smaller tiles.","Your choice. Swap single photos, limit repeats, move any crop, and add text over or in the mosaic.","Easy to share. Save as JPEG, PNG or PDF, as a poster on A4 sheets, or as one HTML file to zoom into.","Made for iPhone photos too. HEIC opens in every browser, one by one or from a ZIP file.","Stones instead of photos. Turn one picture into a Roman, Byzantine, Klimt, Cubist, Gaudí, Islamic or square-tile mosaic."]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/","description":"Turn a picture into a mosaic: from your own photos, or from stones in Roman, Byzantine, Klimt or Cubist style. Free, no ads, no upload, up to A0.","inLanguage":"en","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["Ad-free. No banners, no trackers, no watermark. You see your pictures and nothing else.","Local. Your own device does all the computing, right in the browser. Nothing to install.","Private. Your pictures are never uploaded. The page even tells the browser to block every transfer.","Powerful. Hundreds of photos, whole ZIP archives, mixed block sizes, tilted prints. Only your device's memory sets the limit.","Ready to print. From a 10 × 15 cm print to an A0 poster, at up to 300 dpi.","Free. No account, no trial period, no paid version.","Clear faces. Photos are centred on faces, and areas you mark appear in smaller tiles.","Your choice. Swap single photos, limit repeats, move any crop, and add text over or in the mosaic.","Easy to share. Save as JPEG, PNG or PDF, as a poster on A4 sheets, or as one HTML file to zoom into.","Made for iPhone photos too. HEIC opens in every browser, one by one or from a ZIP file.","Stones instead of photos. Turn one picture into a Roman, Byzantine, Klimt, Cubist, Gaudí, Islamic or square-tile mosaic.","Words made of photos. Write a name or a short word on a plain background, with letters made of your photos."]}</script>
 <!-- /seo -->
-<link rel="icon" href="icon.svg?v=88c65cfb">
-<link rel="stylesheet" href="style.css?v=88c65cfb">
-<script type="module" src="app.js?v=88c65cfb"></script>
+<link rel="icon" href="icon.svg?v=93f40e03">
+<link rel="stylesheet" href="style.css?v=93f40e03">
+<script type="module" src="app.js?v=93f40e03"></script>
 </head>
-<body>
-<form id="panel" autocomplete="off">
-  <header>
+<body data-start>
+<section id="start">
+  <header id="top">
     <div class="top">
-      <h1><img src="logo.svg?v=88c65cfb" alt="PhotoMosaic"> <span data-t="h1">Free photo mosaic maker</span></h1>
+      <h1><img src="logo.svg?v=93f40e03" alt="PhotoMosaic"> <span data-t="h1">Free photo mosaic maker</span></h1>
       <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
     </div>
     <div class="top">
@@ -49,26 +49,55 @@
     </div>
     <a class="tell" href="comments/" target="_blank" data-t="comments">Ratings and comments</a>
   </header>
+  <h2 data-t="modeAsk">What do you want to make?</h2>
+  <div id="modes">
+    <button type="button" value="photo"><img src="mode-photo.jpg?v=93f40e03" alt="" width="800" height="600"><b data-t="mosaicPhoto">Photo mosaic</b><span data-t="modePhoto">Many of your photos together form one large picture. You need a main picture and photos.</span></button>
+    <button type="button" value="stone"><img src="mode-stone.jpg?v=93f40e03" alt="" width="800" height="600"><b data-t="mosaicStone">Stone mosaic</b><span data-t="modeStone">One picture turns into coloured stones, from Roman to Gaudí. You only need that picture.</span></button>
+    <button type="button" value="word"><img src="mode-word.jpg?v=93f40e03" alt="" width="800" height="600"><b data-t="mosaicWord">Word made of photos</b><span data-t="modeWord">A name or short word on a plain background, with letters made of your photos. You only need photos.</span></button>
+  </div>
+</section>
 
-  <label class="drop" id="mainDrop">
+<form id="panel" autocomplete="off">
+
+  <div id="mode">
+    <input type="hidden" id="mosaic" value="photo">
+    <img id="modeView" alt=""><p><span data-t="mosaic">Kind of mosaic</span> <b id="modeName"></b></p>
+    <button type="button" id="modeChange" data-t="modeChange">Change</button>
+  </div>
+
+  <label class="drop pic" id="mainDrop">
     <input type="file" id="mainFile" accept="image/*,.heic,.heif">
     <canvas id="mainThumb" width="1" height="1" hidden></canvas>
     <span id="mainLabel"></span>
   </label>
 
-  <fieldset>
-    <legend id="mosaicLabel" data-t="mosaic">Kind of mosaic</legend>
-    <div class="chips" role="radiogroup" aria-labelledby="mosaicLabel">
-      <label class="chip"><input type="radio" name="mosaic" value="photo" checked><span data-t="mosaicPhoto">Photos</span></label><label class="chip"><input type="radio" name="mosaic" value="stone" id="mosaicStone"><span data-t="mosaicStone">Stones</span></label>
+  <fieldset id="wordSet" hidden>
+    <legend data-t="wordText">Word or short text</legend>
+    <textarea id="word" rows="2" maxlength="80" dir="auto" data-aria="wordText" aria-describedby="wordHint">LOVE</textarea>
+    <p id="wordHint" data-t="wordHint">Short words work best. Enter starts a new line.</p>
+    <div class="row">
+      <label><span data-t="font">Font</span><select id="wordFont"></select></label>
+      <label class="swatch"><span data-t="wordBack">Background</span><input type="color" id="wordBack" value="#15171f"></label>
     </div>
-    <div id="stoneSet" hidden>
-      <label><span data-t="style">Style</span><select id="style"><option value="roman" data-t="style_roman">Roman</option><option value="byzantine" data-t="style_byzantine">Byzantine</option><option value="klimt" data-t="style_klimt">Klimt</option><option value="cubist" data-t="style_cubist">Cubist</option><option value="gaudi" data-t="style_gaudi">Gaudí</option><option value="islamic" data-t="style_islamic">Islamic</option><option value="pool" data-t="style_pool">Square tiles</option></select></label>
-      <label><span><span data-t="stones">Stones per row</span> <output for="stones"></output></span><input type="range" id="stones" min="20" max="200" value="80"></label>
-      <label><span><span data-t="joint">Width of the joints</span> <output for="joint"></output></span><input type="range" id="joint" min="0" max="40" value="12"></label>
-      <label><span><span data-t="dye">Colours of the style</span> <output for="dye"></output></span><input type="range" id="dye" min="0" max="100" value="75"></label>
-      <p id="stoneHint" data-t="stoneHint">Needs no photos, only the main picture. Faces get smaller stones. Under “Faces and details” you can mark the areas yourself.</p>
-      <p id="stoneInfo"></p>
+    <div class="chips" role="radiogroup" aria-labelledby="wordEdge">
+      <span id="wordEdge" data-t="wordEdge">Edges of the letters</span>
+      <label class="chip"><input type="radio" name="edge" value="cut" checked><span data-t="wordCut">Cut to shape</span></label><label class="chip"><input type="radio" name="edge" value="whole" id="wordWhole"><span data-t="wordWhole">Whole photos only</span></label>
     </div>
+    <p id="wordWholeHint" hidden data-t="wordWholeHint">No photo is cut at the edges, so they are stepped. Works best with a bold font and many tiles per row.</p>
+    <div class="row">
+      <label><span><span data-t="wordTint">Tint photos</span> <output for="wordTint"></output></span><input type="range" id="wordTint" min="0" max="100" value="0"></label>
+      <label class="swatch"><span data-t="colour">Colour</span><input type="color" id="wordColor" value="#e9b52f"></label>
+    </div>
+  </fieldset>
+
+  <fieldset id="stoneSet" hidden>
+    <legend data-t="mosaicStone">Stone mosaic</legend>
+    <label><span data-t="style">Style</span><select id="style"><option value="roman" data-t="style_roman">Roman</option><option value="byzantine" data-t="style_byzantine">Byzantine</option><option value="klimt" data-t="style_klimt">Klimt</option><option value="cubist" data-t="style_cubist">Cubist</option><option value="gaudi" data-t="style_gaudi">Gaudí</option><option value="islamic" data-t="style_islamic">Islamic</option><option value="pool" data-t="style_pool">Square tiles</option></select></label>
+    <label><span><span data-t="stones">Stones per row</span> <output for="stones"></output></span><input type="range" id="stones" min="20" max="200" value="80"></label>
+    <label><span><span data-t="joint">Width of the joints</span> <output for="joint"></output></span><input type="range" id="joint" min="0" max="40" value="12"></label>
+    <label><span><span data-t="dye">Colours of the style</span> <output for="dye"></output></span><input type="range" id="dye" min="0" max="100" value="75"></label>
+    <p id="stoneHint" data-t="stoneHint">Needs no photos, only the main picture. Faces get smaller stones. Under “Faces and details” you can mark the areas yourself.</p>
+    <p id="stoneInfo"></p>
   </fieldset>
 
   <fieldset id="cropSet" hidden>
@@ -119,7 +148,7 @@
     <button type="button" id="unpin" hidden></button>
   </fieldset>
 
-  <fieldset>
+  <fieldset class="pic">
     <legend data-t="focus">Faces and details</legend>
     <label class="check"><input type="checkbox" id="focusOn" checked><span data-t="focusOn">Show marked areas in smaller tiles</span></label>
     <div id="focusEdit">
@@ -142,14 +171,14 @@
     <button type="button" id="unlock" hidden></button>
   </fieldset>
 
-  <fieldset class="photo">
+  <fieldset class="photo pic">
     <legend data-t="match">Match to main picture</legend>
     <label><span><span data-t="bright">Brightness</span> <output for="bright"></output></span><input type="range" id="bright" min="0" max="100" value="80"></label>
     <label><span><span data-t="colour">Colour</span> <output for="colour"></output></span><input type="range" id="colour" min="0" max="100" value="0"></label>
     <label><span><span data-t="through">Main picture shows through</span> <output for="through"></output></span><input type="range" id="through" min="0" max="100" value="50"></label>
   </fieldset>
 
-  <fieldset id="textSet">
+  <fieldset id="textSet" class="pic">
     <legend data-t="text">Text</legend>
     <button type="button" id="textAdd" data-t="textAdd">Add text</button>
     <label id="textPickRow" hidden><span data-t="textPick">Edit text</span><select id="textPick"></select></label>
@@ -247,11 +276,14 @@
   </section>
 
   <h3 data-t="hWhy">Why PhotoMosaic</h3>
-  <ul><li data-t="why1"><b>Ad-free.</b> No banners, no trackers, no watermark. You see your pictures and nothing else.</li><li data-t="why2"><b>Local.</b> Your own device does all the computing, right in the browser. Nothing to install.</li><li data-t="why3"><b>Private.</b> Your pictures are never uploaded. The page even tells the browser to block every transfer.</li><li data-t="why4"><b>Powerful.</b> Hundreds of photos, whole ZIP archives, mixed block sizes, tilted prints. Only your device's memory sets the limit.</li><li data-t="why5"><b>Ready to print.</b> From a 10 × 15 cm print to an A0 poster, at up to 300 dpi.</li><li data-t="why6"><b>Free.</b> No account, no trial period, no paid version.</li><li data-t="why7"><b>Clear faces.</b> Photos are centred on faces, and areas you mark appear in smaller tiles.</li><li data-t="why8"><b>Your choice.</b> Swap single photos, limit repeats, move any crop, and add text over or in the mosaic.</li><li data-t="why9"><b>Easy to share.</b> Save as JPEG, PNG or PDF, as a poster on A4 sheets, or as one HTML file to zoom into.</li><li data-t="why10"><b>Made for iPhone photos too.</b> HEIC opens in every browser, one by one or from a ZIP file.</li><li data-t="why11"><b>Stones instead of photos.</b> Turn one picture into a Roman, Byzantine, Klimt, Cubist, Gaudí, Islamic or square-tile mosaic.</li></ul>
+  <ul><li data-t="why1"><b>Ad-free.</b> No banners, no trackers, no watermark. You see your pictures and nothing else.</li><li data-t="why2"><b>Local.</b> Your own device does all the computing, right in the browser. Nothing to install.</li><li data-t="why3"><b>Private.</b> Your pictures are never uploaded. The page even tells the browser to block every transfer.</li><li data-t="why4"><b>Powerful.</b> Hundreds of photos, whole ZIP archives, mixed block sizes, tilted prints. Only your device's memory sets the limit.</li><li data-t="why5"><b>Ready to print.</b> From a 10 × 15 cm print to an A0 poster, at up to 300 dpi.</li><li data-t="why6"><b>Free.</b> No account, no trial period, no paid version.</li><li data-t="why7"><b>Clear faces.</b> Photos are centred on faces, and areas you mark appear in smaller tiles.</li><li data-t="why8"><b>Your choice.</b> Swap single photos, limit repeats, move any crop, and add text over or in the mosaic.</li><li data-t="why9"><b>Easy to share.</b> Save as JPEG, PNG or PDF, as a poster on A4 sheets, or as one HTML file to zoom into.</li><li data-t="why10"><b>Made for iPhone photos too.</b> HEIC opens in every browser, one by one or from a ZIP file.</li><li data-t="why11"><b>Stones instead of photos.</b> Turn one picture into a Roman, Byzantine, Klimt, Cubist, Gaudí, Islamic or square-tile mosaic.</li><li data-t="why12"><b>Words made of photos.</b> Write a name or a short word on a plain background, with letters made of your photos.</li></ul>
 
   <h3 data-t="hStone">Mosaics of stones</h3>
-  <p data-t="dStone">Choose “Stones” to turn the main picture into a classical mosaic, without any photos. The style decides the shape, the pattern and the colours of the stones:</p>
+  <p data-t="dStone">Choose “Stone mosaic” to turn the main picture into a classical mosaic, without any photos. The style decides the shape, the pattern and the colours of the stones:</p>
   <ul><li data-t="d_roman"><b>Roman.</b> Small stones in earthy colours, laid in rows that follow the outlines.</li><li data-t="d_byzantine"><b>Byzantine.</b> Shimmering glass in deep colours. A calm background turns to gold.</li><li data-t="d_klimt"><b>Klimt.</b> Golden rectangles with spirals, eyes and triangles. Faces keep their own colours.</li><li data-t="d_cubist"><b>Cubist.</b> Large angular planes in muted colours, as in the days of Picasso and Braque.</li><li data-t="d_gaudi"><b>Gaudí.</b> Broken, brightly glazed tiles with white joints, as in Park Güell.</li><li data-t="d_islamic"><b>Islamic.</b> Eight-pointed stars and crosses in turquoise, cobalt and ochre.</li><li data-t="d_pool"><b>Square tiles.</b> An even grid of glossy tiles, as in a swimming pool.</li></ul>
+
+  <h3 data-t="mosaicWord">Word made of photos</h3>
+  <p data-t="dWord">Choose “Word made of photos”, type a name or a short word and add photos. The photos form the letters, the background stays plain. The letters are either cut sharply to shape or made only of whole photos.</p>
 
   <h3 data-t="hSet">The main settings</h3>
   <dl>
