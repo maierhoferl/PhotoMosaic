@@ -153,6 +153,25 @@ export function layoutBlocks(means, cols, rows, sizes, share, seed = 1, pinned =
 }
 
 /**
+ * How much of every tile the letters fill (0..1), for whole photos: tiles needed to keep a stroke complete count as full, or thin
+ * strokes would have gaps. ink: 0..1 per pixel, w x h, 8 pixels per tile. owner: the tile each pixel belongs to, below n.
+ */
+export function wholeCover(ink, w, h, owner, n) {
+  const cover = new Float32Array(n), size = new Float32Array(n), inked = Array.from({ length: n }, () => []), R = 3; // ink this close to a photo needs none of its own
+  owner.forEach((o, i) => { size[o]++; cover[o] += ink[i]; if (ink[i] > 0.12) inked[o].push(i); }); // low, hairlines are only faintly there
+  cover.forEach((v, o) => { cover[o] = v / Math.max(1, size[o]); });
+  const near = i => {
+    const x = i % w, y = Math.floor(i / w);
+    for (let v = y - R; v <= y + R; v += R) for (let u = x - R; u <= x + R; u += R) if (u >= 0 && v >= 0 && u < w && v < h && cover[owner[v * w + u]] >= 0.5) return true;
+    return false;
+  };
+  for (const o of [...cover.keys()].filter(o => cover[o] < 0.5 && inked[o].length).sort((a, b) => cover[b] - cover[a])) {
+    if (inked[o].filter(i => !near(i)).length >= 4) cover[o] = 1;
+  }
+  return cover;
+}
+
+/**
  * Blocks for a word: only where its letters are. cover says how much of each base tile they fill (0..1). whole: photos are not cut
  * at the letters' edges, so a tile has to be mostly inside, and a large block with all of its tiles. Otherwise every tile touched counts.
  */
@@ -398,6 +417,14 @@ export function cellRect(g, i, W, H) {
 /** The usual crop of a photo, centred on at if given, then five tighter ones: a small tile takes whichever looks most like its spot. */
 export const cropsOf = (w, h, aspect, at) => [coverCrop(w, h, aspect, at?.x, at?.y), ...[[0, 0], [1, 0], [0.5, 0.5], [0, 1], [1, 1]].map(([x, y]) => coverCrop(w, h, aspect, x, y, 1.3))];
 
+/** Corners x, y, x, y ... of a tile that lies in a rect, turned around its centre. */
+export function turned([x, y, w, h], angle = 0) {
+  const c = Math.cos(angle), s = Math.sin(angle);
+  return [[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([u, v]) => [x + w / 2 + (u * w * c - v * h * s) / 2, y + h / 2 + (u * w * s + v * h * c) / 2]);
+}
+/** Angle of a block's photo. A block of fitPhotos() brings its own as a fourth number and is not enlarged to close gaps. tilt: most by chance. */
+export const angleOf = (block, seed, tilt) => (block[3] ?? 0) + (tilt && tilt * tiltOf(block, seed));
+
 /** Draw every tile that uses photo p. j.at may hold the centre of each photo's crop, j.zoom another part of the photo per block, as fractions, with its mean. Tilted photos are enlarged to cover their own tile, so no gaps appear. */
 export function paintPhoto(ctx, j, p, img, iw, ih, W, H, { bright, colour, tilt }) {
   const at = j.at?.[p], usual = coverCrop(iw, ih, j.g.aspect, at?.x, at?.y);
@@ -406,8 +433,8 @@ export function paintPhoto(ctx, j, p, img, iw, ih, W, H, { bright, colour, tilt 
     const z = j.zoom?.[i], s = z ? { x: z.x * iw, y: z.y * ih, w: z.w * iw, h: z.h * ih } : usual;
     const { mul, scr } = correction(z ? z.mean : j.means[p], meanRGB(j.cellFeat, i), bright, colour);
     ctx.save();
-    if (tilt) {
-      const [x, y, w, h] = r, angle = tilt * tiltOf(j.g.blocks[i], j.seed), k = tiltScale(angle, w, h);
+    if (tilt || j.g.fit) {
+      const [x, y, w, h] = r, angle = angleOf(j.g.blocks[i], j.seed, tilt), k = j.g.fit ? 1 : tiltScale(angle, w, h);
       ctx.translate(x + w / 2, y + h / 2); ctx.rotate(angle);
       r = [-w * k / 2, -h * k / 2, w * k, h * k];
       ctx.shadowColor = '#0008'; ctx.shadowBlur = W / j.g.cols * 0.12 * Math.min(1, j.g.blocks[i][2]);

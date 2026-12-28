@@ -32,15 +32,15 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/fr/","description":"Transformez une image en mosaïque : avec vos photos ou en pierres, style romain, byzantin, cubiste ou Klimt. Gratuit, sans publicité ni envoi, jusqu’au A0.","inLanguage":"fr","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["Sans publicité. Pas de bannières, pas de traceurs, pas de filigrane. Vous voyez vos images et rien d’autre.","Local. Votre propre appareil fait tous les calculs, dans le navigateur. Rien à installer.","Privé. Vos images ne sont jamais envoyées. La page demande même au navigateur de bloquer tout transfert.","Puissant. Des centaines de photos, des archives ZIP entières, des blocs de tailles variées, des photos inclinées. Seule la mémoire de votre appareil fixe la limite.","Prêt à imprimer. Du tirage 10 × 15 cm au poster A0, jusqu’à 300 dpi.","Gratuit. Pas de compte, pas de période d’essai, pas de version payante.","Des visages clairs. Les photos sont centrées sur les visages et les zones marquées s’affichent avec des tuiles plus petites.","À vous de choisir. Remplacez une photo, limitez les répétitions, déplacez les cadrages et ajoutez du texte sur ou dans la mosaïque.","Facile à partager. Enregistrez en JPEG, PNG ou PDF, en poster sur feuilles A4 ou en un seul fichier HTML zoomable.","Aussi pour les photos d’iPhone. Le HEIC s’ouvre dans tous les navigateurs, à l’unité ou depuis un ZIP.","Des pierres au lieu de photos. Transformez une image en mosaïque romaine, byzantine, cubiste, islamique, à la Klimt ou à la Gaudí, ou en vitrail, briques à emboîter, perles ou point de croix.","Mots et formes. Remplissez un prénom, un nombre, un cœur, une étoile ou votre propre contour de photos ou de pierres.","Avec un plan de construction. Les mosaïques de pierres existent en PDF avec pièces numérotées et liste des couleurs, sur feuilles A4.","En vidéo. Faites voler les tuiles jusqu’à leur place, ou reculez d’une tuile à l’image entière."]}</script>
 <!-- /seo -->
-<link rel="icon" href="../icon.svg?v=7a318728">
-<link rel="stylesheet" href="../style.css?v=7a318728">
-<script type="module" src="../app.js?v=7a318728"></script>
+<link rel="icon" href="../icon.svg?v=d7f16891">
+<link rel="stylesheet" href="../style.css?v=d7f16891">
+<script type="module" src="../app.js?v=d7f16891"></script>
 </head>
 <body data-start>
 <section id="start">
   <header id="top">
     <div class="top">
-      <h1><img src="../logo.svg?v=7a318728" alt="PhotoMosaic"> <span data-t="h1">Créer une mosaïque photo gratuite</span></h1>
+      <h1><img src="../logo.svg?v=d7f16891" alt="PhotoMosaic"> <span data-t="h1">Créer une mosaïque photo gratuite</span></h1>
       <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
     </div>
     <div class="top">
@@ -51,9 +51,9 @@
   </header>
   <h2 data-t="modeAsk">Que voulez-vous créer ?</h2>
   <div id="modes">
-    <button type="button" value="photo"><img src="../mode-photo.jpg?v=7a318728" alt="" width="800" height="600"><b data-t="mosaicPhoto">Mosaïque de photos</b><span data-t="modePhoto">Un grand nombre de vos photos forment ensemble une grande image. Il faut une image principale et des photos.</span></button>
-    <button type="button" value="stone"><img src="../mode-stone.jpg?v=7a318728" alt="" width="800" height="600"><b data-t="mosaicStone">Mosaïque de pierres</b><span data-t="modeStone">Une image se transforme en pierres colorées, du style romain à Gaudí, ou en vitrail, briques et perles. Il ne faut que cette image.</span></button>
-    <button type="button" value="word"><img src="../mode-word.jpg?v=7a318728" alt="" width="800" height="600"><b data-t="mosaicWord">Mot ou forme</b><span data-t="modeWord">Un prénom, un nombre, un cœur, une étoile ou votre propre contour sur un fond uni, fait de vos photos ou de pierres.</span></button>
+    <button type="button" value="photo"><img src="../mode-photo.jpg?v=d7f16891" alt="" width="800" height="600"><b data-t="mosaicPhoto">Mosaïque de photos</b><span data-t="modePhoto">Un grand nombre de vos photos forment ensemble une grande image. Il faut une image principale et des photos.</span></button>
+    <button type="button" value="stone"><img src="../mode-stone.jpg?v=d7f16891" alt="" width="800" height="600"><b data-t="mosaicStone">Mosaïque de pierres</b><span data-t="modeStone">Une image se transforme en pierres colorées, du style romain à Gaudí, ou en vitrail, briques et perles. Il ne faut que cette image.</span></button>
+    <button type="button" value="word"><img src="../mode-word.jpg?v=d7f16891" alt="" width="800" height="600"><b data-t="mosaicWord">Mot ou forme</b><span data-t="modeWord">Un prénom, un nombre, un cœur, une étoile ou votre propre contour sur un fond uni, fait de vos photos ou de pierres.</span></button>
   </div>
 </section>
 
@@ -88,7 +88,8 @@
       <span id="wordEdge" data-t="wordEdge">Bords</span>
       <label class="chip"><input type="radio" name="edge" value="cut" checked><span data-t="wordCut">Découpés net</span></label><label class="chip"><input type="radio" name="edge" value="whole" id="wordWhole"><span data-t="wordWhole">Photos entières seulement</span></label>
     </div>
-    <p id="wordWholeHint" class="photo" hidden data-t="wordWholeHint">Aucune photo n’est coupée aux bords, qui sont donc en escalier. Convient surtout à une police grasse et à beaucoup de tuiles par rangée.</p>
+    <label class="check photo" id="wordFitRow" hidden><input type="checkbox" id="wordFit" checked><span data-t="wordFit">Tourner les photos pour épouser la forme</span></label>
+    <p id="wordWholeHint" class="photo" hidden data-t="wordWholeHint">Aucune photo n’est coupée. Une ligne montre la forme exacte, et les photos peuvent la dépasser un peu.</p>
     <div class="row">
       <label class="photo"><span><span data-t="wordTint">Teinter les photos</span> <output for="wordTint"></output></span><input type="range" id="wordTint" min="0" max="100" value="0"></label>
       <label class="swatch"><span data-t="colour">Couleur</span><input type="color" id="wordColor" value="#e9b52f"></label>
@@ -282,9 +283,9 @@
   <section id="film">
     <h3 id="guideAsk" data-t="modeAsk">Que voulez-vous créer ?</h3>
     <div id="guideKinds" role="group" aria-labelledby="guideAsk">
-      <button type="button" value="photo"><img src="../mode-photo.jpg?v=7a318728" alt="" width="800" height="600"><b data-t="mosaicPhoto">Mosaïque de photos</b></button>
-      <button type="button" value="stone"><img src="../mode-stone.jpg?v=7a318728" alt="" width="800" height="600"><b data-t="mosaicStone">Mosaïque de pierres</b></button>
-      <button type="button" value="word"><img src="../mode-word.jpg?v=7a318728" alt="" width="800" height="600"><b data-t="mosaicWord">Mot ou forme</b></button>
+      <button type="button" value="photo"><img src="../mode-photo.jpg?v=d7f16891" alt="" width="800" height="600"><b data-t="mosaicPhoto">Mosaïque de photos</b></button>
+      <button type="button" value="stone"><img src="../mode-stone.jpg?v=d7f16891" alt="" width="800" height="600"><b data-t="mosaicStone">Mosaïque de pierres</b></button>
+      <button type="button" value="word"><img src="../mode-word.jpg?v=d7f16891" alt="" width="800" height="600"><b data-t="mosaicWord">Mot ou forme</b></button>
     </div>
     <p data-for="photo" data-t="modePhoto">Un grand nombre de vos photos forment ensemble une grande image. Il faut une image principale et des photos.</p>
     <p data-for="stone" data-t="modeStone">Une image se transforme en pierres colorées, du style romain à Gaudí, ou en vitrail, briques et perles. Il ne faut que cette image.</p>
@@ -321,7 +322,7 @@
   <dl>
     <div data-for="word"><dt data-t="shape">Forme</dt><dd data-demo="form"></dd><dd data-t="wordHint">Les mots courts rendent le mieux. Entrée commence une nouvelle ligne.</dd></div>
     <div data-for="word"><dt data-t="shapeOwn">Contour personnel</dt><dd data-demo="own"></dd><dd data-t="ownHint">Idéal avec une silhouette sombre sur un fond clair et uni, ou un PNG transparent.</dd></div>
-    <div data-for="word"><dt data-t="wordEdge">Bords</dt><dd data-demo="edge"></dd><dd data-t="dEdge">« Découpés net » donne des bords lisses. Avec « Photos entières seulement », aucune photo n’est coupée, mais les bords sont en escalier.</dd></div>
+    <div data-for="word"><dt data-t="wordEdge">Bords</dt><dd data-demo="edge"></dd><dd data-t="dEdge">« Découpés net » donne des bords lisses. Avec « Photos entières seulement », aucune photo n’est coupée, une ligne montre la forme et les photos peuvent tourner pour la suivre.</dd></div>
     <div data-for="word"><dt data-t="wordTint">Teinter les photos</dt><dd data-demo="tint"></dd><dd data-t="dTint">À 0 %, les photos gardent leurs propres couleurs. Plus la valeur est élevée, plus elles prennent la couleur choisie.</dd></div>
     <div data-for="stone"><dt data-t="stones">Pierres par rangée</dt><dd data-demo="stones"></dd><dd data-t="dStones">Plus de pierres montrent l’image plus finement, moins de pierres donnent un aspect plus grossier et se distinguent mieux une à une.</dd></div>
     <div data-for="stone"><dt data-t="joint">Largeur des joints</dt><dd data-demo="joint"></dd><dd data-t="dJoint">L’espace entre les pierres. Des joints étroits rendent l’image plus calme, des joints larges soulignent chaque pierre.</dd></div>

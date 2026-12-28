@@ -1,10 +1,11 @@
 // Moving pictures for the guide. They run the real mosaic code on the eye from the empty sheet and on drawn stand-in photos.
 // The guide shows one kind of mosaic at a time, the same three as the start screen: photo, stone, word (data-kind).
-import { SUB, FEAT, boxMeans, layoutBlocks, splitBlocks, shrinkMeans, blockFeatures, matchTiles, meanRGB, pinnedBlocks, coverCrop, cellRect, paintPhoto, trace, wordBlocks } from './core.js?v=7a318728';
-import { eyeColor } from './eye.js?v=7a318728';
-import { layStones, paintStones } from './stones.js?v=7a318728';
-import { coverAround, drawTexts, drawWord } from './text.js?v=7a318728';
-import { t, iso, num, pct } from './i18n.js?v=7a318728';
+import { SUB, FEAT, boxMeans, layoutBlocks, splitBlocks, shrinkMeans, blockFeatures, matchTiles, meanRGB, pinnedBlocks, coverCrop, cellRect, paintPhoto, trace, wordBlocks } from './core.js?v=d7f16891';
+import { eyeColor } from './eye.js?v=d7f16891';
+import { layStones, paintStones } from './stones.js?v=d7f16891';
+import { fitPhotos } from './fit.js?v=d7f16891';
+import { drawTexts, drawWord, finishWord } from './text.js?v=d7f16891';
+import { t, iso, num, pct } from './i18n.js?v=d7f16891';
 
 const guide = document.getElementById('guide'), film = document.getElementById('film');
 const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -120,11 +121,11 @@ function wordJob(shape, whole) {
   if (jobs.has(key)) return jobs.get(key);
   const cols = 24, rows = 18, c = canvas(cols * 8, rows * 8), ctx = c.getContext('2d', { willReadFrequently: true }), { width: w, height: h } = c;
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h); ctx.fillStyle = '#fff'; drawWord(ctx, wordOf(shape), w, h);
-  const cover = boxMeans(ctx.getImageData(0, 0, w, h).data, w, h, { x: 0, y: 0, w, h }, cols, rows).filter((_, i) => i % 3 === 0).map(v => v / 255);
-  const blocks = wordBlocks(cover, cols, rows, whole, [], 0), gold = rgbOf(GOLD), cellFeat = Float32Array.from({ length: blocks.length * FEAT }, (_, i) => gold[i % 3]);
-  const assign = matchTiles(cellFeat, photoFeat, cols, rows, blocks, 1), cells = photos.map(() => []);
+  const px = ctx.getImageData(0, 0, w, h).data, cover = boxMeans(px, w, h, { x: 0, y: 0, w, h }, cols, rows).filter((_, i) => i % 3 === 0).map(v => v / 255);
+  const blocks = whole ? fitPhotos(Float32Array.from({ length: w * h }, (_, i) => px[i * 4] / 255), w, h, 8, 8).map(([x, y, a]) => [x / 8 - 0.5, y / 8 - 0.5, 1, a]) : wordBlocks(cover, cols, rows, false, [], 0), gold = rgbOf(GOLD), cellFeat = Float32Array.from({ length: blocks.length * FEAT }, (_, i) => gold[i % 3]);
+  const assign = matchTiles(cellFeat, photoFeat, cols, rows, blocks.map(([x, y, s]) => whole ? [Math.min(cols - 1, Math.max(0, Math.round(x))), Math.min(rows - 1, Math.max(0, Math.round(y))), 1] : [x, y, s]), 1), cells = photos.map(() => []);
   assign.forEach((p, i) => cells[p].push(i));
-  const job = { g: { cols, rows, aspect: 1, blocks }, seed: 1, means, cellFeat, cells, assign };
+  const job = { g: { cols, rows, aspect: 1, blocks, fit: whole }, seed: 1, means, cellFeat, cells, assign };
   jobs.set(key, job);
   return job;
 }
@@ -134,7 +135,7 @@ function paintWord(ctx, { shape = 'text', whole = false, tint = 0 } = {}) {
   ctx.fillStyle = DARK; ctx.fillRect(0, 0, W, H);
   photos.forEach((p, i) => paintPhoto(ctx, job, i, p, PHOTO, PHOTO, W, H, { bright: tint, colour: tint, tilt: 0 }));
   ctx.globalCompositeOperation = 'source-over';
-  if (!whole) coverAround(ctx, wordOf(shape), DARK);
+  finishWord(ctx, { ...wordOf(shape), whole }, DARK);
 }
 
 const done = {};

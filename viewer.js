@@ -68,7 +68,7 @@ function viewer(D) {
     }
     if (!seen.length) return;
     ctx.save(); ctx.beginPath(); ctx.rect(...sheet); ctx.clip();
-    ctx.beginPath(); for (const [t, a, b, c, d] of seen) if (t.length > 10) outline(t[10], a, b, c, d); else ctx.rect(a, b, c, d); ctx.clip();
+    if (!D.free) { ctx.beginPath(); for (const [t, a, b, c, d] of seen) if (t.length > 10) outline(t[10], a, b, c, d); else ctx.rect(a, b, c, d); ctx.clip(); }
     for (const [[, , , , p, angle, grow, mul, scr, part, flat], a, b, c, d] of seen) {
       const i = photos[p], iw = i.naturalWidth, ih = i.naturalHeight, cw = Math.min(iw, ih * D.aspect), ch = Math.min(ih, iw / D.aspect);
       const r = [-c * grow / 2, -d * grow / 2, c * grow, d * grow];
@@ -145,7 +145,7 @@ export const photoSide = n => Math.round(Math.min(512, Math.max(256, 512 * Math.
 /**
  * base, photos, layers and text are data: addresses. tiles: [x, y, w, h, photo, angle, enlargement, multiply colour, screen colour, part of the photo or 0],
  * hexagons with one more number, see outline(),
- * in pixels of the w x h overview, in the order they were painted. words: title, hint, zoomIn, zoomOut, all, close.
+ * free: photos may reach beyond their rect. All in pixels of the w x h overview, in the order they were painted. words: title, hint, zoomIn, zoomOut, all, close.
  */
 export function viewerPage({ base, ...data }, words, lang, dir) {
   const w = Object.fromEntries(Object.entries(words).map(([k, v]) => [k, esc(v)]));

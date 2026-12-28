@@ -32,15 +32,15 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/","description":"Turn a picture into a mosaic: from your own photos, or from stones in Roman, Byzantine, Klimt or Cubist style. Free, no ads, no upload, up to A0.","inLanguage":"en","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["Ad-free. No banners, no trackers, no watermark. You see your pictures and nothing else.","Local. Your own device does all the computing, right in the browser. Nothing to install.","Private. Your pictures are never uploaded. The page even tells the browser to block every transfer.","Powerful. Hundreds of photos, whole ZIP archives, mixed block sizes, tilted prints. Only your device's memory sets the limit.","Ready to print. From a 10 × 15 cm print to an A0 poster, at up to 300 dpi.","Free. No account, no trial period, no paid version.","Clear faces. Photos are centred on faces, and areas you mark appear in smaller tiles.","Your choice. Swap single photos, limit repeats, move any crop, and add text over or in the mosaic.","Easy to share. Save as JPEG, PNG or PDF, as a poster on A4 sheets, or as one HTML file to zoom into.","Made for iPhone photos too. HEIC opens in every browser, one by one or from a ZIP file.","Stones instead of photos. Turn one picture into a Roman, Byzantine, Klimt, Cubist, Gaudí or Islamic mosaic, or into stained glass, toy bricks, beads or cross-stitch.","Words and shapes. Fill a name, a number, a heart, a star or your own outline with photos or stones.","A plan to build it. Stone mosaics come as a PDF with numbered pieces and a list of colours, on A4 sheets.","As a video. Let the tiles fly in, or zoom out from one tile to the whole picture."]}</script>
 <!-- /seo -->
-<link rel="icon" href="icon.svg?v=7a318728">
-<link rel="stylesheet" href="style.css?v=7a318728">
-<script type="module" src="app.js?v=7a318728"></script>
+<link rel="icon" href="icon.svg?v=d7f16891">
+<link rel="stylesheet" href="style.css?v=d7f16891">
+<script type="module" src="app.js?v=d7f16891"></script>
 </head>
 <body data-start>
 <section id="start">
   <header id="top">
     <div class="top">
-      <h1><img src="logo.svg?v=7a318728" alt="PhotoMosaic"> <span data-t="h1">Free photo mosaic maker</span></h1>
+      <h1><img src="logo.svg?v=d7f16891" alt="PhotoMosaic"> <span data-t="h1">Free photo mosaic maker</span></h1>
       <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
     </div>
     <div class="top">
@@ -51,9 +51,9 @@
   </header>
   <h2 data-t="modeAsk">What do you want to make?</h2>
   <div id="modes">
-    <button type="button" value="photo"><img src="mode-photo.jpg?v=7a318728" alt="" width="800" height="600"><b data-t="mosaicPhoto">Photo mosaic</b><span data-t="modePhoto">Many of your photos together form one large picture. You need a main picture and photos.</span></button>
-    <button type="button" value="stone"><img src="mode-stone.jpg?v=7a318728" alt="" width="800" height="600"><b data-t="mosaicStone">Stone mosaic</b><span data-t="modeStone">One picture turns into coloured stones, from Roman to Gaudí, or into stained glass, toy bricks and beads. You only need that picture.</span></button>
-    <button type="button" value="word"><img src="mode-word.jpg?v=7a318728" alt="" width="800" height="600"><b data-t="mosaicWord">Word or shape</b><span data-t="modeWord">A name, a number, a heart, a star or your own outline on a plain background, made of your photos or of stones.</span></button>
+    <button type="button" value="photo"><img src="mode-photo.jpg?v=d7f16891" alt="" width="800" height="600"><b data-t="mosaicPhoto">Photo mosaic</b><span data-t="modePhoto">Many of your photos together form one large picture. You need a main picture and photos.</span></button>
+    <button type="button" value="stone"><img src="mode-stone.jpg?v=d7f16891" alt="" width="800" height="600"><b data-t="mosaicStone">Stone mosaic</b><span data-t="modeStone">One picture turns into coloured stones, from Roman to Gaudí, or into stained glass, toy bricks and beads. You only need that picture.</span></button>
+    <button type="button" value="word"><img src="mode-word.jpg?v=d7f16891" alt="" width="800" height="600"><b data-t="mosaicWord">Word or shape</b><span data-t="modeWord">A name, a number, a heart, a star or your own outline on a plain background, made of your photos or of stones.</span></button>
   </div>
 </section>
 
@@ -88,7 +88,8 @@
       <span id="wordEdge" data-t="wordEdge">Edges</span>
       <label class="chip"><input type="radio" name="edge" value="cut" checked><span data-t="wordCut">Cut to shape</span></label><label class="chip"><input type="radio" name="edge" value="whole" id="wordWhole"><span data-t="wordWhole">Whole photos only</span></label>
     </div>
-    <p id="wordWholeHint" class="photo" hidden data-t="wordWholeHint">No photo is cut at the edges, so they are stepped. Works best with a bold font and many tiles per row.</p>
+    <label class="check photo" id="wordFitRow" hidden><input type="checkbox" id="wordFit" checked><span data-t="wordFit">Turn photos to fit</span></label>
+    <p id="wordWholeHint" class="photo" hidden data-t="wordWholeHint">No photo is cut. A line shows the exact shape, and photos may reach a little beyond it.</p>
     <div class="row">
       <label class="photo"><span><span data-t="wordTint">Tint photos</span> <output for="wordTint"></output></span><input type="range" id="wordTint" min="0" max="100" value="0"></label>
       <label class="swatch"><span data-t="colour">Colour</span><input type="color" id="wordColor" value="#e9b52f"></label>
@@ -282,9 +283,9 @@
   <section id="film">
     <h3 id="guideAsk" data-t="modeAsk">What do you want to make?</h3>
     <div id="guideKinds" role="group" aria-labelledby="guideAsk">
-      <button type="button" value="photo"><img src="mode-photo.jpg?v=7a318728" alt="" width="800" height="600"><b data-t="mosaicPhoto">Photo mosaic</b></button>
-      <button type="button" value="stone"><img src="mode-stone.jpg?v=7a318728" alt="" width="800" height="600"><b data-t="mosaicStone">Stone mosaic</b></button>
-      <button type="button" value="word"><img src="mode-word.jpg?v=7a318728" alt="" width="800" height="600"><b data-t="mosaicWord">Word or shape</b></button>
+      <button type="button" value="photo"><img src="mode-photo.jpg?v=d7f16891" alt="" width="800" height="600"><b data-t="mosaicPhoto">Photo mosaic</b></button>
+      <button type="button" value="stone"><img src="mode-stone.jpg?v=d7f16891" alt="" width="800" height="600"><b data-t="mosaicStone">Stone mosaic</b></button>
+      <button type="button" value="word"><img src="mode-word.jpg?v=d7f16891" alt="" width="800" height="600"><b data-t="mosaicWord">Word or shape</b></button>
     </div>
     <p data-for="photo" data-t="modePhoto">Many of your photos together form one large picture. You need a main picture and photos.</p>
     <p data-for="stone" data-t="modeStone">One picture turns into coloured stones, from Roman to Gaudí, or into stained glass, toy bricks and beads. You only need that picture.</p>
@@ -321,7 +322,7 @@
   <dl>
     <div data-for="word"><dt data-t="shape">Shape</dt><dd data-demo="form"></dd><dd data-t="wordHint">Short words work best. Enter starts a new line.</dd></div>
     <div data-for="word"><dt data-t="shapeOwn">Own outline</dt><dd data-demo="own"></dd><dd data-t="ownHint">Works best with a dark figure on a plain, light background, or with a transparent PNG.</dd></div>
-    <div data-for="word"><dt data-t="wordEdge">Edges</dt><dd data-demo="edge"></dd><dd data-t="dEdge">“Cut to shape” gives smooth edges. With “Whole photos only” no photo is cut, but the edges are stepped.</dd></div>
+    <div data-for="word"><dt data-t="wordEdge">Edges</dt><dd data-demo="edge"></dd><dd data-t="dEdge">“Cut to shape” gives smooth edges. With “Whole photos only” no photo is cut, a line shows the shape, and the photos can turn to follow it.</dd></div>
     <div data-for="word"><dt data-t="wordTint">Tint photos</dt><dd data-demo="tint"></dd><dd data-t="dTint">At 0% the photos keep their own colours. The higher the value, the more they take on the colour you chose.</dd></div>
     <div data-for="stone"><dt data-t="stones">Stones per row</dt><dd data-demo="stones"></dd><dd data-t="dStones">More stones show the picture in more detail, fewer stones look coarser and are easier to see one by one.</dd></div>
     <div data-for="stone"><dt data-t="joint">Width of the joints</dt><dd data-demo="joint"></dd><dd data-t="dJoint">The space between the stones. Narrow joints make the picture calmer, wide ones bring out the single stones.</dd></div>

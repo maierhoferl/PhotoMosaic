@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { deflateRawSync } from 'node:zlib';
 import * as c from './core.js';
 import { readFileSync } from 'node:fs';
+import { fitPhotos } from './fit.js';
 import { FONTS, drawWord, hitsText, measureText, outlineFor, wordAspect } from './text.js';
 import { a4Sheets, buildPdf, onePage } from './pdf.js';
 import { listZipImages } from './zip.js';
@@ -208,6 +209,35 @@ assert(c.layoutBlocks(null, 3, 2, [4, 3], 1).every(b => b[2] === 1));
     assert.deepEqual(at(c.wordBlocks(cover, cols, rows, false, sizes, 0.8, 1, pins)), inside(v => v > 0), 'cut to shape');
   }
   assert(c.wordBlocks(cover, cols, rows, true, [2], 1).some(b => b[2] === 2)); assert.deepEqual(c.wordBlocks(new Array(32).fill(0), cols, rows, false, [2], 1), []);
+}
+
+// whole photos: strokes thinner than a tile stay complete, also between two tiles, but a mere edge of a letter adds no tile
+{
+  const w = 48, h = 32, owner = Int32Array.from({ length: w * h }, (_, i) => (Math.floor(i / w) >> 3) * 6 + (i % w >> 3));
+  const kept = test => [...c.wholeCover(Float32Array.from({ length: w * h }, (_, i) => +test(i % w, Math.floor(i / w))), w, h, owner, 24)].flatMap((v, i) => v >= 0.5 ? [i] : []);
+  assert.deepEqual(kept((x, y) => y === 12), [6, 7, 8, 9, 10, 11], 'thin line');
+  assert.deepEqual([...new Set(kept((x, y) => x > 13 && x < 18).map(i => Math.floor(i / 6)))], [0, 1, 2, 3], 'line between two tiles');
+  assert.deepEqual(kept((x, y) => x < 18), [0, 1, 6, 7, 12, 13, 18, 19], 'edge'); assert.deepEqual(kept(() => false), []);
+}
+
+// photos turned to fit: they follow the edges, hardly overlap, fill the shape, and thin strokes stay complete
+{
+  const w = 240, h = 240, ink = test => Float32Array.from({ length: w * h }, (_, i) => +test(i % w - 119.5, Math.floor(i / w) - 119.5));
+  const holds = ([x, y, a], u, v, half = 4) => { const c = Math.cos(a), s = Math.sin(a), dx = u - x, dy = v - y; return Math.abs(dx * c + dy * s) <= half && Math.abs(dy * c - dx * s) <= half; };
+  const disc = ink((x, y) => Math.hypot(x, y) < 90), laid = fitPhotos(disc, w, h, 8, 8); let bare = 0, twice = 0, beyond = 0, all = 0;
+  for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) { const n = laid.filter(p => holds(p, x + 0.5, y + 0.5)).length; if (disc[y * w + x]) { all++; bare += !n; twice += n > 1; } else beyond += !!n; }
+  assert(bare < 0.12 * all && twice < 0.12 * all && beyond < 0.06 * all, `${bare} ${twice} ${beyond} of ${all}`);
+  assert(laid.every(p => Math.abs(p[2]) <= Math.PI / 4 + 1e-6));
+  for (const [x, y, a] of laid) { const r = Math.hypot(x - 120, y - 120); if (r > 82) assert(Math.abs(Math.sin(2 * (a - Math.atan2(y - 120, x - 120)))) < 0.35, 'along the edge'); }
+  for (const [tw, th] of [[8, 8], [9.8, 6.5], [6.5, 9.8]]) for (const [x, y] of fitPhotos(disc, w, h, tw, th)) assert(Math.hypot(x - 120, y - 120) < 88, 'no photo half beyond the edge');
+  const heart = ink((x, y) => { const u = x / 80, v = -y / 80; return (u * u + v * v - 1) ** 3 - u * u * v ** 3 < 0; }); // sample points of each photo beyond the edge
+  for (const [tw, th] of [[8, 8], [9.8, 6.5], [6.5, 9.8]]) for (const [x, y, a] of fitPhotos(heart, w, h, tw, th)) {
+    let off = 0; for (let j = 0; j < 100; j++) { const u = ((j % 10 + 0.5) / 10 - 0.5) * tw, v = ((Math.floor(j / 10) + 0.5) / 10 - 0.5) * th; off += 1 - heart[Math.floor(y + u * Math.sin(a) + v * Math.cos(a)) * w + Math.floor(x + u * Math.cos(a) - v * Math.sin(a))]; }
+    assert(off < (y > 180 ? 75 : 40), `${off} % of a photo at ${x} ${y} beyond the edge`); // the tip is narrower than a photo
+  }
+  const line = fitPhotos(ink((x, y) => Math.abs(x - y) < 1 && Math.abs(x) < 80), w, h, 8, 8);
+  for (let k = -78; k <= 78; k += 2) assert(line.some(p => holds(p, 119.5 + k, 119.5 + k, 7)), `gap at ${k}`);
+  assert.deepEqual(fitPhotos(new Float32Array(w * h), w, h, 8, 8), []);
 }
 
 // a word fills the sheet inside its margin, centred by its ink, whatever the format and the number of lines
