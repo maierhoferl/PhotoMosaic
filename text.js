@@ -1,4 +1,4 @@
-// Text boxes on or in the mosaic, and words made of photos. The caller passes the canvas context.
+// Text boxes on or in the mosaic, and words and shapes to fill. The caller passes the canvas context.
 // A box is { text, font, color, size, angle, inside, x, y }: x and y are the centre (0..1 of the sheet),
 // size is a percentage of the sheet's shorter side, angle is in degrees.
 
@@ -52,7 +52,8 @@ export function drawTexts(ctx, boxes, W, H) {
   }
 }
 
-// ---------- a word that fills the sheet ----------
+// ---------- a word or shape that fills the sheet ----------
+// { text, font, shape, mask }: shape is text, heart, star, circle or own. For own, mask is a canvas holding just the figure, the rest transparent.
 
 const PAD = 0.06, INK = 200, GAP = 0.12; // margin as part of the shorter side, font size for measuring, space between lines as part of it
 
@@ -70,17 +71,39 @@ function inkOf(ctx, { text, font }) {
   return { lines, l, w: Math.max(1, r - l), h: Math.max(1, h) };
 }
 
+/** Outlines as corners, scaled to a box of 0..1 in both directions, with width / height of that box. */
+const SHAPES = Object.fromEntries(Object.entries({
+  heart: [360, a => [16 * Math.sin(a) ** 3, 5 * Math.cos(2 * a) + 2 * Math.cos(3 * a) + Math.cos(4 * a) - 13 * Math.cos(a)]],
+  star: [10, (a, i) => [Math.sin(a) * (i % 2 ? 0.45 : 1), -Math.cos(a) * (i % 2 ? 0.45 : 1)]],
+  circle: [360, a => [Math.sin(a), -Math.cos(a)]],
+}).map(([name, [n, at]]) => {
+  const p = Array.from({ length: n }, (_, i) => at(i / n * 2 * Math.PI, i)), [x, y] = [0, 1].map(k => p.map(q => q[k])), [l, t] = [Math.min(...x), Math.min(...y)], w = Math.max(...x) - l, h = Math.max(...y) - t;
+  return [name, { aspect: w / h, points: p.map(q => [(q[0] - l) / w, (q[1] - t) / h]) }];
+}));
+
+/** Is there nothing to fill yet? */
+export const blankWord = ({ text, shape, mask }) => shape === 'own' ? !mask : !SHAPES[shape] && !text.trim();
+/** Size of what is drawn, in units of its own. */
+const extent = (ctx, word) => word.shape === 'own' ? { w: word.mask.width, h: word.mask.height } : SHAPES[word.shape] ? { w: SHAPES[word.shape].aspect, h: 1 } : inkOf(ctx, word);
+
 /** Width / height of the sheet the word fills best. */
 export function wordAspect(ctx, word) {
-  if (!word.text.trim()) return 4 / 3;
-  const { w, h } = inkOf(ctx, word), fit = a => a * (1 - 2 * PAD) + 2 * PAD;
+  if (blankWord(word)) return 4 / 3;
+  const { w, h } = extent(ctx, word), fit = a => a * (1 - 2 * PAD) + 2 * PAD;
   return Math.min(8, Math.max(1 / 8, w > h ? fit(w / h) : 1 / fit(h / w)));
 }
 
-/** Fills the letters with the current fillStyle, as large as a W x H sheet allows. */
+/** Fills the letters or the shape with the current fillStyle, as large as a W x H sheet allows. */
 export function drawWord(ctx, word, W, H) {
-  if (!word.text.trim()) return;
-  const { lines, l, w, h } = inkOf(ctx, word), pad = 2 * PAD * Math.min(W, H), k = Math.min((W - pad) / w, (H - pad) / h);
+  if (blankWord(word)) return;
+  const { lines, l, w, h } = extent(ctx, word), pad = 2 * PAD * Math.min(W, H), k = Math.min((W - pad) / w, (H - pad) / h);
+  const at = [(W - w * k) / 2, (H - h * k) / 2, w * k, h * k];
+  if (word.shape === 'own') { // ponytail: the outline has the pixels of its picture, so it gets soft on very large prints. Trace it into corners if that matters.
+    const c = document.createElement('canvas'), dye = c.getContext('2d'); c.width = w; c.height = h;
+    dye.drawImage(word.mask, 0, 0); dye.globalCompositeOperation = 'source-in'; dye.fillStyle = ctx.fillStyle; dye.fillRect(0, 0, w, h);
+    return ctx.drawImage(c, ...at);
+  }
+  if (!lines) { ctx.beginPath(); for (const [x, y] of SHAPES[word.shape].points) ctx.lineTo(at[0] + x * at[2], at[1] + y * at[3]); return ctx.fill(); }
   ctx.save(); setFont(ctx, word.font, INK * k); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
   for (const [line, y] of lines) {
     ctx.direction = RTL.test(line) ? 'rtl' : 'ltr';
@@ -89,13 +112,13 @@ export function drawWord(ctx, word, W, H) {
   ctx.restore();
 }
 
-/** Covers everything but the letters with a colour. In pieces, a second canvas of print size would take too much memory. */
-export function coverAround(ctx, word, color) {
+/** Covers everything but the letters with a colour. In pieces, a second canvas of print size would take too much memory. view: the canvas shows the part of a W x H sheet that starts at x, y. */
+export function coverAround(ctx, word, color, view = { W: ctx.canvas.width, H: ctx.canvas.height, x: 0, y: 0 }) {
   const { width: W, height: H } = ctx.canvas, S = 2048, c = document.createElement('canvas'), piece = c.getContext('2d');
   for (let y = 0; y < H; y += S) for (let x = 0; x < W; x += S) {
     c.width = Math.min(S, W - x); c.height = Math.min(S, H - y); // also clears it
     piece.fillStyle = color; piece.fillRect(0, 0, c.width, c.height);
-    piece.globalCompositeOperation = 'destination-out'; piece.translate(-x, -y); drawWord(piece, word, W, H);
+    piece.globalCompositeOperation = 'destination-out'; piece.translate(-x - view.x, -y - view.y); drawWord(piece, word, view.W, view.H);
     ctx.drawImage(c, x, y);
   }
 }

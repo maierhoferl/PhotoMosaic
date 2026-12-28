@@ -1,12 +1,14 @@
 // Mosaics of coloured stones instead of photos. layStones() turns a picture into polygons, one layout per style, and runs in the
 // worker; paintStones() draws them at any size, so preview and export agree. All lengths are in pixels of the picture given.
-import { areaWeights, luma, rng } from './core.js?v=615f792a';
+import { areaWeights, luma, rng } from './core.js?v=4d2f67d6';
 
 const hex = s => s.match(/\w\w/g).map(v => parseInt(v, 16)), palette = s => s.split(' ').map(hex);
 
 /**
  * lay: layout below. size: edge of a stone in relation to the setting. palette: colours the stones come in. keep: how much of the
  * picture's brightness survives in them. vary: brightness differences between stones. relief: light and dark edges. shade: gradient within a stone.
+ * glow: how much brighter the middle of a stone is. part: ready-made parts of one size that only come in the palette's colours; real is their
+ * size in mm, unit the one in the building plan.
  */
 export const STYLES = {
   roman: { lay: rows, size: 1, grout: '#c9bda6', vary: 14, relief: 0.22, keep: 0.75, palette: palette('f1e8d6 dccbaa c9a878 b98a54 a9683f 8f4a30 6e2f24 4a2a20 2a2422 5b5a55 8b8a82 b9b6aa 6f7a55 46543c 7d95a0 4c6474 d9a58a b8917a 8f6c58') },
@@ -16,6 +18,10 @@ export const STYLES = {
   gaudi: { lay: shatter, size: 1.5, grout: '#efe9dc', vary: 18, relief: 0.3, shade: 26, keep: 0.7, vivid: 1.7, palette: palette('ffffff f6d23c f08a24 d7352b 8e1c2e 1b4fa8 0f2a66 2c9bd6 18a08c 1f7a3f 8cc04b 1a1a22 e9b9a0 b56a3c 7a4a8c b9c4c8') },
   islamic: { lay: stars, size: 1, grout: '#f3ecdb', vary: 10, relief: 0.2, keep: 0.6, palette: palette('fbf6e8 e9d7ad d49a3a a55a24 5e2a1a 0f3f8c 0a1f52 1f8fb0 3cc0bf 0f6b5a 2d8a4e 12131a 8fa3b0') },
   pool: { lay: squares, size: 1, grout: '#f4f4f1', vary: 10, relief: 0.3, shade: 22, keep: 0.9, palette: palette('ffffff e3e6e6 b4babd 7c858a 454c52 15181c f3d9c0 dba87e a8683f 5f3520 f4d44a ee8b2d cf3030 7c1c26 f0a3b0 1f4ea3 12275c 59a9dd 1e8f98 9fd8cf 1f7a48 9cc457 6b4a94') },
+  glass: { lay: shards, size: 2, grout: '#14120f', vary: 12, relief: 0, glow: 34, keep: 0.75, vivid: 1.9, palette: palette('fff6d8 ffd84a f59a1c d9481c b3121f 6a0f2a c2417a 6b2f8f 2a2f94 0f5fc0 3fa9e0 0f8f8a 1a7a3a 7fb52e 5a3a1c e8b890 c9d6dc 5f7078 1a1c28') },
+  bricks: { lay: board, size: 1, part: 'stud', real: 8, unit: 8, grout: '#2a2a2c', relief: 0.25, palette: palette('f4f4f2 a3a2a4 6b6e70 1f2022 c91a09 720e0f fe8a18 f2cd37 fff03a e4cd9e aa7d55 7c503a 352100 d09168 f6d7b3 237841 184632 4b9f4a bbe90b 9b9a5a a0bcac 008f9b 36aebf 0055bf 0a3463 5a93db 9fc3e9 81007b ac78ba c870a0 fecccf 6074a1') },
+  beads: { lay: board, size: 1, part: 'ring', real: 5, unit: 5, grout: '#e8e6e0', palette: palette('ffffff ece2c0 f7d53c f09a24 e0563a b8232f f0a7b6 d9568b 7a4a94 b69bd0 27418f 2f7bc4 7fc0e8 1f7a4d 6fbf73 a5d6a0 5fc7bd 5b3a29 a4683f d9a877 f3cba8 8d9092 c4c7c8 505457 16181a 7c1c2b d8c18f 8a9a4b') },
+  stitch: { lay: board, size: 1, part: 'cross', real: 1.8, unit: 4, grout: '#f3eee2', palette: palette('fcfbf8 b9b9b4 8c8d8c 5a5c5e 000000 ab1f3a c72b3b e24874 f4a4ae fbd3cd 815000 a26a2f c79b67 e3cba6 f2e3ce 5e2f16 fbd7b8 efb08a c8744a e8641b ffa32b fdd755 fff3a8 1b5300 3f8f29 8cc27a c6dca4 5e6b47 0e4b5a 2f8c8d 90c9c5 14284f 2c599c 4a7ab2 6d9ac8 b8d3e8 5c2a68 95609f d3b3d6') },
 };
 
 // ---------- the picture ----------
@@ -229,6 +235,13 @@ function squares(p) {
   return out;
 }
 
+/** Whole equal cells only, however the sheet is cut: ready-made parts can't be split. */
+function board({ w, h, size }) {
+  const cols = Math.max(1, Math.round(w / size)), rows = Math.max(1, Math.round(h * cols / w)), out = [];
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const [l, t, r, b] = [i * w / cols, j * h / rows, (i + 1) * w / cols, (j + 1) * h / rows]; out.push([l, t, r, t, r, b, l, b]); }
+  return Object.assign(out, { cols, rows });
+}
+
 /** Eight-pointed stars and the crosses between them, both of several stones, as on the walls of the Alhambra and Samarkand. */
 function stars(p) {
   const out = [], parts = [], { w, h } = p, lay = (part, ...polys) => polys.forEach(q => { out.push(q); parts.push(part); });
@@ -298,7 +311,18 @@ function fromPalette(c, colours, keep) {
   const by = luma(...best), to = by + keep * (y - by);
   return to < by ? best.map(v => v * to / by) : best.map(v => 255 - (255 - v) * (255 - to) / (255 - by || 1));
 }
+/** The colour of the list that looks closest. */
+export function nearest([r, g, b], colours) {
+  let best = 0, bestD = Infinity;
+  colours.forEach((p, i) => {
+    const m = (r + p[0]) / 512, d = (2 + m) * (r - p[0]) ** 2 + 4 * (g - p[1]) ** 2 + (3 - m) * (b - p[2]) ** 2; // the eye weighs the channels differently
+    if (d < bestD) { bestD = d; best = i; }
+  });
+  return best;
+}
 const GOLD = STYLES.klimt.palette;
+/** All colours to buy for a style. */
+export const coloursOf = name => name === 'klimt' ? [...GOLD, ...STYLES.byzantine.palette] : STYLES[name].gold ? [...STYLES[name].palette, ...GOLD] : STYLES[name].palette;
 /** Gold of about brightness y. */
 function goldOf(y) {
   let i = 0; while (i < GOLD.length - 2 && luma(...GOLD[i + 1]) > y) i++;
@@ -310,35 +334,39 @@ function goldOf(y) {
 
 /**
  * Lay the picture rgb (RGB means, w x h) in stones. count: stones along the width. div: how much smaller stones get in the areas
- * (fractions of the sheet). joint: width of the joints in relation to a stone, 0..1.
+ * (fractions of the sheet). joint: width of the joints in relation to a stone, 0..1. plain: the picture has only these colours, as a word
+ * on its ground, so no stone mixes them.
  * Returns flat arrays for the painter: corners of stone i lie in points from start[i] to start[i + 1], own is its colour in the picture, dyed in the style.
  */
-export function layStones({ rgb, w, h, style: name, count, joint = 0.12, areas = [], div = 1, seed = 1 }) {
+export function layStones({ rgb, w, h, style: name, count, joint = 0.12, areas = [], div = 1, seed = 1, plain = null }) {
   const style = STYLES[name], rand = rng(seed * 7919 + 1), size = w / count * style.size, weights = areas.length ? areaWeights(areas, w, h) : null;
   const weightAt = (x, y) => weights ? weights[Math.min(h - 1, Math.max(0, Math.floor(y))) * w + Math.min(w - 1, Math.max(0, Math.floor(x)))] : 0;
   const sizeAt = p => weights ? size * div ** -weights[p] : size;
-  const { edge, angle } = outlines(rgb, w, h, w / count), ground = style.gold ? background(rgb, edge, w, h) : null;
+  const { edge, angle } = outlines(rgb, w, h, w / count), ground = style.gold && !plain ? background(rgb, edge, w, h) : null;
   const polys = style.lay({ w, h, size, sizeAt, weightAt, div, edge, angle, rand, joint, style });
   const points = [], start = [0], own = [], dyed = [], shade = [], marks = [];
   polys.forEach((raw, i) => {
     if (raw.length < 6) return;
-    const full = Math.sqrt(Math.abs(area(raw))), poly = style.lay === rows ? raw : inset(raw, joint * Math.min(full, size) / 2);
+    const full = Math.sqrt(Math.abs(area(raw))), poly = style.lay === rows || style.part ? raw : inset(raw, joint * Math.min(full, size) / 2);
     if (poly.length < 6 || Math.abs(area(poly)) < full * full * 0.05 || full < size / div * 0.18) return;
     const [x, y] = middle(poly); if (poly.every((v, k) => k % 2 || v <= 0 || v >= w) || poly.every((v, k) => k % 2 === 0 || v <= 0 || v >= h)) return;
-    const c = meanBelow(rgb, w, h, poly), light = luma(...c), calm = weightAt(x, y);
+    let c = meanBelow(rgb, w, h, poly); if (plain) c = plain[nearest(c, plain)];
+    if (style.part) c = style.palette[nearest(c, style.palette)];
+    const light = luma(...c), calm = weightAt(x, y);
     let d;
-    if (name === 'klimt') { // people keep their colours, all around turns to gold with a few glass stones
+    if (style.part) d = c;
+    else if (name === 'klimt') { // people keep their colours, all around turns to gold with a few glass stones
       const vivid = Math.max(...c) - Math.min(...c), glass = rand() < 0.05 && !calm, gold = goldOf(35 + light * 0.87);
       d = glass ? fromPalette(c, STYLES.byzantine.palette, 0.8) : gold.map((v, k) => { const g = v + Math.min(0.45, Math.max(0, vivid - 60) / 200) * (c[k] - v); return g + calm * 0.7 * (c[k] - g); });
     } else if (ground?.[Math.min(h - 1, Math.max(0, Math.floor(y))) * w + Math.min(w - 1, Math.max(0, Math.floor(x)))]) d = goldOf(105 + light * 0.5);
     else d = fromPalette(style.vivid ? c.map(v => Math.min(255, Math.max(0, light + style.vivid * (v - light)))) : c, style.palette, style.keep + (1 - style.keep) * calm * 0.6);
     if (polys.parts) { const p = fromPalette(c, [PARTS[polys.parts[i]]], 0.65); d = d.map((v, k) => v + 0.6 * (1 - calm) * (p[k] - v)); } // or the pattern would drown in the picture
-    const vary = (rand() + rand() - 1) * style.vary * (1 - 0.6 * calm);
+    const vary = (rand() + rand() - 1) * (style.vary ?? 0) * (1 - 0.6 * calm);
     for (let k = 0; k < 3; k++) { own.push(Math.round(c[k] + vary)); dyed.push(Math.round(d[k] + vary)); }
     shade.push(style.shade ? (rand() - 0.5) * 2 * style.shade * (1 - 0.6 * calm) : 0); marks.push(polys.marks?.[i] ?? 0);
     points.push(...poly); start.push(points.length);
   });
-  return { style: name, w, h, size, points: Float32Array.from(points), start: Uint32Array.from(start), own: Uint8ClampedArray.from(own), dyed: Uint8ClampedArray.from(dyed), shade: Float32Array.from(shade), marks: Uint8Array.from(marks) };
+  return { style: name, w, h, size, cols: polys.cols, rows: polys.rows, points: Float32Array.from(points), start: Uint32Array.from(start), own: Uint8ClampedArray.from(own), dyed: Uint8ClampedArray.from(dyed), shade: Float32Array.from(shade), marks: Uint8Array.from(marks) };
 }
 
 // ---------- painting ----------
@@ -358,11 +386,22 @@ function drawMark(ctx, kind, x, y, r, dark, light, turn) {
   else { const s = r * 0.4; for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) if ((i + j) % 2) ctx.rect(x + (i - 2) * s, y + (j - 2) * s, s, s); ctx.fill(); }
 }
 
-/** Draw stones on the whole canvas. dye: 0 the picture's colours to 1 the style's. */
-export function paintStones(ctx, m, dye) {
-  const { width: W, height: H } = ctx.canvas, style = STYLES[m.style], { points: p, start } = m, n = start.length - 1, line = m.size * 0.07;
+/** A ready-made part around x, y in the colours css(change in brightness) gives. */
+function drawPart(ctx, kind, x, y, r, css, ground) {
+  const disc = (dx, dy, k, color) => { ctx.beginPath(); ctx.arc(x + dx * r, y + dy * r, k * r, 0, 7); ctx.fillStyle = color; ctx.fill(); };
+  if (kind === 'stud') { disc(0.08, 0.1, 0.62, css(-38)); disc(0, 0, 0.6, css(14)); }
+  else if (kind === 'ring') { disc(0, 0, 0.97, css(-22)); disc(-0.05, -0.05, 0.88, css(8)); disc(0, 0, 0.4, css(-55)); disc(0.03, 0.03, 0.33, ground); }
+  else {
+    ctx.lineCap = 'round'; ctx.lineWidth = r * 0.5;
+    for (const [k, by] of [[-1, -20], [1, 10]]) { ctx.beginPath(); ctx.moveTo(x - 0.68 * r * k, y + 0.68 * r); ctx.lineTo(x + 0.68 * r * k, y - 0.68 * r); ctx.strokeStyle = css(by); ctx.stroke(); }
+  }
+}
+
+/** Draw stones on the whole canvas. dye: 0 the picture's colours to 1 the style's. view: the canvas shows the part of a W x H sheet that starts at x, y. */
+export function paintStones(ctx, m, dye, { W, H, x: left, y: top } = { W: ctx.canvas.width, H: ctx.canvas.height, x: 0, y: 0 }) {
+  const style = STYLES[m.style], { points: p, start } = m, n = start.length - 1, line = m.size * 0.07;
   const lit = new Path2D(), dim = new Path2D(), css = (c, by = 0) => `rgb(${c.map(v => Math.round(Math.min(255, Math.max(0, v + by))))})`;
-  ctx.save(); ctx.setTransform(W / m.w, 0, 0, H / m.h, 0, 0);
+  ctx.save(); ctx.setTransform(W / m.w, 0, 0, H / m.h, -left, -top);
   ctx.fillStyle = style.grout; ctx.fillRect(0, 0, m.w, m.h);
   for (let i = 0; i < n; i++) {
     const a = start[i], b = start[i + 1], c = [0, 1, 2].map(k => m.own[i * 3 + k] + dye * (m.dyed[i * 3 + k] - m.own[i * 3 + k]));
@@ -376,8 +415,12 @@ export function paintStones(ctx, m, dye) {
     if (m.shade[i]) {
       const g = m.shade[i] > 0 ? ctx.createLinearGradient(x0, y0, x1, y1) : ctx.createLinearGradient(x1, y0, x0, y1), s = Math.abs(m.shade[i]) / 2;
       g.addColorStop(0, css(c, s)); g.addColorStop(1, css(c, -s)); ctx.fillStyle = g;
+    } else if (style.glow) { // light comes through from behind
+      const x = (x0 + x1) / 2, y = (y0 + y1) / 2, g = ctx.createRadialGradient(x, y, 0, x, y, Math.max(x1 - x0, y1 - y0) * 0.6);
+      g.addColorStop(0, css(c, style.glow)); g.addColorStop(1, css(c, -style.glow)); ctx.fillStyle = g;
     } else ctx.fillStyle = css(c);
-    ctx.fill();
+    if (!style.part || style.part === 'stud') ctx.fill();
+    if (style.part) drawPart(ctx, style.part, (x0 + x1) / 2, (y0 + y1) / 2, Math.min(x1 - x0, y1 - y0) / 2, by => css(c, by), style.grout);
     if (m.marks[i]) drawMark(ctx, MARKS[m.marks[i]], (x0 + x1) / 2, (y0 + y1) / 2, Math.min(x1 - x0, y1 - y0) / 2, css(c, -75), css(c, 60), i % 2 ? 1 : -1);
     if (style.relief) for (let k = a; k < b; k += 2) { // light falls in from the upper left
       const j = k + 2 < b ? k + 2 : a, dx = p[j] - p[k], dy = p[j + 1] - p[k + 1], l = Math.hypot(dx, dy) || 1, nx = dy / l * Math.sign(turn), ny = -dx / l * Math.sign(turn), side = nx * 0.6 + ny * 0.8, path = side < -0.2 ? lit : side > 0.2 ? dim : null;

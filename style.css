@@ -9,7 +9,7 @@
 }
 :lang(ur) { line-height: 1.9; }
 * { box-sizing: border-box; }
-[hidden], [data-mosaic=stone] .photo, [data-mosaic=word] .pic, [data-start] :is(#panel, main) { display: none !important; }
+[hidden], [data-fill=stone] .photo, [data-mosaic=word] .pic, [data-start] :is(#panel, main) { display: none !important; }
 body { position: relative; margin: 0; display: grid; grid-template-columns: 350px minmax(0, 1fr); height: 100dvh; background: var(--wall); }
 p { margin: 0; }
 :focus-visible, label:has(input[type=file]:focus-visible), .chip:has(:focus-visible) { outline: 3px solid var(--lapis); outline-offset: 2px; }
@@ -44,7 +44,7 @@ h1 { margin: 0; display: grid; gap: 14px; font: 600 18px/1.25 var(--display); }
 :lang(ur) h1 { line-height: 1.8; }
 h1 img { height: 60px; width: auto; }
 :lang(ur) h2 { line-height: 1.8; }
-header p, #wordHint, #wordWholeHint, #stoneHint, #stoneInfo, #tileInfo, #brushHint, #focusHint, #cropHint, #centerHint, #keepHint, #textHint, #textInside, #sheetsHint, #htmlHint, #repeatInfo { color: var(--pale); }
+header p, #wordHint, #wordWholeHint, #stoneHint, #partHint, #ownHint, #hexHint, #stoneInfo, #tileInfo, #brushHint, #focusHint, #cropHint, #centerHint, #keepHint, #textHint, #textInside, #sheetsHint, #htmlHint, #planHint, #videoHint, #repeatInfo { color: var(--pale); }
 header { display: grid; gap: 18px; padding: 0 14px 10px; }
 .top { display: flex; justify-content: space-between; align-items: center; gap: 14px; }
 .lang { position: relative; align-self: start; margin: -6px 0; margin-inline-end: -9px; display: grid; place-items: center; width: 40px; height: 36px; border: 1px solid transparent; border-radius: 4px; font-size: 24px; line-height: 1; }
@@ -60,7 +60,7 @@ legend { float: inline-start; width: 100%; font-weight: 600; font-size: 21px; li
 fieldset label:not(.chip, .check) { display: grid; gap: 4px; min-width: 0; align-content: end; }
 label > span:has(output) { display: flex; justify-content: space-between; gap: 12px; }
 .row { display: flex; gap: 10px; } .row > * { flex: 1; min-width: 0; }
-#textEdit, #focusEdit { display: grid; gap: 14px; } #panel #focusMark[aria-pressed=true] { color: var(--lapis); background: #fff; } #textEdit #textColorRow, .row .swatch { flex: 0 0 96px; }
+#textEdit, #focusEdit, #ownSet { display: grid; gap: 14px; } #panel #focusMark[aria-pressed=true] { color: var(--lapis); background: #fff; } #textEdit #textColorRow, .row .swatch { flex: 0 0 96px; }
 #cropBox, #photoCrop { position: relative; overflow: hidden; justify-self: center; cursor: move; touch-action: none; }
 #cropView { display: block; max-width: 100%; max-height: 260px; }
 #cropFrame, #photoFrame { position: absolute; border: 2px solid #fff; box-shadow: 0 0 0 999px #000a; } #panel #cropFrame:focus-visible, #photoFrame:focus-visible { outline: 2px solid var(--gold); outline-offset: -4px; }
@@ -80,7 +80,7 @@ label > span:has(output) { display: flex; justify-content: space-between; gap: 1
 footer { position: sticky; bottom: 0; margin: auto -14px 0; padding: 14px 28px; background: var(--night); display: flex; flex-wrap: wrap; gap: 10px; }
 #save { flex: 1; }
 #kindRow { flex-basis: 100%; display: grid; gap: 4px; min-width: 0; }
-#sheetsHint, #htmlHint { flex-basis: 100%; } footer:not(:has([value=html]:checked)) #htmlHint { display: none; } footer:not(:has([value=sheets]:checked)) #sheetsHint { display: none; }
+#sheetsHint, #htmlHint, #planHint, #videoHint { flex-basis: 100%; } footer:not(:has([value=html]:checked)) #htmlHint { display: none; } footer:not(:has([value=sheets]:checked)) #sheetsHint { display: none; }
 #status { flex-basis: 100%; min-height: 1.45em; }
 
 /* picture */
@@ -95,6 +95,7 @@ body .placing #preview { cursor: crosshair; touch-action: manipulation; }
 #textFrame { position: absolute; pointer-events: none; outline: 2px dashed #fff; box-shadow: 0 0 0 3px #0009; }
 #marks div, #ghost { position: absolute; pointer-events: none; border: 2px solid var(--gold); box-shadow: 0 0 0 1px #000, inset 0 0 0 1px #000; }
 #areas { position: absolute; inset: 0; overflow: hidden; pointer-events: none; } #areas div { position: absolute; border: 3px solid var(--gold); border-radius: 50%; box-shadow: 0 0 0 1px #000, inset 0 0 0 1px #000; }
+#marks .hex, #ghost.hex { clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); border: 0; box-shadow: none; } #marks .hex { background: #e9b52f80; }
 body .marking #preview { touch-action: none; }
 #ghost { background: #fff6; border-color: #fff; } #ghost.remove { background: #c0202099; }
 #dimW, #dimH { position: absolute; white-space: nowrap; font-variant-numeric: tabular-nums; }

@@ -27,8 +27,8 @@ PhotoMosaic rebuilds a main picture out of your own photos, or out of stones lik
 
 ## How it works
 
-1. **Choose the kind of mosaic** on the start screen: photos, stones, or a word made of photos.
-2. **Choose a main picture**, or type your word. Clear subjects with strong contrast work best, such as a face.
+1. **Choose the kind of mosaic** on the start screen: photos, stones, or a word or shape made of either.
+2. **Choose a main picture**, or type your word or pick a shape. Clear subjects with strong contrast work best, such as a face.
 3. **Add photos** (not for stones). Pick single files or whole ZIP archives, for example an export from Google Photos or iCloud. Obvious duplicates are sorted out.
 4. **Adjust.** The preview shows every change.
 5. **Save** in full resolution, for a photo service, your own printer or the web.
@@ -50,12 +50,20 @@ No photos needed, only the main picture. Above, from left to right:
 | Gaudí | Broken, brightly glazed tiles with white joints (trencadís) |
 | Islamic | Eight-pointed stars and crosses in turquoise, cobalt and ochre |
 | Square tiles | An even grid of glossy tiles, as in a swimming pool |
+| Stained glass | Large glowing panes between dark strips of lead (not in the picture above) |
+| Toy bricks | Round studs, 8 mm each, in fixed colours (not in the picture above) |
+| Beads | Fuse beads, 5 mm each (not in the picture above) |
+| Cross-stitch | One cross per field, in embroidery colours (not in the picture above) |
 
-Set the number of stones per row, the width of the joints and how strongly the colours of the style replace those of the picture. Faces are found automatically and get smaller stones, or you mark the areas yourself. Crop, formats, text and saving work as for photo mosaics, except for the zoomable HTML file.
+Set the number of stones per row, the width of the joints and how strongly the colours of the style replace those of the picture. Faces are found automatically and get smaller stones, or you mark the areas yourself. Crop, formats, text and saving work as for photo mosaics, except for the zoomable HTML file. Bricks, beads and cross-stitch always have parts of one size in the colours of their list.
 
-## Words made of photos
+### Build it yourself
 
-Type a name or a short word, and your photos form its letters on a plain background. No main picture needed.
+Save a stone mosaic as a building plan: a PDF with the picture, a list of colours with the number of pieces, and A4 sheets with a colour number on every stone. Bricks and beads are printed in real size, cross-stitch enlarged, all others in the size you chose. The colours are typical ones, not matched to a manufacturer's range. Text laid over the mosaic is not part of the plan.
+
+## Words and shapes
+
+Type a name, a number or a short word, or pick a heart, star, circle or your own outline from a picture. Your photos or stones fill it on a plain background. No main picture needed, and no photos if you choose stones.
 
 - Letters cut sharply to shape, or made of whole photos only
 - Eight font styles, several lines, any background colour, photos tinted in one colour if you like
@@ -66,7 +74,7 @@ Type a name or a short word, and your photos form its letters on a plain backgro
 
 ### Layout
 
-- 10 to 150 tiles per row, square, landscape or portrait
+- 10 to 150 tiles per row, square, landscape, portrait or hexagonal (hexagons come in one size only)
 - Larger blocks (2 × 2, 3 × 3, 4 × 4) mixed in, or placed by clicking the preview
 - Photos tilted at random so they overlap like loose prints
 - Main picture zoom up to 400 %, with a frame to move the crop
@@ -95,6 +103,8 @@ Type a name or a short word, and your photos form its letters on a plain backgro
 | PDF, one page | Printing in original size |
 | PDF, A4 sheets | A poster from your own printer, with cutting marks |
 | HTML, one file | Zooming and sharing, even offline |
+| PDF, building plan | Building a stone mosaic yourself |
+| Video, about 8 seconds | Tiles fly in, or the view zooms out from one tile. MP4 or WebM, depending on the browser |
 
 The HTML file contains reduced copies of all photos used, so anyone who receives it can view and save them.
 
