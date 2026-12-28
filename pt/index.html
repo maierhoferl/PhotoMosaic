@@ -32,21 +32,22 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/pt/","description":"Transforme uma imagem em mosaico: com suas fotos ou com pedras no estilo romano, bizantino, cubista ou Klimt. Grátis, sem anúncios, sem upload, até A0.","inLanguage":"pt","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["Sem anúncios. Sem banners, sem rastreadores, sem marca d’água. Você vê suas imagens e mais nada.","Local. Seu próprio dispositivo faz todos os cálculos, no navegador. Não há nada para instalar.","Privado. Suas imagens nunca são enviadas. A página até instrui o navegador a bloquear qualquer transferência.","Poderoso. Centenas de fotos, arquivos ZIP inteiros, blocos de vários tamanhos, fotos inclinadas. O único limite é a memória do seu dispositivo.","Pronto para imprimir. De uma foto de 10 × 15 cm a um pôster A0, com até 300 dpi.","Grátis. Sem conta, sem período de teste, sem versão paga.","Rostos claros. As fotos são centralizadas nos rostos, e as áreas marcadas aparecem com peças menores.","Você decide. Troque fotos, limite repetições, mova recortes e adicione texto sobre o mosaico ou dentro dele.","Fácil de compartilhar. Salve em JPEG, PNG ou PDF, como pôster em folhas A4 ou como um arquivo HTML com zoom.","Também para fotos do iPhone. HEIC abre em qualquer navegador, uma a uma ou de um arquivo ZIP.","Pedras em vez de fotos. Transforme uma imagem em mosaico romano, bizantino, cubista, islâmico, no estilo de Klimt ou Gaudí, ou de azulejos quadrados."]}</script>
 <!-- /seo -->
-<link rel="icon" href="../icon.svg?v=e5bd3b5d">
-<link rel="stylesheet" href="../style.css?v=e5bd3b5d">
-<script type="module" src="../app.js?v=e5bd3b5d"></script>
+<link rel="icon" href="../icon.svg?v=88c65cfb">
+<link rel="stylesheet" href="../style.css?v=88c65cfb">
+<script type="module" src="../app.js?v=88c65cfb"></script>
 </head>
 <body>
 <form id="panel" autocomplete="off">
   <header>
     <div class="top">
-      <h1><img src="../logo.svg?v=e5bd3b5d" alt="PhotoMosaic"> <span data-t="h1">Crie mosaicos de fotos grátis</span></h1>
+      <h1><img src="../logo.svg?v=88c65cfb" alt="PhotoMosaic"> <span data-t="h1">Crie mosaicos de fotos grátis</span></h1>
       <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
     </div>
     <div class="top">
       <p data-t="privacy">Sem anúncios, sem upload, sem conta. Suas imagens ficam neste dispositivo.</p>
       <button type="button" id="guideOpen" data-t="guide">Guia</button>
     </div>
+    <a class="tell" href="../comments/" target="_blank" data-t="comments">Avaliações e comentários</a>
   </header>
 
   <label class="drop" id="mainDrop">
@@ -181,6 +182,7 @@
     <button type="button" id="save" disabled data-t="save">Salvar mosaico</button>
     <button type="button" id="shuffle" disabled data-t="shuffle">Embaralhar</button>
     <p id="status" role="status"></p>
+    <a id="told" class="button" href="../comments/" target="_blank" data-t="tell" hidden>O que você criou? Avalie e comente</a>
   </footer>
 </form>
 

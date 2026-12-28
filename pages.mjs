@@ -58,12 +58,15 @@ export async function pages() {
       .replace(/<html[^>]*>/, `<html lang="${code}"${RTL.includes(code) ? ' dir="rtl"' : ''}>`)
       .replace(/(<!-- seo[^>]*-->\n)[\s\S]*?(\n<!-- \/seo -->)/, (_, a, b) => a + head(code, t) + b)
       .replace(/<(\w+)([^>]*\sdata-t="(\w+)"[^>]*)>[\s\S]*?<\/\1>/g, (_, tag, attrs, key) => `<${tag}${attrs}>${html(t(key))}</${tag}>`);
-    page = page.replace(/(href|src)="(icon\.svg|style\.css|app\.js|logo\.svg)(?:\?v=\w*)?"/g, `$1="${code === 'en' ? '' : '../'}$2${v}"`);
+    page = page.replace(/(href|src)="(icon\.svg|style\.css|app\.js|logo\.svg)(?:\?v=\w*)?"/g, `$1="${code === 'en' ? '' : '../'}$2${v}"`)
+      .replace(/href="comments\/"/g, `href="${code === 'en' ? '' : '../'}comments/"`);
     out.push([code === 'en' ? 'index.html' : `${code}/index.html`, page]);
   }
+  out.push(['comments/index.html', read('comments/index.html').replace(/(href|src)="\.\.\/([\w.]+\.(?:svg|css|js))(?:\?v=\w*)?"/g, `$1="../$2${v}"`)]); // one page for all languages, comments.js fills in the texts
   out.push(['sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${Object.keys(LANGS).map(l => `  <url><loc>${url(l)}</loc></url>`).join('\n')}
+  <url><loc>${SITE}comments/</loc></url>
 </urlset>
 `]);
   return out;

@@ -168,3 +168,24 @@ progress { width: 100%; height: 8px; margin-top: 8px; accent-color: var(--lapis)
   #busy { position: fixed; top: 8px; inset-inline-start: 8px; } /* stays in view while scrolling through the settings */
   #film, #guide dl > div { display: block; } #film canvas { margin: 12px 0; } #guide dd[data-demo] { max-width: 340px; margin-bottom: 8px; }
 }
+
+/* ratings and comments, a page of its own */
+#panel .tell { color: #fff; justify-self: start; } #told { flex-basis: 100%; text-align: center; text-decoration: none; }
+.talk { display: block; height: auto; min-height: 100dvh; }
+.talk header { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; padding: 18px max(20px, 50vw - 340px); background: var(--lapis); color: #fff; }
+.talk header img { display: block; height: 48px; } .talk h1 { flex: 1; font-size: 24px; } .talk .lang { margin: 0; align-self: center; }
+.talk header :focus-visible { outline-color: #fff; }
+.talk main { display: grid; grid-template-rows: none; gap: 24px; max-width: 720px; margin: 0 auto; padding: 28px 20px 48px; }
+#write { display: grid; gap: 14px; padding: 24px; color-scheme: dark; accent-color: var(--gold); color: #fff; background: var(--lapis); border-radius: 6px; }
+#write :focus-visible { outline-color: #fff; } #write h2 { margin: 0; font-size: 24px; line-height: 1.25; } #write p { color: var(--pale); }
+#write label:not(:has(h2), #stars label) { display: grid; gap: 4px; } #name { font: inherit; color: inherit; width: 100%; min-height: 38px; padding: 0 8px; background: var(--field); border: 1px solid var(--edge); border-radius: 4px; }
+#write fieldset { padding: 0; border: 0; background: none; gap: 4px; } #write legend { font: inherit; }
+#stars { display: flex; } #write #stars label { position: relative; display: block; padding-inline-end: 6px; font-size: 36px; line-height: 1; color: var(--edge); cursor: pointer; }
+#stars input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+#write #stars label:is(:has(:checked), :has(~ label :checked)) { color: var(--gold); } #stars label:has(:focus-visible) { outline: 3px solid #fff; border-radius: 4px; }
+#send { justify-self: start; background: var(--gold); border-color: var(--gold); color: var(--night); } #send:disabled { opacity: .6; }
+#answer { font-weight: 600; font-size: 17px; } #answer:empty { position: absolute; }
+#average { font-weight: 600; margin-bottom: 14px; } #list { display: grid; gap: 12px; } #more { margin-top: 14px; }
+.talk article { display: grid; gap: 8px; padding: 18px 20px; background: var(--paper); border-radius: 6px; } .talk article p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.rated { font-size: 20px; line-height: 1; color: #9a6b00; } .rated span { color: #c4c4c4; }
+.talk article footer { position: static; margin: 0; padding: 0; background: none; color: #555; justify-content: space-between; } .talk article b { overflow-wrap: anywhere; min-width: 0; color: var(--ink); }

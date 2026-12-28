@@ -96,6 +96,10 @@ HEIC photos from an iPhone open in every browser. The number of photos has no fi
 - All computing happens on your device, including face detection
 - Nothing is kept after you close the page, unless you switch on "Keep pictures on this device". It stores them in this browser only, and switching it off deletes them
 
+## Ratings and comments
+
+On the [comments page](https://maierhoferl.github.io/PhotoMosaic/comments/) people rate PhotoMosaic and tell what they built. It is separate from the app, which still blocks every connection. Only a nickname, the rating, the comment, its language and the date are stored, and each comment is checked before it appears.
+
 ## Development
 
 Plain JavaScript modules, no build step and no packages to install.
@@ -113,6 +117,14 @@ Opening `index.html` with a double click does not work, because browsers only lo
 **Add a language:** create a file in `lang/`, register it in `i18n.js`, then run `node pages.mjs`.
 
 **Publish:** on GitHub, open Settings > Pages, choose "Deploy from a branch", then `main` and root.
+
+**Comments:** a Cloudflare Worker with a D1 database, in `comments-api/`. You need to be signed in with `npx wrangler login`.
+
+```sh
+node comments-api/review.mjs       # publish or delete new comments
+node comments-api/review.mjs all   # also go through the published ones
+cd comments-api && npx wrangler deploy   # after changes to the Worker
+```
 
 ## Third-party components
 

@@ -1,0 +1,22 @@
+name = "photomosaic-comments"
+main = "index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+ALLOWED_ORIGIN = "https://maierhoferl.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "photomosaic-comments"
+database_id = "a619a673-7613-482b-b009-7c656e7ac861"
+
+[[ratelimits]]
+name = "LIMIT"
+namespace_id = "2001"
+  [ratelimits.simple]
+  limit = 3
+  period = 60
+
+# Off on purpose: the logs would keep IP addresses, but the page promises that only the comment itself is stored.
+[observability]
+enabled = false

@@ -1,15 +1,15 @@
-import { cellRect, paintPhoto, trace, traceSub, splitBlocks, cropsOf, aimAt, detailProfile, boostDetail, shrinkMeans, tiltScale, pinnedBlocks, placePins, releasePin, rankPhotos, tiltOf, correction, overlaps, SUB, FEAT, coverCrop, gridFor, boxMeans, layoutBlocks, blockFeatures, meanRGB, fingerprint, isDuplicate, jpegDpiHeader, pngDpiChunk } from './core.js?v=e5bd3b5d';
-import { listZipImages } from './zip.js?v=e5bd3b5d';
-import { findFaces } from './faces.js?v=e5bd3b5d';
-import { openImage } from './heic.js?v=e5bd3b5d';
-import { FONTS, drawTexts, hitsText, measureText } from './text.js?v=e5bd3b5d';
-import { a4Sheets, buildPdf, onePage } from './pdf.js?v=e5bd3b5d';
-import { photoSide, viewerPage } from './viewer.js?v=e5bd3b5d';
-import { paintStones } from './stones.js?v=e5bd3b5d';
-import { eyeColor } from './eye.js?v=e5bd3b5d';
-import { openGuide } from './guide.js?v=e5bd3b5d';
-import { readState, readStoredPhoto, writeSession, forgetSession } from './store.js?v=e5bd3b5d';
-import { LANGS, FLAGS, RTL, setLang, startLang, pageOf, t, iso, rich, num, pct } from './i18n.js?v=e5bd3b5d';
+import { cellRect, paintPhoto, trace, traceSub, splitBlocks, cropsOf, aimAt, detailProfile, boostDetail, shrinkMeans, tiltScale, pinnedBlocks, placePins, releasePin, rankPhotos, tiltOf, correction, overlaps, SUB, FEAT, coverCrop, gridFor, boxMeans, layoutBlocks, blockFeatures, meanRGB, fingerprint, isDuplicate, jpegDpiHeader, pngDpiChunk } from './core.js?v=88c65cfb';
+import { listZipImages } from './zip.js?v=88c65cfb';
+import { findFaces } from './faces.js?v=88c65cfb';
+import { openImage } from './heic.js?v=88c65cfb';
+import { FONTS, drawTexts, hitsText, measureText } from './text.js?v=88c65cfb';
+import { a4Sheets, buildPdf, onePage } from './pdf.js?v=88c65cfb';
+import { photoSide, viewerPage } from './viewer.js?v=88c65cfb';
+import { paintStones } from './stones.js?v=88c65cfb';
+import { eyeColor } from './eye.js?v=88c65cfb';
+import { openGuide } from './guide.js?v=88c65cfb';
+import { readState, readStoredPhoto, writeSession, forgetSession } from './store.js?v=88c65cfb';
+import { LANGS, FLAGS, RTL, setLang, startLang, pageOf, t, iso, rich, num, pct } from './i18n.js?v=88c65cfb';
 
 const $ = id => document.getElementById(id);
 const MINI = 96, CACHE = 512, MAIN = 1600, PREVIEW = 1800;
@@ -344,7 +344,7 @@ function matchStones(g) {
 /** Starts the worker on a task. An outdated run would only delay this one, so it ends. */
 function runWorker(id, task, done) {
   worker?.terminate();
-  worker = new Worker(new URL('worker.js?v=e5bd3b5d', import.meta.url), { type: 'module' });
+  worker = new Worker(new URL('worker.js?v=88c65cfb', import.meta.url), { type: 'module' });
   worker.onerror = () => { $('busy').hidden = true; say('failed'); };
   worker.onmessage = ({ data: r }) => { if (r.id === id && id === jobId) done(r); };
   worker.postMessage({ id, ...task });
@@ -793,7 +793,7 @@ async function save() {
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
     a.download = `mosaik-${+g.w.toFixed(1)}x${+g.h.toFixed(1)}${g.unit}-${new Date().toTimeString().slice(0, 8).replaceAll(':', '')}${ending}`;
     a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-    say('saved', { size: `${W} × ${H}`, mb: num.format(blob.size / 1e6) });
+    say('saved', { size: `${W} × ${H}`, mb: num.format(blob.size / 1e6) }); $('told').hidden = false;
   } catch (e) { say(...(e?.say ?? ['saveBad'])); }
   if (canvas) canvas.width = canvas.height = 0; // free the memory now, not at GC
   saving = false; buttons();
@@ -970,6 +970,7 @@ function relabel() { // texts only, the mosaic stays as it is
   if (job?.stones ?? demo) $('stoneInfo').textContent = t('stoneInfo', { n: num.format((job ?? demo).stones.start.length - 1) });
 }
 
+for (const a of document.querySelectorAll('a[href$="comments/"]')) a.href = a.href; // full address, choosing a language changes what a relative one means
 if (!makeCanvas(1, 1)[0].toDataURL('image/webp').startsWith('data:image/webp')) $('kind').querySelector('[value=webp]').remove(); // Safari can't write it
 $('textFont').append(...Object.keys(FONTS).map(f => { const o = new Option('', f); o.dataset.t = `font_${f}`; return o; }));
 $('lang').append(...Object.entries(LANGS).map(([code, name]) => { const o = new Option(name, code); o.lang = code; return o; }));

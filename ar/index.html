@@ -32,21 +32,22 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/ar/","description":"حوّل صورة إلى فسيفساء: من صورك أو من أحجار بالأسلوب الروماني أو البيزنطي أو التكعيبي أو أسلوب كليمت. مجانًا، بلا إعلانات ولا رفع ملفات، حتى A0.","inLanguage":"ar","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["بلا إعلانات. لا لافتات إعلانية ولا أدوات تتبع ولا علامة مائية. ترى صورك فقط.","محلي. يُجري جهازك كل العمليات الحسابية داخل المتصفح. لا حاجة إلى تثبيت أي شيء.","خاص. لا تُرفع صورك أبدًا. بل إن الصفحة تطلب من المتصفح حظر أي نقل للبيانات.","قوي. مئات الصور وملفات ZIP كاملة وكتل بأحجام مختلفة وصور مائلة. الحد الوحيد هو ذاكرة جهازك.","جاهز للطباعة. من صورة بمقاس 10 × 15 سم إلى ملصق A0، بدقة تصل إلى 300 dpi.","مجاني. بلا حساب ولا فترة تجريبية ولا نسخة مدفوعة.","وجوه واضحة. تتوسط الوجوه الصور، وتظهر المناطق التي تحددها بقطع أصغر.","القرار لك. بدّل صورًا مفردة، وحدّ من التكرار، وحرّك موضع الاقتصاص، وأضف نصًا فوق الفسيفساء أو داخلها.","سهل المشاركة. احفظ بصيغة JPEG أو PNG أو PDF، أو كملصق على أوراق A4، أو كملف HTML واحد قابل للتكبير.","لصور iPhone أيضًا. تُفتح صور HEIC في كل المتصفحات، منفردة أو من ملف ZIP.","أحجار بدل الصور. حوّل صورة إلى فسيفساء رومانية أو بيزنطية أو تكعيبية أو إسلامية، أو بأسلوب كليمت أو غاودي، أو من بلاط مربع."]}</script>
 <!-- /seo -->
-<link rel="icon" href="../icon.svg?v=e5bd3b5d">
-<link rel="stylesheet" href="../style.css?v=e5bd3b5d">
-<script type="module" src="../app.js?v=e5bd3b5d"></script>
+<link rel="icon" href="../icon.svg?v=88c65cfb">
+<link rel="stylesheet" href="../style.css?v=88c65cfb">
+<script type="module" src="../app.js?v=88c65cfb"></script>
 </head>
 <body>
 <form id="panel" autocomplete="off">
   <header>
     <div class="top">
-      <h1><img src="../logo.svg?v=e5bd3b5d" alt="PhotoMosaic"> <span data-t="h1">أنشئ فسيفساء الصور مجانًا</span></h1>
+      <h1><img src="../logo.svg?v=88c65cfb" alt="PhotoMosaic"> <span data-t="h1">أنشئ فسيفساء الصور مجانًا</span></h1>
       <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
     </div>
     <div class="top">
       <p data-t="privacy">بلا إعلانات، بلا رفع، بلا حساب. تبقى صورك على هذا الجهاز.</p>
       <button type="button" id="guideOpen" data-t="guide">الدليل</button>
     </div>
+    <a class="tell" href="../comments/" target="_blank" data-t="comments">التقييمات والتعليقات</a>
   </header>
 
   <label class="drop" id="mainDrop">
@@ -181,6 +182,7 @@
     <button type="button" id="save" disabled data-t="save">حفظ الفسيفساء</button>
     <button type="button" id="shuffle" disabled data-t="shuffle">إعادة الخلط</button>
     <p id="status" role="status"></p>
+    <a id="told" class="button" href="../comments/" target="_blank" data-t="tell" hidden>ماذا صنعت؟ قيّم وعلّق</a>
   </footer>
 </form>
 

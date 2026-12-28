@@ -32,21 +32,22 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/ru/","description":"Превратите картинку в мозаику: из своих фото или из камней в римском, византийском, кубистском стиле или как у Климта. Бесплатно, без рекламы, до A0.","inLanguage":"ru","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["Без рекламы. Ни баннеров, ни трекеров, ни водяных знаков. Вы видите только свои изображения.","Локально. Все вычисления выполняет ваше устройство прямо в браузере. Ничего не нужно устанавливать.","Конфиденциально. Ваши изображения никуда не загружаются. Страница даже предписывает браузеру блокировать любую передачу.","Мощно. Сотни фотографий, целые ZIP-архивы, блоки разных размеров, наклонённые снимки. Предел задаёт только память вашего устройства.","Готово к печати. От снимка 10 × 15 см до плаката A0, до 300 dpi.","Бесплатно. Без регистрации, пробного периода и платной версии.","Чёткие лица. Фото центрируются по лицам, а отмеченные области показаны более мелкими плитками.","Решаете вы. Меняйте отдельные фото, ограничивайте повторы, сдвигайте кадр и добавляйте текст поверх мозаики или внутри неё.","Легко делиться. Сохраняйте в JPEG, PNG или PDF, как плакат на листах A4 или как один HTML-файл с увеличением.","И для фото с iPhone. HEIC открывается в любом браузере, по одному или из ZIP-архива.","Камни вместо фото. Превратите картинку в римскую, византийскую, кубистскую или исламскую мозаику, в стиле Климта или Гауди либо из квадратной плитки."]}</script>
 <!-- /seo -->
-<link rel="icon" href="../icon.svg?v=e5bd3b5d">
-<link rel="stylesheet" href="../style.css?v=e5bd3b5d">
-<script type="module" src="../app.js?v=e5bd3b5d"></script>
+<link rel="icon" href="../icon.svg?v=88c65cfb">
+<link rel="stylesheet" href="../style.css?v=88c65cfb">
+<script type="module" src="../app.js?v=88c65cfb"></script>
 </head>
 <body>
 <form id="panel" autocomplete="off">
   <header>
     <div class="top">
-      <h1><img src="../logo.svg?v=e5bd3b5d" alt="PhotoMosaic"> <span data-t="h1">Создать фотомозаику бесплатно</span></h1>
+      <h1><img src="../logo.svg?v=88c65cfb" alt="PhotoMosaic"> <span data-t="h1">Создать фотомозаику бесплатно</span></h1>
       <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
     </div>
     <div class="top">
       <p data-t="privacy">Без рекламы, без загрузки на сервер, без регистрации. Ваши изображения остаются на этом устройстве.</p>
       <button type="button" id="guideOpen" data-t="guide">Инструкция</button>
     </div>
+    <a class="tell" href="../comments/" target="_blank" data-t="comments">Оценки и комментарии</a>
   </header>
 
   <label class="drop" id="mainDrop">
@@ -181,6 +182,7 @@
     <button type="button" id="save" disabled data-t="save">Сохранить мозаику</button>
     <button type="button" id="shuffle" disabled data-t="shuffle">Перемешать</button>
     <p id="status" role="status"></p>
+    <a id="told" class="button" href="../comments/" target="_blank" data-t="tell" hidden>Что у вас получилось? Оцените и расскажите</a>
   </footer>
 </form>
 

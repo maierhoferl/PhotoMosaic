@@ -169,8 +169,8 @@ assert(c.layoutBlocks(null, 3, 2, [4, 3], 1).every(b => b[2] === 1));
     assert.deepEqual(Object.keys(d).sort(), Object.keys(en).sort(), l);
     for (const k in en) { assert(d[k].trim(), `${l}.${k}`); assert.equal(marks(d[k]), marks(en[k]), `${l}.${k}`); }
   }
-  for (const [, k] of read('index.html').matchAll(/data-(?:t|aria|shape)="(\w+)/g)) assert(k in en, k);
-  for (const [, k] of (read('app.js') + read('guide.js')).matchAll(/\b(?:t|say)\('(\w+)'/g)) assert(k in en, k);
+  for (const [, k] of (read('index.html') + read('comments/index.html')).matchAll(/data-(?:t|aria|shape)="(\w+)/g)) assert(k in en, k);
+  for (const [, k] of (read('app.js') + read('guide.js') + read('comments.js')).matchAll(/\b(?:t|say)\('(\w+)'/g)) assert(k in en, k);
 }
 
 // marked areas: split tiles cover the sheet exactly, keep hand-placed blocks whole, and copies of a photo stay apart
@@ -326,6 +326,28 @@ assert.equal(Buffer.from(c.pngDpiChunk(300)).toString('hex'), '00000009704859730
     assert(bare < 0.1 && twice < 0.01, `${style}: ${bare} bare, ${twice} covered twice`);
     if (areas.length) assert(n > layStones({ ...task, areas: [], div: 1 }).start.length - 1, `${style}: smaller stones in marked areas`);
   }
+}
+
+// comments: checked, held back until approved, newest first, page by page
+{
+  const { default: api, check } = await import('./comments-api/index.js'), { DatabaseSync } = await import('node:sqlite');
+  const db = new DatabaseSync(':memory:'); db.exec(readFileSync(new URL('comments-api/schema.sql', import.meta.url), 'utf8'));
+  const prepare = (sql, args = []) => ({ bind: (...a) => prepare(sql, a), all: async () => ({ results: db.prepare(sql).all(...args) }), first: async () => db.prepare(sql).get(...args), run: async () => db.prepare(sql).run(...args) });
+  let free = true;
+  const site = 'https://maierhoferl.github.io', env = { ALLOWED_ORIGIN: site, DB: { prepare }, LIMIT: { limit: async () => ({ success: free }) } };
+  const good = { name: ' Mo\u202esaic ', text: 'A <b>cat</b>\r\nfor Mum', stars: 5, lang: 'de' };
+  const post = (d, origin = site) => { const body = JSON.stringify(d); return api.fetch(new Request('https://x/comments', { method: 'POST', body, headers: { origin, 'content-length': Buffer.byteLength(body) } }), env); };
+  const get = async (q = '') => (await api.fetch(new Request(`https://x/comments${q}`), env)).json();
+  assert.deepEqual(check(good), { name: 'Mosaic', text: 'A <b>cat</b>\nfor Mum', stars: 5, lang: 'de' });
+  for (const bad of [{ stars: 0 }, { stars: 6 }, { stars: 4.5 }, { stars: '5' }, { name: ' ' }, { name: 'x'.repeat(41) }, { text: '' }, { text: 'x'.repeat(1001) }, { text: 7 }]) assert.equal((await post({ ...good, ...bad })).status, 400, JSON.stringify(bad));
+  assert.equal(check(null), null); assert.equal((await post(good, 'https://evil.example')).status, 403); assert.equal((await post({ ...good, text: 'x'.repeat(10001) })).status, 413);
+  assert.equal((await post({ ...good, website: 'spam' })).status, 201); assert.equal(db.prepare('SELECT COUNT(*) AS n FROM comments').get().n, 0, 'decoy field');
+  for (let i = 0; i < 25; i++) assert.equal((await post({ ...good, stars: i % 2 ? 5 : 4 })).status, 201);
+  assert.deepEqual(await get(), { count: 0, average: null, comments: [], more: false }, 'nothing shows before approval');
+  db.exec('UPDATE comments SET approved = 1 WHERE id < 25');
+  const one = await get(), two = await get(`?before=${one.comments.at(-1).id}`);
+  assert.equal(one.count, 24); assert.equal(one.average, 4.5); assert(one.more && !two.more); assert.deepEqual([...one.comments, ...two.comments].map(d => d.id), Array.from({ length: 24 }, (_, i) => 24 - i));
+  assert(!('approved' in one.comments[0])); free = false; assert.equal((await post(good)).status, 429);
 }
 
 // generated pages are up to date

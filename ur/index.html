@@ -32,21 +32,22 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://maierhoferl.github.io/PhotoMosaic/ur/","description":"تصویر کو موزیک میں بدلیں: اپنی تصویروں سے، یا رومی، بازنطینی، کیوبسٹ یا کلمت انداز کے پتھروں سے۔ مفت، بغیر اشتہارات اور اپ لوڈ، A0 تک۔","inLanguage":"ur","image":"https://maierhoferl.github.io/PhotoMosaic/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["اشتہارات سے پاک۔ نہ بینر، نہ ٹریکر، نہ واٹر مارک۔ آپ کو صرف اپنی تصویریں نظر آتی ہیں۔","لوکل۔ سارا حساب آپ کی اپنی ڈیوائس براؤزر ہی میں کرتی ہے۔ کچھ انسٹال نہیں کرنا پڑتا۔","نجی۔ آپ کی تصویریں کبھی اپ لوڈ نہیں ہوتیں۔ صفحہ براؤزر کو ہر منتقلی روکنے کی ہدایت بھی دیتا ہے۔","طاقتور۔ سینکڑوں تصویریں، پوری ZIP فائلیں، مختلف سائز کے بلاک، ترچھی تصویریں۔ حد صرف آپ کی ڈیوائس کی میموری ہے۔","پرنٹ کے لیے تیار۔ 10 × 15 سینٹی میٹر کی تصویر سے A0 پوسٹر تک، 300 dpi تک۔","مفت۔ نہ اکاؤنٹ، نہ آزمائشی مدت، نہ ادائیگی والا ورژن۔","واضح چہرے۔ تصویریں چہروں پر مرکوز ہوتی ہیں، اور نشان زد حصے چھوٹی ٹائلوں میں دکھتے ہیں۔","آپ کی مرضی۔ کوئی بھی تصویر بدلیں، تکرار محدود کریں، کراپ کھسکائیں اور موزیک کے اوپر یا اندر متن شامل کریں۔","شیئر کرنا آسان۔ JPEG، PNG یا PDF میں، A4 صفحات کے پوسٹر کے طور پر یا زوم ہونے والی ایک HTML فائل میں محفوظ کریں۔","iPhone کی تصویریں بھی۔ HEIC ہر براؤزر میں کھلتی ہے، الگ الگ یا ZIP فائل سے۔","تصویروں کی جگہ پتھر۔ ایک تصویر کو رومی، بازنطینی، کلمت، کیوبسٹ، گاؤدی، اسلامی یا چوکور ٹائلوں کے موزیک میں بدلیں۔"]}</script>
 <!-- /seo -->
-<link rel="icon" href="../icon.svg?v=e5bd3b5d">
-<link rel="stylesheet" href="../style.css?v=e5bd3b5d">
-<script type="module" src="../app.js?v=e5bd3b5d"></script>
+<link rel="icon" href="../icon.svg?v=88c65cfb">
+<link rel="stylesheet" href="../style.css?v=88c65cfb">
+<script type="module" src="../app.js?v=88c65cfb"></script>
 </head>
 <body>
 <form id="panel" autocomplete="off">
   <header>
     <div class="top">
-      <h1><img src="../logo.svg?v=e5bd3b5d" alt="PhotoMosaic"> <span data-t="h1">مفت فوٹو موزیک بنائیں</span></h1>
+      <h1><img src="../logo.svg?v=88c65cfb" alt="PhotoMosaic"> <span data-t="h1">مفت فوٹو موزیک بنائیں</span></h1>
       <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
     </div>
     <div class="top">
       <p data-t="privacy">نہ اشتہارات، نہ اپ لوڈ، نہ اکاؤنٹ۔ آپ کی تصویریں اسی ڈیوائس پر رہتی ہیں۔</p>
       <button type="button" id="guideOpen" data-t="guide">رہنمائی</button>
     </div>
+    <a class="tell" href="../comments/" target="_blank" data-t="comments">ریٹنگ اور تبصرے</a>
   </header>
 
   <label class="drop" id="mainDrop">
@@ -181,6 +182,7 @@
     <button type="button" id="save" disabled data-t="save">موزیک محفوظ کریں</button>
     <button type="button" id="shuffle" disabled data-t="shuffle">دوبارہ ملائیں</button>
     <p id="status" role="status"></p>
+    <a id="told" class="button" href="../comments/" target="_blank" data-t="tell" hidden>آپ نے کیا بنایا؟ ریٹنگ اور تبصرہ دیں</a>
   </footer>
 </form>
 
