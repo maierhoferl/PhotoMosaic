@@ -27,6 +27,7 @@ export default {
   wordText: "শব্দ বা ছোট লেখা",
   wordHint: "ছোট শব্দে সবচেয়ে ভালো হয়। Enter চাপলে নতুন লাইন শুরু হয়।",
   wordBack: "পটভূমি",
+  wordClear: "স্বচ্ছ পটভূমি", wordClearHint: "PNG বা WebP হিসেবে সংরক্ষণ করুন। অন্য ধরনের ফাইলে পটভূমির রং থাকে।",
   wordEdge: "কিনারা",
   wordCut: "আকৃতি অনুযায়ী কাটা",
   wordWhole: "শুধু পুরো ফটো",

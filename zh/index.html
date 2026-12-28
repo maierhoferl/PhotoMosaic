@@ -32,15 +32,15 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"PhotoMosaic","url":"https://mosaic.lorenzmaierhofer.com/zh/","description":"把一张图片变成马赛克：用你自己的照片，或用石块拼成罗马、拜占庭、立体主义或克里姆特风格。免费、无广告、无需上传，最大 A0。","inLanguage":"zh","image":"https://mosaic.lorenzmaierhofer.com/og.png","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"featureList":["无广告。没有横幅，没有跟踪器，没有水印。你只会看到自己的图片。","本地运行。所有计算都由你自己的设备在浏览器中完成，无需安装。","保护隐私。图片绝不会上传。页面还会让浏览器阻止任何传输。","功能强大。数百张照片、整个 ZIP 压缩包、多种大小的图块、倾斜的照片，唯一的限制是设备内存。","可直接打印。从 10 × 15 厘米的照片到 A0 海报，最高 300 dpi。","免费。无需注册，没有试用期，也没有付费版。","面部清晰。照片会以面部为中心，标记的区域用更小的拼块显示。","由你决定。更换单张照片、限制重复、移动裁剪位置，还可在马赛克上方或内部添加文字。","轻松分享。保存为 JPEG、PNG 或 PDF，也可存为 A4 拼接海报，或一个可缩放的 HTML 文件。","也支持 iPhone 照片。HEIC 在任何浏览器中都能打开，单张或 ZIP 压缩包均可。","用石块代替照片。把一张图片变成罗马、拜占庭、克里姆特、立体主义、高迪或伊斯兰风格的镶嵌画，或变成彩色玻璃、积木、拼豆或十字绣。","文字和形状。用照片或石块填满名字、数字、爱心、星星或你自己的轮廓。","附制作图纸。石块镶嵌画可保存为 A4 纸 PDF，带零件编号和颜色清单。","保存为视频。让拼块飞入，或从一个拼块拉远到全图。"]}</script>
 <!-- /seo -->
-<link rel="icon" href="../icon.svg?v=d7f16891">
-<link rel="stylesheet" href="../style.css?v=d7f16891">
-<script type="module" src="../app.js?v=d7f16891"></script>
+<link rel="icon" href="../icon.svg?v=55842473">
+<link rel="stylesheet" href="../style.css?v=55842473">
+<script type="module" src="../app.js?v=55842473"></script>
 </head>
 <body data-start>
 <section id="start">
   <header id="top">
     <div class="top">
-      <h1><img src="../logo.svg?v=d7f16891" alt="PhotoMosaic"> <span data-t="h1">免费制作照片马赛克</span></h1>
+      <h1><img src="../logo.svg?v=55842473" alt="PhotoMosaic"> <span data-t="h1">免费制作照片马赛克</span></h1>
       <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
     </div>
     <div class="top">
@@ -51,9 +51,9 @@
   </header>
   <h2 data-t="modeAsk">你想制作什么？</h2>
   <div id="modes">
-    <button type="button" value="photo"><img src="../mode-photo.jpg?v=d7f16891" alt="" width="800" height="600"><b data-t="mosaicPhoto">照片马赛克</b><span data-t="modePhoto">用你的许多照片拼成一张大图。需要一张主图和若干照片。</span></button>
-    <button type="button" value="stone"><img src="../mode-stone.jpg?v=d7f16891" alt="" width="800" height="600"><b data-t="mosaicStone">石材镶嵌画</b><span data-t="modeStone">把一张图片变成彩色石块，从罗马风格到高迪风格，或变成彩色玻璃、积木和拼豆。只需要这一张图片。</span></button>
-    <button type="button" value="word"><img src="../mode-word.jpg?v=d7f16891" alt="" width="800" height="600"><b data-t="mosaicWord">文字或形状</b><span data-t="modeWord">在纯色背景上用你的照片或石块组成名字、数字、爱心、星星或你自己的轮廓。</span></button>
+    <button type="button" value="photo"><img src="../mode-photo.jpg?v=55842473" alt="" width="800" height="600"><b data-t="mosaicPhoto">照片马赛克</b><span data-t="modePhoto">用你的许多照片拼成一张大图。需要一张主图和若干照片。</span></button>
+    <button type="button" value="stone"><img src="../mode-stone.jpg?v=55842473" alt="" width="800" height="600"><b data-t="mosaicStone">石材镶嵌画</b><span data-t="modeStone">把一张图片变成彩色石块，从罗马风格到高迪风格，或变成彩色玻璃、积木和拼豆。只需要这一张图片。</span></button>
+    <button type="button" value="word"><img src="../mode-word.jpg?v=55842473" alt="" width="800" height="600"><b data-t="mosaicWord">文字或形状</b><span data-t="modeWord">在纯色背景上用你的照片或石块组成名字、数字、爱心、星星或你自己的轮廓。</span></button>
   </div>
 </section>
 
@@ -84,6 +84,8 @@
       <label id="wordFontRow"><span data-t="font">字体</span><select id="wordFont"></select></label>
       <label class="swatch"><span data-t="wordBack">背景</span><input type="color" id="wordBack" value="#15171f"></label>
     </div>
+    <label class="check"><input type="checkbox" id="wordClear" aria-describedby="wordClearHint"><span data-t="wordClear">透明背景</span></label>
+    <p id="wordClearHint" hidden data-t="wordClearHint">请保存为 PNG 或 WebP。其他文件类型使用背景颜色。</p>
     <div class="chips photo" role="radiogroup" aria-labelledby="wordEdge">
       <span id="wordEdge" data-t="wordEdge">边缘</span>
       <label class="chip"><input type="radio" name="edge" value="cut" checked><span data-t="wordCut">按轮廓裁切</span></label><label class="chip"><input type="radio" name="edge" value="whole" id="wordWhole"><span data-t="wordWhole">仅用完整照片</span></label>
@@ -283,9 +285,9 @@
   <section id="film">
     <h3 id="guideAsk" data-t="modeAsk">你想制作什么？</h3>
     <div id="guideKinds" role="group" aria-labelledby="guideAsk">
-      <button type="button" value="photo"><img src="../mode-photo.jpg?v=d7f16891" alt="" width="800" height="600"><b data-t="mosaicPhoto">照片马赛克</b></button>
-      <button type="button" value="stone"><img src="../mode-stone.jpg?v=d7f16891" alt="" width="800" height="600"><b data-t="mosaicStone">石材镶嵌画</b></button>
-      <button type="button" value="word"><img src="../mode-word.jpg?v=d7f16891" alt="" width="800" height="600"><b data-t="mosaicWord">文字或形状</b></button>
+      <button type="button" value="photo"><img src="../mode-photo.jpg?v=55842473" alt="" width="800" height="600"><b data-t="mosaicPhoto">照片马赛克</b></button>
+      <button type="button" value="stone"><img src="../mode-stone.jpg?v=55842473" alt="" width="800" height="600"><b data-t="mosaicStone">石材镶嵌画</b></button>
+      <button type="button" value="word"><img src="../mode-word.jpg?v=55842473" alt="" width="800" height="600"><b data-t="mosaicWord">文字或形状</b></button>
     </div>
     <p data-for="photo" data-t="modePhoto">用你的许多照片拼成一张大图。需要一张主图和若干照片。</p>
     <p data-for="stone" data-t="modeStone">把一张图片变成彩色石块，从罗马风格到高迪风格，或变成彩色玻璃、积木和拼豆。只需要这一张图片。</p>

@@ -27,6 +27,7 @@ export default {
   wordText: "لفظ یا مختصر متن",
   wordHint: "چھوٹے الفاظ سب سے اچھے لگتے ہیں۔ Enter سے نئی سطر شروع ہوتی ہے۔",
   wordBack: "پس منظر",
+  wordClear: "شفاف پس منظر", wordClearHint: "PNG یا WebP میں محفوظ کریں۔ دوسری اقسام کی فائلوں میں پس منظر کا رنگ رہتا ہے۔",
   wordEdge: "کنارے",
   wordCut: "شکل کے مطابق کٹے ہوئے",
   wordWhole: "صرف پوری تصویریں",

@@ -13,6 +13,7 @@ export const FONTS = {
   script: '400 # "Snell Roundhand", "Segoe Script", "Brush Script MT", cursive',
   type: '700 # "American Typewriter", "Courier New", monospace',
 };
+const INK = 200; // font size for measuring and drawing. Larger text is scaled up from it: Firefox draws no font above 2000 px
 const LINE = 1.25, RTL = /^\P{L}*[\p{Script=Arabic}\p{Script=Hebrew}]/u;
 
 const setFont = (ctx, font, px) => {
@@ -43,10 +44,10 @@ export function outlineFor(color) {
 export function drawTexts(ctx, boxes, W, H) {
   for (const box of boxes) {
     ctx.save();
-    const m = measureText(ctx, box, W, H), at = i => (i - (m.lines.length - 1) / 2) * m.px * LINE;
-    ctx.translate(m.x, m.y); ctx.rotate(m.angle);
+    const m = measureText(ctx, box, W, H), at = i => (i - (m.lines.length - 1) / 2) * INK * LINE;
+    ctx.translate(m.x, m.y); ctx.rotate(m.angle); ctx.scale(m.px / INK, m.px / INK); setFont(ctx, box.font, INK);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
-    ctx.lineWidth = m.px * 0.08; ctx.strokeStyle = outlineFor(box.color); ctx.fillStyle = box.color;
+    ctx.lineWidth = INK * 0.08; ctx.strokeStyle = outlineFor(box.color); ctx.fillStyle = box.color;
     for (const how of ['strokeText', 'fillText']) m.lines.forEach((l, i) => { ctx.direction = RTL.test(l) ? 'rtl' : 'ltr'; ctx[how](l, 0, at(i)); });
     ctx.restore();
   }
@@ -55,7 +56,7 @@ export function drawTexts(ctx, boxes, W, H) {
 // ---------- a word or shape that fills the sheet ----------
 // { text, font, shape, mask }: shape is text, heart, star, circle or own. For own, mask is a canvas holding just the figure, the rest transparent.
 
-const PAD = 0.06, INK = 200, GAP = 0.12; // margin as part of the shorter side, font size for measuring, space between lines as part of it
+const PAD = 0.06, GAP = 0.12; // margin as part of the shorter side, space between lines as part of the font size
 
 /** Lines as [text, baseline] and the extent of their ink at font size INK. Capitals leave no room below, so lines are stacked by their ink. word: { text, font }. */
 function inkOf(ctx, { text, font }) {
@@ -107,19 +108,19 @@ export function drawWord(ctx, word, W, H, line = 0) {
   }
   ctx.save(); ctx.lineWidth = line; ctx.lineJoin = 'round'; ctx.strokeStyle = ctx.fillStyle;
   if (!lines) { ctx.beginPath(); for (const [x, y] of SHAPES[word.shape].points) ctx.lineTo(at[0] + x * at[2], at[1] + y * at[3]); ctx.closePath(); ctx[line ? 'stroke' : 'fill'](); return ctx.restore(); }
-  setFont(ctx, word.font, INK * k); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.translate(W / 2, H / 2); ctx.scale(k, k); ctx.lineWidth = line / k; setFont(ctx, word.font, INK); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
   for (const [text, y] of lines) {
     ctx.direction = RTL.test(text) ? 'rtl' : 'ltr';
-    ctx[line ? 'strokeText' : 'fillText'](text, W / 2 - (l + w / 2) * k, H / 2 + (y - h / 2) * k);
+    ctx[line ? 'strokeText' : 'fillText'](text, -l - w / 2, y - h / 2);
   }
   ctx.restore();
 }
 
 /**
  * Finishes a word made of photos on a sheet of the colour back: covers everything but the letters with it, or for whole photos draws a
- * line around the letters. In pieces, a second canvas of print size would take too much memory. view: the canvas shows the part of a W x H sheet that starts at x, y.
+ * line around the letters. clear: erases around the letters instead of covering. In pieces, a second canvas of print size would take too much memory. view: the canvas shows the part of a W x H sheet that starts at x, y.
  */
-export function finishWord(ctx, word, back, view = { W: ctx.canvas.width, H: ctx.canvas.height, x: 0, y: 0 }) {
+export function finishWord(ctx, word, back, view = { W: ctx.canvas.width, H: ctx.canvas.height, x: 0, y: 0 }, clear = false) {
   const { width: W, height: H } = ctx.canvas, S = 2048, c = document.createElement('canvas'), piece = c.getContext('2d'), line = 0.004 * Math.max(view.W, view.H);
   for (let y = 0; y < H; y += S) for (let x = 0; x < W; x += S) {
     c.width = Math.min(S, W - x); c.height = Math.min(S, H - y); // also clears it
@@ -127,6 +128,6 @@ export function finishWord(ctx, word, back, view = { W: ctx.canvas.width, H: ctx
     piece.translate(-x - view.x, -y - view.y);
     if (word.whole) { drawWord(piece, word, view.W, view.H, 3 * line); piece.fillStyle = outlineFor(back); drawWord(piece, word, view.W, view.H, 2 * line); } // the rim in the colour of the sheet keeps the line visible on photos
     piece.globalCompositeOperation = 'destination-out'; drawWord(piece, word, view.W, view.H); // leaves the outer half of the line, so touching letters have none between them
-    ctx.drawImage(c, x, y);
+    ctx.save(); if (clear && !word.whole) ctx.globalCompositeOperation = 'destination-out'; ctx.drawImage(c, x, y); ctx.restore();
   }
 }

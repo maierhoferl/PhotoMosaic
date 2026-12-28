@@ -28,6 +28,7 @@ export default {
   wordText: "Word or short text",
   wordHint: "Short words work best. Enter starts a new line.",
   wordBack: "Background",
+  wordClear: "Transparent background", wordClearHint: "Save as PNG or WebP. Other file types use the background colour.",
   wordEdge: "Edges",
   wordCut: "Cut to shape",
   wordWhole: "Whole photos only",

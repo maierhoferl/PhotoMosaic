@@ -27,6 +27,7 @@ export default {
   wordText: "词语或短文字",
   wordHint: "短词效果最好。按回车键换行。",
   wordBack: "背景",
+  wordClear: "透明背景", wordClearHint: "请保存为 PNG 或 WebP。其他文件类型使用背景颜色。",
   wordEdge: "边缘",
   wordCut: "按轮廓裁切",
   wordWhole: "仅用完整照片",
