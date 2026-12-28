@@ -1,7 +1,7 @@
 // Cloudflare Worker for comments/: GET lists approved comments, POST takes a new one, which waits for approval: by the link in the mail to the owner (/review) or with review.mjs.
 const PAGE = 20, MAX_NAME = 40, MAX_TEXT = 1000, MAX_BODY = 10000;
 
-const allowed = (origin, env) => origin === env.ALLOWED_ORIGIN || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+const allowed = (origin, env) => env.ALLOWED_ORIGINS.split(' ').includes(origin) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
 const reply = (status, data, cors) => new Response(data && JSON.stringify(data), {
   status, headers: { 'content-type': 'application/json; charset=utf-8', 'x-content-type-options': 'nosniff', ...cors },
 });

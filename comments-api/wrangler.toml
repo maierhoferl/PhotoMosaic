@@ -3,7 +3,7 @@ main = "index.js"
 compatibility_date = "2026-12-01"
 
 [vars]
-ALLOWED_ORIGIN = "https://maierhoferl.github.io"
+ALLOWED_ORIGINS = "https://maierhoferl.github.io https://mosaic.lorenzmaierhofer.com"
 MAIL_FROM = "photomosaic@mail.lorenzmaierhofer.com"
 
 # Mail about each new comment. The secrets MAIL_TO (a verified destination address) and REVIEW_KEY (signs the links) turn it on.

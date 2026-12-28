@@ -6,7 +6,7 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { LANGS, RTL } from './i18n.js';
 
-const SITE = 'https://maierhoferl.github.io/PhotoMosaic/'; // own domain: change it here
+const SITE = 'https://mosaic.lorenzmaierhofer.com/'; // the address search engines should list; GitHub Pages serves the same files
 const url = code => SITE + (code === 'en' ? '' : `${code}/`);
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 

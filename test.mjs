@@ -451,13 +451,14 @@ assert.equal(Buffer.from(c.pngDpiChunk(300)).toString('hex'), '00000009704859730
   const db = new DatabaseSync(':memory:'); db.exec(readFileSync(new URL('comments-api/schema.sql', import.meta.url), 'utf8'));
   const prepare = (sql, args = []) => ({ bind: (...a) => prepare(sql, a), all: async () => ({ results: db.prepare(sql).all(...args) }), first: async () => db.prepare(sql).get(...args), run: async () => db.prepare(sql).run(...args) });
   let free = true;
-  const site = 'https://maierhoferl.github.io', env = { ALLOWED_ORIGIN: site, DB: { prepare }, LIMIT: { limit: async () => ({ success: free }) } };
+  const site = 'https://maierhoferl.github.io', own = 'https://mosaic.example', env = { ALLOWED_ORIGINS: `${site} ${own}`, DB: { prepare }, LIMIT: { limit: async () => ({ success: free }) } };
   const good = { name: ' Mo\u202esaic ', text: 'A <b>cat</b>\r\nfor Mum', stars: 5, lang: 'de' };
   const post = (d, origin = site) => { const body = JSON.stringify(d); return api.fetch(new Request('https://x/comments', { method: 'POST', body, headers: { origin, 'content-length': Buffer.byteLength(body) } }), env); };
   const get = async (q = '') => (await api.fetch(new Request(`https://x/comments${q}`), env)).json();
   assert.deepEqual(check(good), { name: 'Mosaic', text: 'A <b>cat</b>\nfor Mum', stars: 5, lang: 'de' });
   for (const bad of [{ stars: 0 }, { stars: 6 }, { stars: 4.5 }, { stars: '5' }, { name: ' ' }, { name: 'x'.repeat(41) }, { text: '' }, { text: 'x'.repeat(1001) }, { text: 7 }]) assert.equal((await post({ ...good, ...bad })).status, 400, JSON.stringify(bad));
-  assert.equal(check(null), null); assert.equal((await post(good, 'https://evil.example')).status, 403); assert.equal((await post({ ...good, text: 'x'.repeat(10001) })).status, 413);
+  assert.equal(check(null), null); assert.equal((await post(good, 'https://evil.example')).status, 403); assert.equal((await post(good, '')).status, 403);
+  assert.equal((await post({ ...good, website: 'spam' }, own)).headers.get('access-control-allow-origin'), own); assert.equal((await post({ ...good, text: 'x'.repeat(10001) })).status, 413);
   assert.equal((await post({ ...good, website: 'spam' })).status, 201); assert.equal(db.prepare('SELECT COUNT(*) AS n FROM comments').get().n, 0, 'decoy field');
   for (let i = 0; i < 25; i++) assert.equal((await post({ ...good, stars: i % 2 ? 5 : 4 })).status, 201);
   assert.deepEqual(await get(), { count: 0, average: null, comments: [], more: false }, 'nothing shows before approval');

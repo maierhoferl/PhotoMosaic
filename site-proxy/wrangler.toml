@@ -1,0 +1,14 @@
+name = "photomosaic-site"
+main = "index.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+preview_urls = false
+
+# Creates the DNS record and the certificate by itself.
+[[routes]]
+pattern = "mosaic.lorenzmaierhofer.com"
+custom_domain = true
+
+# Off on purpose, as in comments-api: the logs would keep IP addresses.
+[observability]
+enabled = false

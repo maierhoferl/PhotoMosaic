@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://maierhoferl.github.io/PhotoMosaic/"><img src="og.png" alt="PhotoMosaic logo next to an eye made of coloured mosaic tiles" width="800"></a>
+  <a href="https://mosaic.lorenzmaierhofer.com/"><img src="og.png" alt="PhotoMosaic logo next to an eye made of coloured mosaic tiles" width="800"></a>
 </p>
 
 <h1 align="center">PhotoMosaic: free photo and stone mosaic maker</h1>
@@ -7,20 +7,20 @@
 <p align="center"><b>Ad-free. Local. Private. Powerful.</b><br>
 Turn a picture into a mosaic, from hundreds of your own photos or from coloured stones in seven historic and artistic styles, ready to print up to A0. Everything runs in your browser.</p>
 
-<p align="center"><b><a href="https://maierhoferl.github.io/PhotoMosaic/">Open PhotoMosaic</a></b></p>
+<p align="center"><b><a href="https://mosaic.lorenzmaierhofer.com/">Open PhotoMosaic</a></b></p>
 
 <p align="center">
-  <a href="https://maierhoferl.github.io/PhotoMosaic/">English</a> ·
-  <a href="https://maierhoferl.github.io/PhotoMosaic/de/">Deutsch</a> ·
-  <a href="https://maierhoferl.github.io/PhotoMosaic/es/">Español</a> ·
-  <a href="https://maierhoferl.github.io/PhotoMosaic/fr/">Français</a> ·
-  <a href="https://maierhoferl.github.io/PhotoMosaic/pt/">Português</a> ·
-  <a href="https://maierhoferl.github.io/PhotoMosaic/ru/">Русский</a> ·
-  <a href="https://maierhoferl.github.io/PhotoMosaic/zh/">中文</a> ·
-  <a href="https://maierhoferl.github.io/PhotoMosaic/hi/">हिन्दी</a> ·
-  <a href="https://maierhoferl.github.io/PhotoMosaic/bn/">বাংলা</a> ·
-  <a href="https://maierhoferl.github.io/PhotoMosaic/ar/">العربية</a> ·
-  <a href="https://maierhoferl.github.io/PhotoMosaic/ur/">اردو</a>
+  <a href="https://mosaic.lorenzmaierhofer.com/">English</a> ·
+  <a href="https://mosaic.lorenzmaierhofer.com/de/">Deutsch</a> ·
+  <a href="https://mosaic.lorenzmaierhofer.com/es/">Español</a> ·
+  <a href="https://mosaic.lorenzmaierhofer.com/fr/">Français</a> ·
+  <a href="https://mosaic.lorenzmaierhofer.com/pt/">Português</a> ·
+  <a href="https://mosaic.lorenzmaierhofer.com/ru/">Русский</a> ·
+  <a href="https://mosaic.lorenzmaierhofer.com/zh/">中文</a> ·
+  <a href="https://mosaic.lorenzmaierhofer.com/hi/">हिन्दी</a> ·
+  <a href="https://mosaic.lorenzmaierhofer.com/bn/">বাংলা</a> ·
+  <a href="https://mosaic.lorenzmaierhofer.com/ar/">العربية</a> ·
+  <a href="https://mosaic.lorenzmaierhofer.com/ur/">اردو</a>
 </p>
 
 PhotoMosaic rebuilds a main picture out of your own photos, or out of stones like a Roman, Byzantine or Gaudí mosaic. There is no upload, no account, no watermark and nothing to install. The page's security policy tells the browser to block outgoing connections, so your pictures stay on your device.
@@ -117,7 +117,7 @@ HEIC photos from an iPhone open in every browser. The number of photos has no fi
 
 ## Ratings and comments
 
-On the [comments page](https://maierhoferl.github.io/PhotoMosaic/comments/) people rate PhotoMosaic, tell what they built and suggest improvements. It is separate from the app, which still blocks every connection. Only a nickname, the rating, the comment, its language and the date are stored, and each comment is checked before it appears. Photos and mosaics are never uploaded, stored on a server or linked to a comment.
+On the [comments page](https://mosaic.lorenzmaierhofer.com/comments/) people rate PhotoMosaic, tell what they built and suggest improvements. It is separate from the app, which still blocks every connection. Only a nickname, the rating, the comment, its language and the date are stored, and each comment is checked before it appears. Photos and mosaics are never uploaded, stored on a server or linked to a comment.
 
 ## Development
 
@@ -135,7 +135,7 @@ Opening `index.html` with a double click does not work, because browsers only lo
 
 **Add a language:** create a file in `lang/`, register it in `i18n.js`, then run `node pages.mjs`.
 
-**Publish:** on GitHub, open Settings > Pages, choose "Deploy from a branch", then `main` and root.
+**Publish:** on GitHub, open Settings > Pages, choose "Deploy from a branch", then `main` and root. [mosaic.lorenzmaierhofer.com](https://mosaic.lorenzmaierhofer.com/) shows the same site through a small Cloudflare Worker in `site-proxy/`, which only needs `npx wrangler deploy` when the Worker itself changes.
 
 **Comments:** a Cloudflare Worker with a D1 database, in `comments-api/`. You need to be signed in with `npx wrangler login`.
 
