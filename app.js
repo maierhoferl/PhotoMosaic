@@ -1,18 +1,18 @@
-import { HEX, hexAt, hexBlocks, hexFeatures, hexPoints, polygon, figure, cellRect, wordBlocks, wholeCover, paintPhoto, trace, traceSub, splitBlocks, cropsOf, aimAt, detailProfile, boostDetail, shrinkMeans, tiltScale, pinnedBlocks, placePins, releasePin, rankPhotos, rng, turned, angleOf, correction, overlaps, SUB, FEAT, coverCrop, gridFor, boxMeans, layoutBlocks, blockFeatures, meanRGB, fingerprint, isDuplicate, jpegDpiHeader, pngDpiChunk } from './core.js?v=3f098514';
-import { fitPhotos } from './fit.js?v=3f098514';
-import { listZipImages } from './zip.js?v=3f098514';
-import { findFaces } from './faces.js?v=3f098514';
-import { openImage } from './heic.js?v=3f098514';
-import { FONTS, blankWord, finishWord, drawTexts, drawWord, hitsText, measureText, outlineFor, wordAspect } from './text.js?v=3f098514';
-import { a4Sheets, buildPdf, onePage } from './pdf.js?v=3f098514';
-import { photoSide, viewerPage } from './viewer.js?v=3f098514';
-import { STYLES, paintStones } from './stones.js?v=3f098514';
-import { nameOf, planOf, planPages, planned } from './plan.js?v=3f098514';
-import { flyIn, videoSize, videoType, zoomOut } from './video.js?v=3f098514';
-import { HALO, eyeColor } from './eye.js?v=3f098514';
-import { openGuide } from './guide.js?v=3f098514';
-import { readState, readStoredPhoto, writeSession, forgetSession } from './store.js?v=3f098514';
-import { LANGS, FLAGS, RTL, setLang, startLang, pageOf, t, iso, rich, num, pct } from './i18n.js?v=3f098514';
+import { HEX, hexAt, hexBlocks, hexFeatures, hexPoints, polygon, figure, cellRect, wordBlocks, wholeCover, paintPhoto, trace, traceSub, splitBlocks, cropsOf, aimAt, detailProfile, boostDetail, shrinkMeans, tiltScale, pinnedBlocks, placePins, releasePin, rankPhotos, rng, turned, angleOf, correction, overlaps, SUB, FEAT, coverCrop, gridFor, boxMeans, layoutBlocks, blockFeatures, meanRGB, fingerprint, isDuplicate, jpegDpiHeader, pngDpiChunk } from './core.js?v=8c006b5b';
+import { fitPhotos } from './fit.js?v=8c006b5b';
+import { listZipImages } from './zip.js?v=8c006b5b';
+import { findFaces } from './faces.js?v=8c006b5b';
+import { openImage } from './heic.js?v=8c006b5b';
+import { FONTS, blankWord, finishWord, drawTexts, drawWord, hitsText, measureText, outlineFor, wordAspect } from './text.js?v=8c006b5b';
+import { a4Sheets, buildPdf, onePage } from './pdf.js?v=8c006b5b';
+import { photoSide, viewerPage } from './viewer.js?v=8c006b5b';
+import { STYLES, paintStones } from './stones.js?v=8c006b5b';
+import { nameOf, planOf, planPages, planned } from './plan.js?v=8c006b5b';
+import { flyIn, videoSize, videoType, zoomOut } from './video.js?v=8c006b5b';
+import { HALO, eyeColor } from './eye.js?v=8c006b5b';
+import { openGuide } from './guide.js?v=8c006b5b';
+import { readState, readStoredPhoto, writeSession, forgetSession } from './store.js?v=8c006b5b';
+import { LANGS, FLAGS, RTL, setLang, startLang, pageOf, t, iso, rich, num, pct } from './i18n.js?v=8c006b5b';
 
 const $ = id => document.getElementById(id);
 const MINI = 96, CACHE = 512, MAIN = 1600, PREVIEW = 1800;
@@ -390,7 +390,7 @@ function matchStones(g) {
 /** Starts the worker on a task. An outdated run would only delay this one, so it ends. */
 function runWorker(id, task, done) {
   worker?.terminate();
-  worker = new Worker(new URL('worker.js?v=3f098514', import.meta.url), { type: 'module' });
+  worker = new Worker(new URL('worker.js?v=8c006b5b', import.meta.url), { type: 'module' });
   worker.onerror = () => { $('busy').hidden = true; say('failed'); };
   worker.onmessage = ({ data: r }) => { if (r.id === id && id === jobId) done(r); };
   worker.postMessage({ id, ...task });
