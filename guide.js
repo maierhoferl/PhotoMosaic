@@ -1,10 +1,10 @@
 // Moving pictures for the guide. They run the real mosaic code on the eye from the empty sheet and on drawn stand-in photos.
 // The guide shows one kind of mosaic at a time, the same three as the start screen: photo, stone, word (data-kind).
-import { SUB, FEAT, boxMeans, layoutBlocks, splitBlocks, shrinkMeans, blockFeatures, matchTiles, meanRGB, pinnedBlocks, coverCrop, cellRect, paintPhoto, trace, wordBlocks } from './core.js?v=e5277496';
-import { eyeColor } from './eye.js?v=e5277496';
-import { layStones, paintStones } from './stones.js?v=e5277496';
-import { coverAround, drawTexts, drawWord } from './text.js?v=e5277496';
-import { t, iso, num, pct } from './i18n.js?v=e5277496';
+import { SUB, FEAT, boxMeans, layoutBlocks, splitBlocks, shrinkMeans, blockFeatures, matchTiles, meanRGB, pinnedBlocks, coverCrop, cellRect, paintPhoto, trace, wordBlocks } from './core.js?v=7a318728';
+import { eyeColor } from './eye.js?v=7a318728';
+import { layStones, paintStones } from './stones.js?v=7a318728';
+import { coverAround, drawTexts, drawWord } from './text.js?v=7a318728';
+import { t, iso, num, pct } from './i18n.js?v=7a318728';
 
 const guide = document.getElementById('guide'), film = document.getElementById('film');
 const still = matchMedia('(prefers-reduced-motion: reduce)');
