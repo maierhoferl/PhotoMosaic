@@ -107,7 +107,7 @@ HEIC photos from an iPhone open in every browser. The number of photos has no fi
 
 ## Ratings and comments
 
-On the [comments page](https://maierhoferl.github.io/PhotoMosaic/comments/) people rate PhotoMosaic and tell what they built. It is separate from the app, which still blocks every connection. Only a nickname, the rating, the comment, its language and the date are stored, and each comment is checked before it appears.
+On the [comments page](https://maierhoferl.github.io/PhotoMosaic/comments/) people rate PhotoMosaic, tell what they built and suggest improvements. It is separate from the app, which still blocks every connection. Only a nickname, the rating, the comment, its language and the date are stored, and each comment is checked before it appears. Photos and mosaics are never uploaded, stored on a server or linked to a comment.
 
 ## Development
 

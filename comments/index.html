@@ -7,17 +7,18 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://photomosaic-comments.maierhofer-l.workers.dev; form-action 'none'; base-uri 'none'">
 <title>Ratings and comments | PhotoMosaic</title>
 <link rel="canonical" href="https://maierhoferl.github.io/PhotoMosaic/comments/">
-<link rel="icon" href="../icon.svg?v=93f40e03">
-<link rel="stylesheet" href="../style.css?v=93f40e03">
-<script type="module" src="../comments.js?v=93f40e03"></script>
+<link rel="icon" href="../icon.svg?v=2fe58ef6">
+<link rel="stylesheet" href="../style.css?v=2fe58ef6">
+<script type="module" src="../comments.js?v=2fe58ef6"></script>
 </head>
 <body class="talk">
 <header>
-  <a id="home" href="../"><img src="../logo.svg?v=93f40e03" alt="PhotoMosaic"></a>
+  <a id="home" href="../"><img src="../logo.svg?v=2fe58ef6" alt="PhotoMosaic"></a>
   <h1 data-t="comments"></h1>
   <span class="lang"><span id="flag" aria-hidden="true"></span><select id="lang" data-aria="language"></select></span>
 </header>
 <main>
+  <a class="back" href="../" data-t="cBack"></a>
   <form id="write">
     <label for="text"><h2 data-t="cAsk"></h2></label>
     <p id="textHint" data-t="cHint"></p>
@@ -28,6 +29,7 @@
     </fieldset>
     <label><span data-t="cName"></span><input id="name" maxlength="40" required autocomplete="off" dir="auto"></label>
     <label hidden>Website<input id="website" tabindex="-1" autocomplete="off"></label>
+    <p><b data-t="cPhotos"></b></p>
     <p data-t="cNote"></p>
     <button id="send" data-t="cSend"></button>
   </form>
