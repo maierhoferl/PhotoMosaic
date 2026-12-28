@@ -1,5 +1,5 @@
 // The page comments/: rate PhotoMosaic, tell what you built, and browse what others wrote. Server side in comments-api/.
-import { LANGS, FLAGS, setLang, startLang, t, num } from './i18n.js?v=3f098514';
+import { LANGS, FLAGS, setLang, startLang, t, num } from './i18n.js?v=8c006b5b';
 
 const API = 'https://photomosaic-comments.maierhofer-l.workers.dev/comments'; // also in the security policy of comments/index.html
 const $ = id => document.getElementById(id);

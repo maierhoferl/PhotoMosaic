@@ -370,7 +370,7 @@ export function matchTiles(cellFeat, photoFeat, cols, rows, blocks, seed = 1, ke
     for (let y = Math.max(0, cy - reachable); y < Math.min(rows, cy + s + reachable); y++)
       for (let x = Math.max(0, cx - reachable); x < Math.min(cols, cx + s + reachable); x++) {
         const p = owner[y * cols + x];
-        if (p >= 0) near[p] = Math.min(near[p], Math.floor((Math.max(cx - x, x - cx - s + 1, cy - y, y - cy - s + 1) - 1) / u));
+        if (p >= 0) near[p] = Math.min(near[p], Math.max(0, Math.floor((Math.max(cx - x, x - cx - s + 1, cy - y, y - cy - s + 1) - 1) / u))); // 0 also on the same base tile, photos off the grid can share one
       }
     while (used.every(u => u >= most)) most++;
     let reach = 0;

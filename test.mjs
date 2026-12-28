@@ -220,6 +220,12 @@ assert(c.layoutBlocks(null, 3, 2, [4, 3], 1).every(b => b[2] === 1));
   assert.deepEqual(kept((x, y) => x < 18), [0, 1, 6, 7, 12, 13, 18, 19], 'edge'); assert.deepEqual(kept(() => false), []);
 }
 
+// photos off the grid can share a base tile: every one still gets a photo, also when only the one lying there has uses left
+for (let seed = 1; seed <= 20; seed++) {
+  const blocks = Array.from({ length: 8 }, (_, i) => [i >> 1, 0, 1]), got = c.matchTiles(new Float32Array(8 * c.FEAT), new Float32Array(4 * c.FEAT), 4, 1, blocks, seed, null, { max: 2 });
+  assert(got.every(p => p >= 0), 'a photo for every tile');
+}
+
 // photos turned to fit: they follow the edges, hardly overlap, fill the shape, and thin strokes stay complete
 {
   const w = 240, h = 240, ink = test => Float32Array.from({ length: w * h }, (_, i) => +test(i % w - 119.5, Math.floor(i / w) - 119.5));

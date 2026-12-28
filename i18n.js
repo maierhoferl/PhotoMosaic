@@ -29,7 +29,7 @@ export function rich(el, text) {
 /** Returns false if a newer choice overtook this one while loading. */
 export async function setLang(code) {
   wanted = code;
-  const loaded = (await import(`./lang/${code}.js?v=3f098514`)).default;
+  const loaded = (await import(`./lang/${code}.js?v=8c006b5b`)).default;
   if (wanted !== code) return false;
   texts = loaded;
   num = new Intl.NumberFormat(code, { maximumFractionDigits: 1, numberingSystem: 'latn' });
