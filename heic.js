@@ -22,7 +22,7 @@ export async function decodeHeic(lib, bytes) {
 let worker = null, queue = Promise.resolve();
 
 const inWorker = blob => new Promise((ok, fail) => {
-  worker ??= new Worker(new URL('heic-worker.js?v=3f098514', import.meta.url), { type: 'module' });
+  worker ??= new Worker(new URL('heic-worker.js?v=23f5cfa1', import.meta.url), { type: 'module' });
   // a crashed decoder stays broken: the next photo gets a new one
   const broken = () => { worker.terminate(); worker = null; fail(new Error('HEIC')); };
   worker.onerror = broken;

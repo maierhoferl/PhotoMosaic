@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { deflateRawSync } from 'node:zlib';
 import * as c from './core.js';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fitPhotos } from './fit.js';
 import { FONTS, drawWord, hitsText, measureText, outlineFor, wordAspect } from './text.js';
 import { a4Sheets, buildPdf, onePage } from './pdf.js';
@@ -218,6 +218,12 @@ assert(c.layoutBlocks(null, 3, 2, [4, 3], 1).every(b => b[2] === 1));
   assert.deepEqual(kept((x, y) => y === 12), [6, 7, 8, 9, 10, 11], 'thin line');
   assert.deepEqual([...new Set(kept((x, y) => x > 13 && x < 18).map(i => Math.floor(i / 6)))], [0, 1, 2, 3], 'line between two tiles');
   assert.deepEqual(kept((x, y) => x < 18), [0, 1, 6, 7, 12, 13, 18, 19], 'edge'); assert.deepEqual(kept(() => false), []);
+}
+
+// photos off the grid can share a base tile: every one still gets a photo, also when only the one lying there has uses left
+for (let seed = 1; seed <= 20; seed++) {
+  const blocks = Array.from({ length: 8 }, (_, i) => [i >> 1, 0, 1]), got = c.matchTiles(new Float32Array(8 * c.FEAT), new Float32Array(4 * c.FEAT), 4, 1, blocks, seed, null, { max: 2 });
+  assert(got.every(p => p >= 0), 'a photo for every tile');
 }
 
 // photos turned to fit: they follow the edges, hardly overlap, fill the shape, and thin strokes stay complete
@@ -491,4 +497,15 @@ assert.equal(Buffer.from(c.pngDpiChunk(300)).toString('hex'), '00000009704859730
 
 // generated pages are up to date
 for (const [path, content] of await pages()) assert(readFileSync(new URL(path, import.meta.url), 'utf8') === content, `${path} is outdated, run: node pages.mjs`);
+
+// landing pages: every link and picture leads somewhere, buttons open a kind of mosaic the app knows
+{
+  const out = new Map(await pages()), links = readFileSync(new URL('app.js', import.meta.url), 'utf8').match(/const LINKS = \{[\s\S]*?\n\};/)[0];
+  const landing = [...out].filter(([, html]) => html.includes('<body class="landing">')); assert.equal(landing.length, 8);
+  for (const [path, html] of [...landing, ['index.html', out.get('index.html')], ['de/index.html', out.get('de/index.html')]]) for (const [, link] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
+    const url = new URL(link, `https://x/${path}`); if (url.host !== 'x') continue;
+    const file = url.pathname.slice(1).replace(/(^|\/)$/, '$1index.html'); assert(existsSync(new URL(file, import.meta.url)), `${path}: ${link}`);
+    if (url.hash) assert(links.includes(`${url.hash.slice(1)}: {`), `${path}: ${link}`);
+  }
+}
 console.log('ok');
