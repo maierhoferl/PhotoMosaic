@@ -350,8 +350,69 @@ assert.equal(Buffer.from(c.pngDpiChunk(300)).toString('hex'), '00000009704859730
     }
     const bare = seen.filter(v => !v).length / seen.length, twice = seen.filter(v => v > 1).length / seen.length;
     assert(bare < 0.1 && twice < 0.01, `${style}: ${bare} bare, ${twice} covered twice`);
-    if (areas.length) assert(n > layStones({ ...task, areas: [], div: 1 }).start.length - 1, `${style}: smaller stones in marked areas`);
+    if (STYLES[style].part) assert.equal(n, m.cols * m.rows, `${style}: whole parts of one size`);
+    else if (areas.length) assert(n > layStones({ ...task, areas: [], div: 1 }).start.length - 1, `${style}: smaller stones in marked areas`);
   }
+}
+
+// building plan: every stone counted once under a colour that can be bought, its number on a sheet, digits only in the PDF's own font
+{
+  const { layStones, coloursOf, STYLES } = await import('./stones.js'), { nameOf, planOf, planPages } = await import('./plan.js'), en = (await import('./lang/en.js')).default;
+  const w = 200, h = 150, rgb = Float32Array.from({ length: w * h * 3 }, (_, i) => (i * 7 + Math.floor(i / 900) * 31) % 256), names = en.colourNames.split(',').map(v => v.trim());
+  for (const style of ['roman', 'klimt', 'bricks', 'stitch']) {
+    const m = layStones({ rgb, w, h, style, count: 20 }), plan = planOf(m, 0.75), n = m.start.length - 1;
+    assert.equal(plan.colours.reduce((s, c) => s + c.count, 0), n); assert(plan.colours.every((c, i, all) => c.count > 0 && (!i || all[i - 1].count >= c.count)));
+    plan.colours.forEach((c, i) => assert.equal(plan.of.filter(p => p === i).length, c.count)); assert(plan.colours.every(c => coloursOf(style).some(v => String(v) === String(c.rgb))));
+    if (STYLES[style].part) assert.deepEqual([...m.own], plan.of.flatMap(p => plan.colours[p].rgb), 'parts look exactly like the plan');
+    const one = planPages(m, plan, 400, 300), many = planPages(m, plan, 2000, 1500), digits = pages => pages.flatMap(p => p.draw.match(/\(\d+\) Tj/g) ?? []).length;
+    assert.equal(one.length, 1); assert.equal(digits(one), n); assert(many.length > 1 && digits(many) >= n); assert(!/NaN|Infinity|e-/.test(one[0].draw + many.map(p => p.draw).join()));
+  }
+  const say = c => { const [i, l] = nameOf(c); return `${names[i]} ${l}`; };
+  assert.deepEqual([[255, 255, 255], [20, 20, 20], [201, 26, 9], [0, 85, 191], [10, 52, 99], [159, 195, 233], [124, 80, 58], [228, 205, 158], [242, 205, 55]].map(say), ['White 0', 'Black 0', 'Red 0', 'Blue 0', 'Blue -1', 'Blue 1', 'Brown 0', 'Beige 0', 'Yellow 0']);
+  for (const style of Object.keys(STYLES)) for (const c of coloursOf(style)) assert(names[nameOf(c)[0]], `${style} ${c}`);
+}
+
+// hexagons: every point belongs to exactly one, kept photos find theirs again, copies keep their distance
+{
+  const cols = 9, rows = 8, blocks = c.hexBlocks(cols, rows), W = 900, H = 700, g = { cols, rows, blocks, hex: true };
+  assert.equal(blocks.length, 4 * 9 + 4 * 10);
+  const hit = new Uint8Array(W * H / 25);
+  blocks.forEach((b, i) => {
+    const p = c.hexPoints(b, rows, c.cellRect(g, i, W, H));
+    for (let y = 2.5, k = 0; y < H; y += 5) for (let x = 2.5; x < W; x += 5, k++) { let inside = true; for (let a = 0; a < p.length && inside; a += 2) { const d = (a + 2) % p.length; inside = (p[d] - p[a]) * (y - p[a + 1]) - (p[d + 1] - p[a + 1]) * (x - p[a]) > 0; } if (inside) hit[k]++; }
+    assert.deepEqual(c.hexAt(b[0] + 0.5, b[1] + 0.5, cols, rows), b); assert.deepEqual(c.pinnedBlocks([{ u: (b[0] + 0.5) / cols, v: (b[1] + 0.5) / rows, s: 1 }], cols, rows, true), [b]);
+  });
+  assert(hit.filter(v => v !== 1).length / hit.length < 0.01, 'no gaps, no overlaps');
+  assert.deepEqual(c.placePins([{ u: 0.5, v: 0.5, s: 2 }], cols, rows, true), [], 'one size only');
+  const f = c.hexFeatures(new Float32Array(cols * rows * 16 * 3).fill(77), cols, rows, blocks, 4); near([...f], [...f].fill(77), 1e-3);
+  const fine = blocks.map(([x, y]) => [2 * x + 1, 2 * y, 2]), a = c.matchTiles(flat(blocks.map(() => 90)), flat(Array.from({ length: 40 }, (_, i) => i * 6)), 2 * cols + 2, 2 * rows, fine, 1, null, { gap: 1, unit: 2 });
+  a.forEach((p, i) => a.forEach((q, k) => { if (i < k && p === q) assert(Math.hypot(blocks[i][0] - blocks[k][0], (blocks[i][1] - blocks[k][1]) / c.HEX) > 1.1, 'no copy right next to another'); }));
+}
+
+// own outline: dark on light with a light spot inside, or by transparency; an empty picture has none
+{
+  const w = 60, h = 40, make = at => { const d = new Uint8ClampedArray(w * h * 4); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) d.set(at(x, y), (y * w + x) * 4); return d; }, disc = (x, y, r) => Math.hypot(x - 30, y - 20) < r;
+  const dark = c.figure(make((x, y) => disc(x, y, 5) ? [250, 250, 250, 255] : disc(x, y, 12) ? [30, 30, 40, 255] : [245, 245, 240, 255]), w, h);
+  assert.equal(dark.alpha[20 * w + 30], 255); assert.equal(dark.alpha[0], 0); near([dark.x, dark.y, dark.w, dark.h], [19, 9, 23, 23]);
+  assert.equal(c.figure(make((x, y) => disc(x, y, 12) ? [255, 255, 255, 255] : [0, 0, 0, 0]), w, h).w, 23); assert.equal(c.figure(make(() => [200, 200, 200, 255]), w, h), null);
+}
+
+// video: each view lies inside the ones further out, ends with the whole sheet, and stays on it; joined tiles lose none
+{
+  const { piecesOf, videoSize, viewAt } = await import('./video.js');
+  for (const [x, y] of [[0.5, 0.5], [0, 1], [0.8, 0.3]]) for (const [near, far] of [[40, 32], [16, 8], [2, 1]]) {
+    const a = viewAt(near, 40, x, y), b = viewAt(far, 40, x, y);
+    for (const k of [0, 1]) assert(a[k] >= b[k] - 1e-9 && a[k] + 1 / near <= b[k] + 1 / far + 1e-9 && b[k] >= -1e-9 && b[k] + 1 / far <= 1 + 1e-9);
+  }
+  near(viewAt(1, 40, 0.8, 0.3), [0, 0], 1e-9); assert.deepEqual([videoSize(3000, 4000), videoSize(1920, 1080), videoSize(5000, 1000)], [[1080, 1440], [1920, 1080], [1920, 384]]);
+  const tiles = Array.from({ length: 5000 }, (_, i) => { const x = i % 100, y = Math.floor(i / 100); return [x, y, x + 1, y, x + 1, y + 1, x, y + 1]; }), joined = piecesOf(tiles, 100, 50, 300);
+  assert(joined.length <= 330); assert.equal(joined.flatMap(p => p.tiles).length, 5000); assert.equal(piecesOf(tiles.slice(0, 200), 100, 2, 300).length, 200);
+}
+
+// every language has every text
+{
+  const { LANGS } = await import('./i18n.js'), keys = async l => Object.keys((await import(`./lang/${l}.js`)).default).sort(), en = await keys('en');
+  for (const l of Object.keys(LANGS)) { assert.deepEqual(await keys(l), en, l); assert.equal((await import(`./lang/${l}.js`)).default.colourNames.split(',').length, 13, l); }
 }
 
 // comments: checked, held back until approved, newest first, page by page

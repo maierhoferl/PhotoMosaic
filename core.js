@@ -59,6 +59,33 @@ export function aimAt({ faces, cols, rows }, w, h, aspect) {
   return { x: best(cols, pw), y: best(rows, ph) };
 }
 
+/**
+ * The figure in a picture (RGBA) as opacity per pixel, for a shape of one's own: what is not transparent, or else all that cannot be
+ * reached from the edge through the background's colour. Returns { alpha, x, y, w, h } with the box around it, null if nothing stands out.
+ */
+export function figure(data, w, h) {
+  const n = w * h, alpha = new Uint8ClampedArray(n); let clear = 0;
+  for (let i = 0; i < n; i++) if (data[i * 4 + 3] < 128) clear++;
+  if (clear > n / 100) for (let i = 0; i < n; i++) alpha[i] = data[i * 4 + 3];
+  else {
+    const rim = [], back = [0, 1, 2].map(() => 0), out = new Uint8Array(n);
+    for (let x = 0; x < w; x++) rim.push(x, (h - 1) * w + x);
+    for (let y = 0; y < h; y++) rim.push(y * w, y * w + w - 1);
+    for (const c of [0, 1, 2]) back[c] = rim.map(p => data[p * 4 + c]).sort((a, b) => a - b)[rim.length >> 1]; // median: the figure may touch the edge
+    const queue = [], add = p => { if (!out[p] && Math.hypot(...back.map((v, c) => data[p * 4 + c] - v)) < 60) { out[p] = 1; queue.push(p); } };
+    rim.forEach(add);
+    for (let i = 0; i < queue.length; i++) { const p = queue[i], x = p % w; if (x) add(p - 1); if (x < w - 1) add(p + 1); if (p >= w) add(p - w); if (p < n - w) add(p + w); }
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { // mean of 3 x 3, so the outline is not jagged
+      let sum = 0, all = 0;
+      for (let v = Math.max(0, y - 1); v <= Math.min(h - 1, y + 1); v++) for (let u = Math.max(0, x - 1); u <= Math.min(w - 1, x + 1); u++) { sum += 1 - out[v * w + u]; all++; }
+      alpha[y * w + x] = 255 * sum / all;
+    }
+  }
+  let x0 = w, y0 = h, x1 = -1, y1 = -1, solid = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (alpha[y * w + x] >= 128) { solid++; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  return solid < n / 200 || solid > n * 0.98 ? null : { alpha, x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+}
+
 /** Whole tiles only: tile height bends slightly so rows fill the sheet exactly. */
 export function gridFor(W, H, cols, aspect) {
   const rows = Math.max(1, Math.round(H / (W / cols / aspect)));
@@ -157,25 +184,71 @@ export function splitBlocks(blocks, cols, rows, areas, div, whole = []) {
   return out;
 }
 
+// ---------- hexagons ----------
+// Upright ones in rows. A tile is a block [x, y, 1] like a square one, but every other row starts half a tile further left, and its
+// tips reach a sixth of a row into the rows above and below. In the first and last row the outer end is flat, or gaps would show.
+
+/** Row spacing of regular hexagons: width / spacing. */
+export const HEX = 2 / Math.sqrt(3);
+
+export function hexBlocks(cols, rows) {
+  const out = [];
+  for (let y = 0; y < rows; y++) for (let x = y % 2 ? -0.5 : 0; x < cols; x++) out.push([x, y, 1]);
+  return out;
+}
+
+/** The hexagon at a point of the grid: the one with the closest centre. */
+export function hexAt(x, y, cols, rows) {
+  let best = null, bestD = Infinity;
+  for (let j = Math.max(0, Math.floor(y) - 1); j <= Math.min(rows - 1, Math.floor(y) + 1); j++) {
+    const o = j % 2 / 2, i = Math.min(cols - 1 + 2 * o, Math.max(0, Math.round(x - 0.5 + o))) - o, d = (i + 0.5 - x) ** 2 + ((j + 0.5 - y) / HEX) ** 2;
+    if (d < bestD) { bestD = d; best = [i, j, 1]; }
+  }
+  return best;
+}
+
+/** Corners x, y, x, y ... of a hexagon in the rect cellRect() gives for it. */
+export function hexPoints([, y], rows, [l, t, w, h]) {
+  const r = l + w, b = t + h, m = l + w / 2, q = h / 4;
+  return [...y ? [l, t + q, m, t, r, t + q] : [l, t, r, t], ...y < rows - 1 ? [r, b - q, m, b, l, b - q] : [r, b, l, b]];
+}
+export function polygon(path, points) {
+  for (let i = 0; i < points.length; i += 2) path[i ? 'lineTo' : 'moveTo'](points[i], points[i + 1]);
+  path.closePath();
+}
+
+/** blockFeatures() for hexagons: FEAT values of the rect around each, from a mean grid with per x per fields per tile. */
+export function hexFeatures(means, cols, rows, blocks, per) {
+  const out = new Float32Array(blocks.length * FEAT), w = cols * per, h = rows * per, N = 3 * SUB, field = (v, n) => Math.min(n - 1, Math.max(0, Math.floor(v * per)));
+  blocks.forEach(([bx, by], b) => {
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const src = (field(by - 1 / 6 + (j + 0.5) / N * 4 / 3, h) * w + field(bx + (i + 0.5) / N, w)) * 3, dst = b * FEAT + (Math.floor(j / 3) * SUB + Math.floor(i / 3)) * 3;
+      for (let c = 0; c < 3; c++) out[dst + c] += means[src + c] / 9;
+    }
+  });
+  return out;
+}
+
 export const overlaps = ([x, y, s], [u, v, t]) => x < u + t && u < x + s && y < v + t && v < y + s;
 
 /**
  * Hand-placed blocks are stored as { u, v, s } with their centre as a fraction of the sheet, so they
  * survive a change of grid. Where the current grid makes them collide, the newest one shows.
  * photo is the id of a photo that has to stay there. auto marks blocks that exist only for that photo.
+ * hex: the tiles are hexagons, which only come in one size.
  */
-export function placePins(pins, cols, rows) {
+export function placePins(pins, cols, rows, hex = false) {
   const out = [];
   for (const pin of [...pins].reverse()) {
     const { u, v, s } = pin;
-    if (s > cols || s > rows) continue;
+    if (s > cols || s > rows || hex && s !== 1) continue;
     const step = Math.min(1, s), at = (f, n) => Math.min(n - s, Math.max(0, Math.round((f * n - s / 2) / step) * step));
-    const b = [at(u, cols), at(v, rows), s];
+    const b = hex ? hexAt(u * cols, v * rows, cols, rows) : [at(u, cols), at(v, rows), s];
     if (!out.some(o => overlaps(o.block, b))) out.push({ block: b, pin });
   }
   return out;
 }
-export const pinnedBlocks = (pins, cols, rows) => placePins(pins, cols, rows).map(p => p.block);
+export const pinnedBlocks = (pins, cols, rows, hex) => placePins(pins, cols, rows, hex).map(p => p.block);
 
 /** Let go of a photo: the block goes with it, unless it was placed by hand. For flatMap. */
 export function releasePin(pin) {
@@ -316,10 +389,10 @@ export function correction(mean, target, brightness, colour) {
   return { mul, scr };
 }
 
-/** Pixel rect of block i on a W x H canvas. */
+/** Pixel rect of block i on a W x H canvas, for a hexagon the one around it. */
 export function cellRect(g, i, W, H) {
-  const [x, y, s] = g.blocks[i], x0 = Math.round(x * W / g.cols), y0 = Math.round(y * H / g.rows);
-  return [x0, y0, Math.round((x + s) * W / g.cols) - x0, Math.round((y + s) * H / g.rows) - y0];
+  const [x, y, s] = g.blocks[i], tip = g.hex ? 1 / 6 : 0, x0 = Math.round(x * W / g.cols), y0 = Math.round((y - tip) * H / g.rows);
+  return [x0, y0, Math.round((x + s) * W / g.cols) - x0, Math.round((y + s + tip) * H / g.rows) - y0];
 }
 
 /** The usual crop of a photo, centred on at if given, then five tighter ones: a small tile takes whichever looks most like its spot. */
@@ -332,18 +405,23 @@ export function paintPhoto(ctx, j, p, img, iw, ih, W, H, { bright, colour, tilt 
     let r = cellRect(j.g, i, W, H);
     const z = j.zoom?.[i], s = z ? { x: z.x * iw, y: z.y * ih, w: z.w * iw, h: z.h * ih } : usual;
     const { mul, scr } = correction(z ? z.mean : j.means[p], meanRGB(j.cellFeat, i), bright, colour);
-    ctx.globalCompositeOperation = 'source-over';
+    ctx.save();
     if (tilt) {
       const [x, y, w, h] = r, angle = tilt * tiltOf(j.g.blocks[i], j.seed), k = tiltScale(angle, w, h);
       ctx.translate(x + w / 2, y + h / 2); ctx.rotate(angle);
       r = [-w * k / 2, -h * k / 2, w * k, h * k];
       ctx.shadowColor = '#0008'; ctx.shadowBlur = W / j.g.cols * 0.12 * Math.min(1, j.g.blocks[i][2]);
     }
+    if (j.g.hex) { // half a pixel larger all around, or the ground shows between them
+      r = [r[0] - 0.5, r[1] - 0.5, r[2] + 1, r[3] + 1]; ctx.beginPath(); polygon(ctx, hexPoints(j.g.blocks[i], j.g.rows, r));
+      if (tilt) { ctx.fill(); ctx.shadowColor = 'transparent'; }
+      ctx.clip();
+    }
     ctx.drawImage(img, s.x, s.y, s.w, s.h, ...r);
     ctx.shadowColor = 'transparent';
     if (Math.min(...mul) < 255) { ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = `rgb(${mul})`; ctx.fillRect(...r); }
     if (Math.max(...scr) > 0) { ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = `rgb(${scr})`; ctx.fillRect(...r); }
-    ctx.resetTransform();
+    ctx.restore();
   }
 }
 

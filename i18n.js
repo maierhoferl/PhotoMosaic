@@ -29,7 +29,7 @@ export function rich(el, text) {
 /** Returns false if a newer choice overtook this one while loading. */
 export async function setLang(code) {
   wanted = code;
-  const loaded = (await import(`./lang/${code}.js?v=2fe58ef6`)).default;
+  const loaded = (await import(`./lang/${code}.js?v=4d2f67d6`)).default;
   if (wanted !== code) return false;
   texts = loaded;
   num = new Intl.NumberFormat(code, { maximumFractionDigits: 1, numberingSystem: 'latn' });
@@ -43,9 +43,9 @@ export async function setLang(code) {
 /** Address of the page in that language, see pages.mjs. */
 export const pageOf = code => new URL(code === 'en' ? './' : `./${code}/`, import.meta.url).href;
 
-/** Language of the address (/de/), else last choice, else the first browser language there is a translation for, else English. */
+/** Language of the address (/de/ or ?lang=de, for pages that embed comments/), else last choice, else the first browser language there is a translation for, else English. */
 export async function startLang() {
   let saved; try { saved = localStorage.getItem('lang'); } catch { /* storage blocked */ }
-  const code = [location.pathname.match(/\/(\w\w)\/(index\.html)?$/)?.[1], saved, ...navigator.languages.map(l => l.split('-')[0])].find(l => Object.hasOwn(LANGS, l)) ?? 'en';
+  const code = [location.pathname.match(/\/(\w\w)\/(index\.html)?$/)?.[1], new URLSearchParams(location.search).get('lang'), saved, ...navigator.languages.map(l => l.split('-')[0])].find(l => Object.hasOwn(LANGS, l)) ?? 'en';
   await setLang(code); return code;
 }

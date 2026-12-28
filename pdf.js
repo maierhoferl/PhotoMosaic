@@ -8,8 +8,11 @@ const f = v => +v.toFixed(3); // no exponents, PDF doesn't know them
 /** One page exactly as large as the picture. */
 export const onePage = (w, h) => [{ w, h, draw: `q ${f(w)} 0 0 ${f(h)} 0 0 cm /I Do Q` }];
 
-/** A4 sheets that show the picture in original size, upright or landscape, whichever takes fewer. */
-export function a4Sheets(w, h) {
+/**
+ * A4 sheets that show the picture in original size, upright or landscape, whichever takes fewer. content(seen, x, y) may draw something
+ * else than the picture: seen is the part { x, y, w, h } on this sheet, measured from the upper left, and x, y the place of that corner on the page.
+ */
+export function a4Sheets(w, h, content = (_, x, y) => `${f(w)} 0 0 ${f(h)} ${f(x)} ${f(y - h)} cm /I Do`) {
   const plan = ([pw, ph], [sx, sy]) => {
     const count = (len, step) => Math.max(1, Math.ceil((len - OVERLAP) / step - 1e-6));
     return { pw, ph, sx, sy, cols: count(w, sx), rows: count(h, sy) };
@@ -29,7 +32,7 @@ export function a4Sheets(w, h) {
     ];
     sheets.push({ w: pw, h: ph, draw: [
       `q ${f(MARGIN)} ${f(bottom)} ${f(seenW)} ${f(seenH)} re W n`,
-      `${f(w)} 0 0 ${f(h)} ${f(MARGIN - c * sx)} ${f(top + r * sy - h)} cm /I Do Q`,
+      `${content({ x: c * sx, y: r * sy, w: seenW, h: seenH }, MARGIN - c * sx, top + r * sy)} Q`,
       `0.5 w ${marks.join(' ')} S`,
       `BT /F 8 Tf ${f(MARGIN + 6 * MM)} ${f(ph - 8 * MM)} Td (${r + 1}/${rows} - ${c + 1}/${cols}) Tj ET`, // row, column
     ].join('\n') });

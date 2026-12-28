@@ -45,6 +45,12 @@ function viewer(D) {
     settle();
   }
 
+  function outline(flat, l, t, w, h) { // a hexagon, flat: 1 at the top, 2 at the bottom of the sheet, 3 both
+    const r = l + w, b = t + h, m = l + w / 2, q = h / 4, p = [...flat & 1 ? [l, t, r, t] : [l, t + q, m, t, r, t + q], ...flat & 2 ? [r, b, l, b] : [r, b - q, m, b, l, b - q]];
+    for (let i = 0; i < p.length; i += 2) ctx[i ? 'lineTo' : 'moveTo'](p[i], p[i + 1]);
+    ctx.closePath();
+  }
+
   function draw() { cancelAnimationFrame(frame); frame = requestAnimationFrame(paint); }
   function paint() {
     const { width: W, height: H } = canvas, sheet = [ox, oy, D.w * k, D.h * k];
@@ -61,18 +67,23 @@ function viewer(D) {
       if (ready(photos[p] ??= load(D.photos[p]))) seen.push([t, a, b, c, d]);
     }
     if (!seen.length) return;
-    ctx.save(); ctx.beginPath(); for (const [, a, b, c, d] of seen) ctx.rect(a, b, c, d); ctx.clip();
-    for (const [[, , , , p, angle, grow, mul, scr, part], a, b, c, d] of seen) {
+    ctx.save(); ctx.beginPath(); ctx.rect(...sheet); ctx.clip();
+    ctx.beginPath(); for (const [t, a, b, c, d] of seen) if (t.length > 10) outline(t[10], a, b, c, d); else ctx.rect(a, b, c, d); ctx.clip();
+    for (const [[, , , , p, angle, grow, mul, scr, part, flat], a, b, c, d] of seen) {
       const i = photos[p], iw = i.naturalWidth, ih = i.naturalHeight, cw = Math.min(iw, ih * D.aspect), ch = Math.min(ih, iw / D.aspect);
       const r = [-c * grow / 2, -d * grow / 2, c * grow, d * grow];
-      ctx.setTransform(1, 0, 0, 1, a + c / 2, b + d / 2); ctx.rotate(angle);
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, a + c / 2, b + d / 2); ctx.rotate(angle);
       if (angle) { ctx.shadowColor = '#0008'; ctx.shadowBlur = Math.min(D.tile * k, c) * 0.12; }
+      if (flat !== undefined) {
+        ctx.beginPath(); outline(flat, r[0] - 0.5, r[1] - 0.5, r[2] + 1, r[3] + 1);
+        if (angle) { ctx.fill(); ctx.shadowColor = 'transparent'; }
+        ctx.clip();
+      }
       ctx.drawImage(i, ...part ? [part[0] * iw, part[1] * ih, part[2] * iw, part[3] * ih] : [(iw - cw) / 2, (ih - ch) / 2, cw, ch], ...r); ctx.shadowColor = 'transparent';
       if (mul) { ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = mul; ctx.fillRect(...r); }
       if (scr) { ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = scr; ctx.fillRect(...r); }
-      ctx.globalCompositeOperation = 'source-over';
+      ctx.restore();
     }
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
     for (const [mode, map] of layers) { ctx.globalCompositeOperation = mode; ctx.drawImage(map, ...sheet); }
     ctx.globalCompositeOperation = 'source-over';
     if (ready(text)) ctx.drawImage(text, ...sheet);
@@ -80,8 +91,9 @@ function viewer(D) {
   }
 
   function open(x, y) {
-    const u = (x - ox) / k, v = (y - oy) / k, t = D.tiles.find(([a, b, w, h]) => u >= a && u < a + w && v >= b && v < b + h);
-    if (!t) return;
+    const u = (x - ox) / k, v = (y - oy) / k, hits = D.tiles.filter(([a, b, w, h]) => u >= a && u < a + w && v >= b && v < b + h);
+    const off = ([a, b, w, h]) => Math.hypot(u - a - w / 2, v - b - h / 2), t = hits.sort((a, b) => off(a) - off(b))[0]; // the rects around hexagons overlap
+    if (!t || u < 0 || v < 0 || u > D.w || v > D.h) return;
     $('photo').src = D.photos[t[4]]; $('large').showModal();
   }
 
@@ -131,7 +143,8 @@ const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&
 export const photoSide = n => Math.round(Math.min(512, Math.max(256, 512 * Math.sqrt(150 / n))));
 
 /**
- * base, photos, layers and text are data: addresses. tiles: [x, y, w, h, photo, angle, enlargement, multiply colour, screen colour, part of the photo],
+ * base, photos, layers and text are data: addresses. tiles: [x, y, w, h, photo, angle, enlargement, multiply colour, screen colour, part of the photo or 0],
+ * hexagons with one more number, see outline(),
  * in pixels of the w x h overview, in the order they were painted. words: title, hint, zoomIn, zoomOut, all, close.
  */
 export function viewerPage({ base, ...data }, words, lang, dir) {
