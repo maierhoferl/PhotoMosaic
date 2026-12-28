@@ -27,6 +27,7 @@ export default {
   wordText: "كلمة أو نص قصير",
   wordHint: "الكلمات القصيرة هي الأفضل. يبدأ مفتاح Enter سطرًا جديدًا.",
   wordBack: "الخلفية",
+  wordClear: "خلفية شفافة", wordClearHint: "احفظ بصيغة PNG أو WebP. أنواع الملفات الأخرى تستخدم لون الخلفية.",
   wordEdge: "الحواف",
   wordCut: "مقصوصة حسب الشكل",
   wordWhole: "صور كاملة فقط",

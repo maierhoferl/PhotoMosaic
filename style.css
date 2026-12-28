@@ -44,7 +44,7 @@ h1 { margin: 0; display: grid; gap: 14px; font: 600 18px/1.25 var(--display); }
 :lang(ur) h1 { line-height: 1.8; }
 h1 img { height: 60px; width: auto; }
 :lang(ur) h2 { line-height: 1.8; }
-header p, #wordHint, #wordWholeHint, #stoneHint, #partHint, #ownHint, #hexHint, #stoneInfo, #tileInfo, #brushHint, #focusHint, #cropHint, #centerHint, #keepHint, #textHint, #textInside, #sheetsHint, #htmlHint, #planHint, #videoHint, #repeatInfo { color: var(--pale); }
+header p, #wordHint, #wordWholeHint, #wordClearHint, #stoneHint, #partHint, #ownHint, #hexHint, #stoneInfo, #tileInfo, #brushHint, #focusHint, #cropHint, #centerHint, #keepHint, #textHint, #textInside, #sheetsHint, #htmlHint, #planHint, #videoHint, #repeatInfo { color: var(--pale); }
 header { display: grid; gap: 18px; padding: 0 14px 10px; }
 .top { display: flex; justify-content: space-between; align-items: center; gap: 14px; }
 .lang { position: relative; align-self: start; margin: -6px 0; margin-inline-end: -9px; display: grid; place-items: center; width: 40px; height: 36px; border: 1px solid transparent; border-radius: 4px; font-size: 24px; line-height: 1; }
@@ -88,6 +88,7 @@ main { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) aut
 #stage { container-type: size; overflow: auto; display: flex; padding: 48px; min-height: 0; }
 #sheet { position: relative; margin: auto; }
 #preview { display: block; max-width: 100%; max-height: calc(100cqh - 4px); background: var(--paper); box-shadow: 0 1px 2px #0006, 0 22px 44px -12px #0007; cursor: pointer; }
+[data-mosaic=word]:has(#wordClear:checked) #preview { background: repeating-conic-gradient(#d0d0d0 0 25%, #fff 0 50%) 0 0 / 20px 20px; }
 [data-next=photos] #preview, [data-next=save] #preview { cursor: zoom-in; }
 .zoomed #sheet { flex-shrink: 0; } body .zoomed #preview { max-width: none; max-height: none; cursor: zoom-out; }
 body .placing #preview { cursor: crosshair; touch-action: manipulation; }

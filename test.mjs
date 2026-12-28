@@ -242,10 +242,10 @@ assert(c.layoutBlocks(null, 3, 2, [4, 3], 1).every(b => b[2] === 1));
 
 // a word fills the sheet inside its margin, centred by its ink, whatever the format and the number of lines
 {
-  const drawn = [], ctx = { save() {}, restore() {}, size: () => parseFloat(ctx.font.split(' ')[1]), // glyphs half as wide as high, ink from 0.7 above to 0.1 below the baseline
+  let k = 1, dx = 0, dy = 0; const drawn = [], ctx = { save() {}, restore() { k = 1; dx = dy = 0; }, translate(x, y) { dx = x; dy = y; }, scale(s) { k = s; }, size: () => parseFloat(ctx.font.split(' ')[1]), // glyphs half as wide as high, ink from 0.7 above to 0.1 below the baseline
     measureText: s => ({ actualBoundingBoxLeft: s.length * ctx.size() / 4, actualBoundingBoxRight: s.length * ctx.size() / 4, actualBoundingBoxAscent: 0.7 * ctx.size(), actualBoundingBoxDescent: 0.1 * ctx.size() }),
-    fillText: (s, x, y) => { const m = ctx.measureText(s); drawn.push([x - m.actualBoundingBoxLeft, y - m.actualBoundingBoxAscent, x + m.actualBoundingBoxRight, y + m.actualBoundingBoxDescent]); } };
-  for (const text of ['Mum', ' LO \n\nVE', 'I']) for (const [W, H] of [[400, 300], [300, 400], [1000, 100]]) {
+    fillText: (s, x, y) => { assert(ctx.size() <= 2000, 'Firefox draws no larger font'); const m = ctx.measureText(s); drawn.push([dx + k * (x - m.actualBoundingBoxLeft), dy + k * (y - m.actualBoundingBoxAscent), dx + k * (x + m.actualBoundingBoxRight), dy + k * (y + m.actualBoundingBoxDescent)]); } };
+  for (const text of ['Mum', ' LO \n\nVE', 'I']) for (const [W, H] of [[400, 300], [300, 400], [1000, 100], [20000, 9000]]) {
     drawn.length = 0; drawWord(ctx, { text, font: 'poster' }, W, H);
     const [l, t] = [0, 1].map(i => Math.min(...drawn.map(d => d[i]))), [r, b] = [2, 3].map(i => Math.max(...drawn.map(d => d[i]))), pad = 0.06 * Math.min(W, H);
     near([l + r, t + b], [W, H], 1e-6); near([Math.min(l, t)], [pad], 1e-6);

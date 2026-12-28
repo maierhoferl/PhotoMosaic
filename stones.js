@@ -1,6 +1,6 @@
 // Mosaics of coloured stones instead of photos. layStones() turns a picture into polygons, one layout per style, and runs in the
 // worker; paintStones() draws them at any size, so preview and export agree. All lengths are in pixels of the picture given.
-import { areaWeights, luma, rng } from './core.js?v=d7f16891';
+import { areaWeights, luma, rng } from './core.js?v=55842473';
 
 const hex = s => s.match(/\w\w/g).map(v => parseInt(v, 16)), palette = s => s.split(' ').map(hex);
 
@@ -335,7 +335,7 @@ function goldOf(y) {
 /**
  * Lay the picture rgb (RGB means, w x h) in stones. count: stones along the width. div: how much smaller stones get in the areas
  * (fractions of the sheet). joint: width of the joints in relation to a stone, 0..1. plain: the picture has only these colours, as a word
- * on its ground, so no stone mixes them.
+ * on its ground, the ground first, so no stone mixes them. bare marks the stones of that ground.
  * Returns flat arrays for the painter: corners of stone i lie in points from start[i] to start[i + 1], own is its colour in the picture, dyed in the style.
  */
 export function layStones({ rgb, w, h, style: name, count, joint = 0.12, areas = [], div = 1, seed = 1, plain = null }) {
@@ -344,13 +344,13 @@ export function layStones({ rgb, w, h, style: name, count, joint = 0.12, areas =
   const sizeAt = p => weights ? size * div ** -weights[p] : size;
   const { edge, angle } = outlines(rgb, w, h, w / count), ground = style.gold && !plain ? background(rgb, edge, w, h) : null;
   const polys = style.lay({ w, h, size, sizeAt, weightAt, div, edge, angle, rand, joint, style });
-  const points = [], start = [0], own = [], dyed = [], shade = [], marks = [];
+  const points = [], start = [0], own = [], dyed = [], shade = [], marks = [], bare = [];
   polys.forEach((raw, i) => {
     if (raw.length < 6) return;
     const full = Math.sqrt(Math.abs(area(raw))), poly = style.lay === rows || style.part ? raw : inset(raw, joint * Math.min(full, size) / 2);
     if (poly.length < 6 || Math.abs(area(poly)) < full * full * 0.05 || full < size / div * 0.18) return;
     const [x, y] = middle(poly); if (poly.every((v, k) => k % 2 || v <= 0 || v >= w) || poly.every((v, k) => k % 2 === 0 || v <= 0 || v >= h)) return;
-    let c = meanBelow(rgb, w, h, poly); if (plain) c = plain[nearest(c, plain)];
+    let c = meanBelow(rgb, w, h, poly); if (plain) { const k = nearest(c, plain); c = plain[k]; bare.push(k ? 0 : 1); }
     if (style.part) c = style.palette[nearest(c, style.palette)];
     const light = luma(...c), calm = weightAt(x, y);
     let d;
@@ -366,7 +366,7 @@ export function layStones({ rgb, w, h, style: name, count, joint = 0.12, areas =
     shade.push(style.shade ? (rand() - 0.5) * 2 * style.shade * (1 - 0.6 * calm) : 0); marks.push(polys.marks?.[i] ?? 0);
     points.push(...poly); start.push(points.length);
   });
-  return { style: name, w, h, size, cols: polys.cols, rows: polys.rows, points: Float32Array.from(points), start: Uint32Array.from(start), own: Uint8ClampedArray.from(own), dyed: Uint8ClampedArray.from(dyed), shade: Float32Array.from(shade), marks: Uint8Array.from(marks) };
+  return { style: name, w, h, size, cols: polys.cols, rows: polys.rows, points: Float32Array.from(points), start: Uint32Array.from(start), own: Uint8ClampedArray.from(own), dyed: Uint8ClampedArray.from(dyed), shade: Float32Array.from(shade), marks: Uint8Array.from(marks), bare: Uint8Array.from(bare) };
 }
 
 // ---------- painting ----------
@@ -397,13 +397,20 @@ function drawPart(ctx, kind, x, y, r, css, ground) {
   }
 }
 
-/** Draw stones on the whole canvas. dye: 0 the picture's colours to 1 the style's. view: the canvas shows the part of a W x H sheet that starts at x, y. */
-export function paintStones(ctx, m, dye, { W, H, x: left, y: top } = { W: ctx.canvas.width, H: ctx.canvas.height, x: 0, y: 0 }) {
+/** Draw stones on the whole canvas. dye: 0 the picture's colours to 1 the style's. view: the canvas shows the part of a W x H sheet that starts at x, y. clear: leave out the ground of a word. */
+export function paintStones(ctx, m, dye, { W, H, x: left, y: top } = { W: ctx.canvas.width, H: ctx.canvas.height, x: 0, y: 0 }, clear = false) {
   const style = STYLES[m.style], { points: p, start } = m, n = start.length - 1, line = m.size * 0.07;
   const lit = new Path2D(), dim = new Path2D(), css = (c, by = 0) => `rgb(${c.map(v => Math.round(Math.min(255, Math.max(0, v + by))))})`;
   ctx.save(); ctx.setTransform(W / m.w, 0, 0, H / m.h, -left, -top);
-  ctx.fillStyle = style.grout; ctx.fillRect(0, 0, m.w, m.h);
+  ctx.fillStyle = style.grout;
+  if (!clear) ctx.fillRect(0, 0, m.w, m.h);
+  else { // joints only between and around the stones that stay
+    const bed = new Path2D();
+    for (let i = 0; i < n; i++) if (!m.bare[i]) { for (let k = start[i]; k < start[i + 1]; k += 2) bed[k > start[i] ? 'lineTo' : 'moveTo'](p[k], p[k + 1]); bed.closePath(); }
+    ctx.strokeStyle = style.grout; ctx.lineWidth = m.size * 0.3; ctx.lineJoin = 'round'; for (const how of ['fill', 'stroke']) ctx[how](bed);
+  }
   for (let i = 0; i < n; i++) {
+    if (clear && m.bare[i]) continue;
     const a = start[i], b = start[i + 1], c = [0, 1, 2].map(k => m.own[i * 3 + k] + dye * (m.dyed[i * 3 + k] - m.own[i * 3 + k]));
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, turn = 0;
     ctx.beginPath();

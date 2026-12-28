@@ -27,6 +27,7 @@ export default {
   wordText: "Palabra o texto corto",
   wordHint: "Las palabras cortas quedan mejor. Intro empieza una línea nueva.",
   wordBack: "Fondo",
+  wordClear: "Fondo transparente", wordClearHint: "Guarda como PNG o WebP. Los demás tipos de archivo usan el color de fondo.",
   wordEdge: "Bordes",
   wordCut: "Recortados",
   wordWhole: "Solo fotos enteras",

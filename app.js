@@ -1,18 +1,18 @@
-import { HEX, hexAt, hexBlocks, hexFeatures, hexPoints, polygon, figure, cellRect, wordBlocks, wholeCover, paintPhoto, trace, traceSub, splitBlocks, cropsOf, aimAt, detailProfile, boostDetail, shrinkMeans, tiltScale, pinnedBlocks, placePins, releasePin, rankPhotos, rng, turned, angleOf, correction, overlaps, SUB, FEAT, coverCrop, gridFor, boxMeans, layoutBlocks, blockFeatures, meanRGB, fingerprint, isDuplicate, jpegDpiHeader, pngDpiChunk } from './core.js?v=d7f16891';
-import { fitPhotos } from './fit.js?v=d7f16891';
-import { listZipImages } from './zip.js?v=d7f16891';
-import { findFaces } from './faces.js?v=d7f16891';
-import { openImage } from './heic.js?v=d7f16891';
-import { FONTS, blankWord, finishWord, drawTexts, drawWord, hitsText, measureText, wordAspect } from './text.js?v=d7f16891';
-import { a4Sheets, buildPdf, onePage } from './pdf.js?v=d7f16891';
-import { photoSide, viewerPage } from './viewer.js?v=d7f16891';
-import { STYLES, paintStones } from './stones.js?v=d7f16891';
-import { nameOf, planOf, planPages, planned } from './plan.js?v=d7f16891';
-import { flyIn, videoSize, videoType, zoomOut } from './video.js?v=d7f16891';
-import { HALO, eyeColor } from './eye.js?v=d7f16891';
-import { openGuide } from './guide.js?v=d7f16891';
-import { readState, readStoredPhoto, writeSession, forgetSession } from './store.js?v=d7f16891';
-import { LANGS, FLAGS, RTL, setLang, startLang, pageOf, t, iso, rich, num, pct } from './i18n.js?v=d7f16891';
+import { HEX, hexAt, hexBlocks, hexFeatures, hexPoints, polygon, figure, cellRect, wordBlocks, wholeCover, paintPhoto, trace, traceSub, splitBlocks, cropsOf, aimAt, detailProfile, boostDetail, shrinkMeans, tiltScale, pinnedBlocks, placePins, releasePin, rankPhotos, rng, turned, angleOf, correction, overlaps, SUB, FEAT, coverCrop, gridFor, boxMeans, layoutBlocks, blockFeatures, meanRGB, fingerprint, isDuplicate, jpegDpiHeader, pngDpiChunk } from './core.js?v=55842473';
+import { fitPhotos } from './fit.js?v=55842473';
+import { listZipImages } from './zip.js?v=55842473';
+import { findFaces } from './faces.js?v=55842473';
+import { openImage } from './heic.js?v=55842473';
+import { FONTS, blankWord, finishWord, drawTexts, drawWord, hitsText, measureText, outlineFor, wordAspect } from './text.js?v=55842473';
+import { a4Sheets, buildPdf, onePage } from './pdf.js?v=55842473';
+import { photoSide, viewerPage } from './viewer.js?v=55842473';
+import { STYLES, paintStones } from './stones.js?v=55842473';
+import { nameOf, planOf, planPages, planned } from './plan.js?v=55842473';
+import { flyIn, videoSize, videoType, zoomOut } from './video.js?v=55842473';
+import { HALO, eyeColor } from './eye.js?v=55842473';
+import { openGuide } from './guide.js?v=55842473';
+import { readState, readStoredPhoto, writeSession, forgetSession } from './store.js?v=55842473';
+import { LANGS, FLAGS, RTL, setLang, startLang, pageOf, t, iso, rich, num, pct } from './i18n.js?v=55842473';
 
 const $ = id => document.getElementById(id);
 const MINI = 96, CACHE = 512, MAIN = 1600, PREVIEW = 1800;
@@ -52,9 +52,9 @@ let seed = 1, jobId = 0, timer = 0, frame = 0, saving = false, importing = false
 
 // ---------- images ----------
 
-function makeCanvas(w, h, readback = true) {
+function makeCanvas(w, h, readback = true, alpha = false) {
   const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h));
-  const ctx = c.getContext('2d', { willReadFrequently: readback, alpha: false });
+  const ctx = c.getContext('2d', { willReadFrequently: readback, alpha });
   if (!ctx) throw new Error('canvas');
   ctx.imageSmoothingQuality = 'high';
   ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); // transparent images land on white
@@ -295,7 +295,7 @@ const stone = () => $('mosaic').value === 'stone' || word() && $('fill').value =
 const parts = () => stone() && !!STYLES[$('style').value].part; // ready-made parts of one size and fixed colours
 const wordNow = () => ({ text: $('word').value, font: $('wordFont').value, whole: $('wordWhole').checked, shape: $('shapeOf').value, mask: outline?.canvas });
 const fitting = () => word() && !stone() && $('wordWhole').checked && $('wordFit').checked && $('aspect').value !== 'hex'; // photos turned into the letters, off the grid
-const rgbOf = id => [1, 3, 5].map(i => parseInt($(id).value.slice(i, i + 2), 16));
+const hexRgb = v => [1, 3, 5].map(i => parseInt(v.slice(i, i + 2), 16)), rgbOf = id => hexRgb($(id).value);
 const boxes = () => word() ? [] : texts;           // text boxes belong to the two kinds with a main picture
 
 let shown = null; // grid described below the settings
@@ -328,7 +328,7 @@ function showKind() {
   const card = document.querySelector(`#modes [value=${mode}]`), [like, turn] = word() ? ['fmtWord', 'orientWord'] : ['fmtMain', 'orientAuto'];
   $('modeName').textContent = card.querySelector('b').textContent;
   if ($('modeView').getAttribute('src') !== card.querySelector('img').getAttribute('src')) $('modeView').src = card.querySelector('img').getAttribute('src');
-  $('format').options[0].textContent = t(like); $('orient').options[0].textContent = t(turn); $('wordWholeHint').hidden = !$('wordWhole').checked;
+  $('format').options[0].textContent = t(like); $('orient').options[0].textContent = t(turn); $('wordWholeHint').hidden = !$('wordWhole').checked; $('wordClearHint').hidden = !$('wordClear').checked;
   if (on || hex || fitting()) document.querySelector('[name=brush][value="0"]').checked = true;
   if (on && swapping) setSwapping(false);
 }
@@ -374,12 +374,13 @@ const stoneText = ({ g, stones }) => {
 function matchStones(g) {
   const spots = word() || !$('focusOn').checked ? [] : onSheetAreas(g, areas.length ? areas : main?.faces ?? []), div = spots.length ? fineness(g) : 1;
   const long = Math.min(MAIN, Math.max(900, 6 * div * Math.max(g.cols, g.rows))) / Math.max(g.W, g.H), [sheet, ctx] = makeCanvas(g.W * long, g.H * long), { width: w, height: h } = sheet;
-  if (word()) { fillSheet(ctx, $('wordBack').value); ctx.fillStyle = $('wordColor').value; drawWord(ctx, wordNow(), w, h); }
+  const { back, clear } = look(), ground = clear && back === $('wordColor').value ? outlineFor(back) : back; // of one colour, stones of ground and letters can't be told apart
+  if (word()) { fillSheet(ctx, ground); ctx.fillStyle = $('wordColor').value; drawWord(ctx, wordNow(), w, h); }
   else if (main) { const s = mainCrop(g); ctx.drawImage(main.canvas, s.x, s.y, s.w, s.h, 0, 0, w, h); }
   else for (let y = 0; y < h; y += 4) for (let x = 0; x < w; x += 4) { ctx.fillStyle = `rgb(${eyeColor((x + 2) / w * 2 - 1, (y + 2 - h / 2) / w * 2, h / w, [0, 0], 0)})`; ctx.fillRect(x, y, 4, 4); }
   drawTexts(ctx, boxes().filter(b => b.inside), w, h);
   const id = ++jobId;
-  runWorker(id, { stones: { rgb: boostDetail(boxMeans(pixels(sheet), w, h, { x: 0, y: 0, w, h }, w, h), w, h), w, h, style: $('style').value, count: g.cols, joint: $('joint').value / 100, areas: spots, div, seed, plain: word() ? [rgbOf('wordBack'), rgbOf('wordColor')] : null } }, ({ stones }) => {
+  runWorker(id, { stones: { rgb: boostDetail(boxMeans(pixels(sheet), w, h, { x: 0, y: 0, w, h }, w, h), w, h), w, h, style: $('style').value, count: g.cols, joint: $('joint').value / 100, areas: spots, div, seed, plain: word() ? [ground, $('wordColor').value].map(hexRgb) : null } }, ({ stones }) => {
     const done = { g, stones };
     if (word() ? !blankWord(wordNow()) : main) job = done; else demo = done;
     $('stoneInfo').textContent = stoneText(done); buttons(); repaint();
@@ -389,7 +390,7 @@ function matchStones(g) {
 /** Starts the worker on a task. An outdated run would only delay this one, so it ends. */
 function runWorker(id, task, done) {
   worker?.terminate();
-  worker = new Worker(new URL('worker.js?v=d7f16891', import.meta.url), { type: 'module' });
+  worker = new Worker(new URL('worker.js?v=55842473', import.meta.url), { type: 'module' });
   worker.onerror = () => { $('busy').hidden = true; say('failed'); };
   worker.onmessage = ({ data: r }) => { if (r.id === id && id === jobId) done(r); };
   worker.postMessage({ id, ...task });
@@ -519,15 +520,17 @@ function tightCrops({ g, photos, at, whole, cells, cellFeat }) {
 
 const look = () => {
   const part = id => $(id).value / 100, tilt = $('tilt').value * Math.PI / 180;
-  if (word()) return { bright: part('wordTint'), colour: part('wordTint'), through: 0, faces: 0, tilt, back: $('wordBack').value, dye: part('dye') };
+  if (word()) return { bright: part('wordTint'), colour: part('wordTint'), through: 0, faces: 0, tilt, back: $('wordBack').value, clear: $('wordClear').checked, dye: part('dye') };
   return { bright: part('bright'), colour: part('colour'), through: part('through'), faces: part('focusThrough'), tilt, dye: part('dye') };
 };
 const fillSheet = (ctx, color) => { ctx.fillStyle = color; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); };
+const groundWord = (ctx, { back, clear }) => clear ? ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height) : fillSheet(ctx, back);
+const CLEAR = ['png', 'webp']; // file types that can be transparent
 
 function previewContext(g) {
   const c = $('preview'), s = Math.min(1, PREVIEW / Math.max(g.W, g.H));
   c.width = Math.round(g.W * s); c.height = Math.round(g.H * s);
-  const ctx = c.getContext('2d', { willReadFrequently: true, alpha: false });
+  const ctx = c.getContext('2d', { willReadFrequently: true });
   ctx.imageSmoothingQuality = 'high'; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
   return ctx;
 }
@@ -537,11 +540,11 @@ function repaint() { // sliders that only change the look: same photo in every t
   frame = requestAnimationFrame(() => {
     const j = job ?? demo; if (!j) return;
     const ctx = previewContext(j.g), { width: W, height: H } = ctx.canvas, now = look();
-    if (j.stones) { paintStones(ctx, j.stones, now.dye); return paintTexts(); }
-    if (job.word) fillSheet(ctx, now.back);
+    if (word()) groundWord(ctx, now);
+    if (j.stones) { paintStones(ctx, j.stones, now.dye, undefined, now.clear); return paintTexts(); }
     job.photos.forEach((p, i) => paintPhoto(ctx, job, i, p.mini, p.mini.width, p.mini.height, W, H, now));
     trace(ctx, job.g, job.want, now.through, job.spots, now.faces);
-    if (job.word) finishWord(ctx, job.word, now.back);
+    if (job.word) finishWord(ctx, job.word, now.back, undefined, now.clear);
     paintTexts();
   });
 }
@@ -570,13 +573,13 @@ function paintEmpty(g) { // the sheet with its grid, filled with whatever is the
 
 /** The word in coloured tiles, until there are photos. */
 function paintWord(g) {
-  const ctx = previewContext(g), { width: W, height: H } = ctx.canvas, now = wordNow(), { back } = look(), gap = Math.max(1, Math.round(W / g.cols * 0.07)), rand = rng(1);
-  fillSheet(ctx, back);
+  const ctx = previewContext(g), { width: W, height: H } = ctx.canvas, now = wordNow(), colours = look(), gap = Math.max(1, Math.round(W / g.cols * 0.07)), rand = rng(1);
+  groundWord(ctx, colours);
   g.blocks.forEach((_, i) => {
     const shade = 0.86 + 0.24 * rand();
     ctx.fillStyle = `rgb(${HALO[Math.floor(rand() * 5)].map(v => Math.min(255, v * shade))})`; fillTile(ctx, g, i, W, H, gap); // the first five stand out from a dark background
   });
-  finishWord(ctx, now, back);
+  finishWord(ctx, now, colours.back, undefined, colours.clear);
   paintTexts();
 }
 
@@ -915,8 +918,8 @@ function writeViewer(canvas, j, pictures, layers, over, now) {
  */
 async function paintJob(ctx, j, now, over, { W, H, x = 0, y = 0, layers = null }, each = () => {}) {
   const { g } = j, { width: w, height: h } = ctx.canvas, view = { W, H, x, y };
-  if (j.word) fillSheet(ctx, now.back);
-  if (j.stones) paintStones(ctx, j.stones, now.dye, view);
+  if (now.clear || j.word) groundWord(ctx, now);
+  if (j.stones) paintStones(ctx, j.stones, now.dye, view, now.clear);
   else {
     const base = Math.max(W / g.cols, H / g.rows * (g.hex ? 4 / 3 : 1)) * tiltScale(now.tilt, g.aspect, 1);
     const seen = i => { const [l, t, a, b] = cellRect(g, i, W, H), rim = now.tilt || g.fit ? Math.max(a, b) / 2 : 1; return l + a + rim > x && l - rim < x + w && t + b + rim > y && t - rim < y + h; };
@@ -929,7 +932,7 @@ async function paintJob(ctx, j, now, over, { W, H, x = 0, y = 0, layers = null }
     }
     if (!layers) layers = trace(ctx, g, j.want, now.through, j.spots, now.faces);
     else for (const [mode, c] of layers) { const k = c.width / W, q = c.height / H; ctx.globalCompositeOperation = mode; ctx.drawImage(c, x * k, y * q, w * k, h * q, 0, 0, w, h); ctx.globalCompositeOperation = 'source-over'; }
-    if (j.word) finishWord(ctx, j.word, now.back, view);
+    if (j.word) finishWord(ctx, j.word, now.back, view, now.clear);
   }
   ctx.save(); ctx.translate(-x, -y); drawTexts(ctx, over, W, H); ctx.restore();
   return layers ?? [];
@@ -981,6 +984,7 @@ async function save() {
   const j = job, { g } = j, kind = $('kind').value, video = kind === 'fly' || kind === 'zoom';
   const now = look(), over = structuredClone(boxes().filter(b => !b.inside)); let [name, ending] = KINDS[kind];
   if (video) { const [, file] = videoType(); name = file.toUpperCase(); ending = `.${file}`; }
+  now.clear &&= CLEAR.includes(kind);
   saving = true; buttons();
   const zoomable = kind === 'html', k = zoomable ? Math.min(1, OVERVIEW / Math.max(g.W, g.H)) : 1; let W = Math.round(g.W * k), H = Math.round(g.H * k);
   const side = j.stones ? 0 : photoSide(j.cells.filter(c => c.length).length), pictures = [];
@@ -991,7 +995,7 @@ async function save() {
     else {
       let ctx;
       try {
-        [canvas, ctx] = makeCanvas(W, H);
+        [canvas, ctx] = makeCanvas(W, H, true, now.clear);
         // Oversized canvases fail silently: the far corner then stays empty.
         if (ctx.getImageData(W - 1, H - 1, 1, 1).data[0] !== 255) throw 0;
       } catch { throw { say: ['tooBig', { size: `${W} × ${H}` }] }; }
@@ -1055,7 +1059,7 @@ async function restoreSession(state) {
     if (typeof v === 'boolean') el.checked = v; else if (v !== undefined) el.value = v;
   }
   if (state.settings.mosaicStone) $('mosaic').value = 'stone'; // older sessions had two buttons for it
-  otherCols = word() ? $('cols').defaultValue : 80;
+  otherCols = word() ? $('cols').defaultValue : 15;
   pins = state.pins; seed = state.seed; texts = state.texts ?? []; picked = null; showTexts(); // older sessions have no texts
   if (state.main) {
     const blob = new Blob([state.main.bytes], { type: 'image/jpeg' });
@@ -1121,8 +1125,9 @@ $('panel').addEventListener('input', e => {
   if (e.target.id === 'kind') return showKindHint(); // only matters when saving
   if (marking && (e.target.id === 'focusOn' || e.target.name === 'brush')) setMarking(false);
   if (e.target.name === 'brush') { cursor = null; swapping = false; $('swap').ariaPressed = false; showPins(grid()); return paintTexts(); }
+  if (e.target.id === 'wordClear' && e.target.checked && !CLEAR.includes($('kind').value)) { $('kind').value = 'png'; showKindHint(); }
   if (e.target.id === 'wordColor' && !stone()) return update(job ?? prev); // every photo stays in its tile
-  if (['bright', 'colour', 'through', 'tilt', 'focusThrough', 'dye', 'wordTint', 'wordBack'].includes(e.target.id) && !(stone() && e.target.id === 'wordBack') && (job || !word())) repaint(); else update();
+  if (['bright', 'colour', 'through', 'tilt', 'focusThrough', 'dye', 'wordTint', 'wordBack', 'wordClear'].includes(e.target.id) && !(stone() && ['wordBack', 'wordClear'].includes(e.target.id)) && (job || !word())) repaint(); else update();
 });
 $('mainFile').onchange = e => { setMain(e.target.files[0]); e.target.value = ''; };
 $('ownFile').onchange = e => { setOutline(e.target.files[0]); e.target.value = ''; };
@@ -1192,7 +1197,7 @@ function showStart(on) {
   $(on ? 'start' : 'panel').prepend($('top'));
 }
 
-let otherCols = 80; // tiles per row on the other side: a word needs more of them than a picture to be readable
+let otherCols = 15; // tiles per row on the other side, a word or a picture
 
 function chooseMode(mode) {
   const first = !document.body.dataset.chosen; document.body.dataset.chosen = 1;
