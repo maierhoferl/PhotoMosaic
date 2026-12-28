@@ -145,6 +145,14 @@ node comments-api/review.mjs all   # also go through the published ones
 cd comments-api && npx wrangler deploy   # after changes to the Worker
 ```
 
+Each new comment also arrives by email, with a link to publish or delete it. Whoever has the link can decide about that one comment, so don't forward the mail. The mail goes out through Cloudflare Email Service, which needs the domain of `MAIL_FROM` set up for sending and two secrets. Without them no mail is sent, and `review.mjs` works as before.
+
+```sh
+cd comments-api
+npx wrangler secret put MAIL_TO      # your address, verified as a destination address in Cloudflare
+openssl rand -hex 32 | npx wrangler secret put REVIEW_KEY   # signs the links, a new one makes old links invalid
+```
+
 ## Third-party components
 
 - The examples on the start screen (`mode-*.jpg`) are made in this app from photos of the NASA Image and Video Library. NASA does not endorse this project
