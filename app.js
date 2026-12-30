@@ -1,18 +1,19 @@
-import { HEX, hexAt, hexBlocks, hexFeatures, hexPoints, polygon, figure, cellRect, wordBlocks, wholeCover, paintPhoto, trace, traceSub, splitBlocks, cropsOf, aimAt, detailProfile, boostDetail, shrinkMeans, tiltScale, pinnedBlocks, placePins, releasePin, rankPhotos, rng, turned, angleOf, correction, overlaps, SUB, FEAT, coverCrop, gridFor, boxMeans, layoutBlocks, blockFeatures, meanRGB, fingerprint, isDuplicate, jpegDpiHeader, pngDpiChunk } from './core.js?v=23f5cfa1';
-import { fitPhotos } from './fit.js?v=23f5cfa1';
-import { listZipImages } from './zip.js?v=23f5cfa1';
-import { findFaces } from './faces.js?v=23f5cfa1';
-import { openImage } from './heic.js?v=23f5cfa1';
-import { FONTS, blankWord, finishWord, drawTexts, drawWord, hitsText, measureText, outlineFor, wordAspect } from './text.js?v=23f5cfa1';
-import { a4Sheets, buildPdf, onePage } from './pdf.js?v=23f5cfa1';
-import { photoSide, viewerPage } from './viewer.js?v=23f5cfa1';
-import { STYLES, paintStones } from './stones.js?v=23f5cfa1';
-import { nameOf, planOf, planPages, planned } from './plan.js?v=23f5cfa1';
-import { flyIn, videoSize, videoType, zoomOut } from './video.js?v=23f5cfa1';
-import { HALO, eyeColor } from './eye.js?v=23f5cfa1';
-import { openGuide } from './guide.js?v=23f5cfa1';
-import { readState, readStoredPhoto, writeSession, forgetSession } from './store.js?v=23f5cfa1';
-import { LANGS, FLAGS, RTL, setLang, startLang, pageOf, t, iso, rich, num, pct } from './i18n.js?v=23f5cfa1';
+import { HEX, hexAt, hexBlocks, hexFeatures, hexPoints, polygon, figure, cellRect, wordBlocks, wholeCover, paintPhoto, trace, traceSub, splitBlocks, cropsOf, aimAt, detailProfile, boostDetail, shrinkMeans, tiltScale, pinnedBlocks, placePins, releasePin, rankPhotos, rng, turned, angleOf, correction, overlaps, SUB, FEAT, coverCrop, gridFor, boxMeans, layoutBlocks, blockFeatures, meanRGB, fingerprint, isDuplicate, jpegDpiHeader, pngDpiChunk } from './core.js?v=a9b28b20';
+import { fitPhotos } from './fit.js?v=a9b28b20';
+import { listZipImages } from './zip.js?v=a9b28b20';
+import { findFaces } from './faces.js?v=a9b28b20';
+import { openImage } from './heic.js?v=a9b28b20';
+import { FONTS, blankWord, finishWord, drawTexts, drawWord, hitsText, measureText, outlineFor, wordAspect } from './text.js?v=a9b28b20';
+import { a4Sheets, buildPdf, onePage } from './pdf.js?v=a9b28b20';
+import { photoSide, viewerPage } from './viewer.js?v=a9b28b20';
+import { STYLES, paintStones } from './stones.js?v=a9b28b20';
+import { nameOf, planOf, planPages, planned } from './plan.js?v=a9b28b20';
+import { CRAFTS, craftOf, dots, fewerStones, howTo, levelOf, photoArt, stepPicture, stepsOf, stoneArt, timeOf } from './craft.js?v=a9b28b20';
+import { flyIn, videoSize, videoType, zoomOut } from './video.js?v=a9b28b20';
+import { HALO, eyeColor } from './eye.js?v=a9b28b20';
+import { openGuide } from './guide.js?v=a9b28b20';
+import { readState, readStoredPhoto, writeSession, forgetSession } from './store.js?v=a9b28b20';
+import { LANGS, FLAGS, RTL, setLang, startLang, pageOf, t, iso, rich, num, pct } from './i18n.js?v=a9b28b20';
 
 const $ = id => document.getElementById(id);
 const MINI = 96, CACHE = 512, MAIN = 1600, PREVIEW = 1800;
@@ -320,7 +321,7 @@ function grid() {
 function showKind() {
   const on = stone(), mode = $('mosaic').value, hex = $('aspect').value === 'hex', { shape } = wordNow();
   document.body.dataset.mosaic = mode; document.body.dataset.fill = on ? 'stone' : 'photo'; $('stoneSet').hidden = !on; $('wordSet').hidden = !word();
-  for (const [kind, gone] of [['html', on], ['plan', !on]]) { const o = $('kind').querySelector(`[value=${kind}]`); o.hidden = o.disabled = gone; if (gone && $('kind').value === kind) $('kind').value = 'jpeg'; }
+  const html = $('kind').querySelector('[value=html]'); html.hidden = html.disabled = on; if (on && $('kind').value === 'html') $('kind').value = 'jpeg';
   showKindHint();
   $('jointRow').hidden = $('dyeRow').hidden = parts(); $('partHint').hidden = !parts(); $('stoneHint').hidden = parts() || word();
   $('ownSet').hidden = shape !== 'own'; $('word').hidden = $('wordHint').hidden = $('wordFontRow').hidden = shape !== 'text';
@@ -334,7 +335,7 @@ function showKind() {
 }
 
 function showKindHint() {
-  const kind = $('kind').value; $('planHint').hidden = kind !== 'plan'; $('videoHint').hidden = !['fly', 'zoom'].includes(kind);
+  $('videoHint').hidden = !['fly', 'zoom'].includes($('kind').value);
 }
 
 function layout() {
@@ -390,7 +391,7 @@ function matchStones(g) {
 /** Starts the worker on a task. An outdated run would only delay this one, so it ends. */
 function runWorker(id, task, done) {
   worker?.terminate();
-  worker = new Worker(new URL('worker.js?v=23f5cfa1', import.meta.url), { type: 'module' });
+  worker = new Worker(new URL('worker.js?v=a9b28b20', import.meta.url), { type: 'module' });
   worker.onerror = () => { $('busy').hidden = true; say('failed'); };
   worker.onmessage = ({ data: r }) => { if (r.id === id && id === jobId) done(r); };
   worker.postMessage({ id, ...task });
@@ -960,12 +961,29 @@ async function writeVideo(j, kind, now, over) {
   return [await zoomOut([W, H], Math.min(128, Math.max(1, z0)), x, y, paint, type, progress), W, H];
 }
 
-/** The building plan: a page with the picture and all colours, then the sheets to lay the stones on. */
-async function writePlan({ g, stones: m }, now) {
-  const plan = planOf(m, now.dye), { unit } = STYLES[m.style], mm = 72 / 25.4, size = unit ? [m.cols * unit * mm, m.rows * unit * mm] : [g.W, g.H].map(v => v / g.dpi * 72), sheets = planPages(m, plan, ...size);
-  const [c, ctx] = makeCanvas(1654, 2339), rtl = RTL.includes(document.documentElement.lang), M = 118, at = x => rtl ? c.width - x : x; // A4 at 200 dpi
+/** The building plan of finished stones, its size in points, and the size of the finished piece in cm. */
+function planFor({ g, stones: m }, dye) {
+  const { unit, real } = STYLES[m.style], mm = 72 / 25.4, sheet = [g.W, g.H].map(v => v / g.dpi * 72);
+  return { plan: planOf(m, dye), size: unit ? [m.cols * unit * mm, m.rows * unit * mm] : sheet, cm: real ? [m.cols * real / 10, m.rows * real / 10] : sheet.map(v => v / mm / 10) };
+}
+
+/** Text over several lines from x, y on. Returns where the next line starts. The segmenter also finds words in languages without spaces. */
+function writeLines(ctx, text, x, y, width, line) {
+  let row = '';
+  for (const { segment } of new Intl.Segmenter(document.documentElement.lang, { granularity: 'word' }).segment(text)) {
+    if (row.trim() && /[\p{L}\p{N}]/u.test(segment) && ctx.measureText(row + segment).width > width) { ctx.fillText(row.trim(), x, y, width); y += line; row = ''; }
+    row += segment;
+  }
+  if (row.trim()) { ctx.fillText(row.trim(), x, y, width); y += line; }
+  return y;
+}
+
+/** The building plan: a page with the picture and all colours, one with the instructions, then the sheets to lay the stones on. */
+async function writePlan(j, now) {
+  const { g, stones: m } = j, mm = 72 / 25.4, { plan, size } = planFor(j, now.dye), sheets = planPages(m, plan, ...size), craft = craftOf(m.style), PAGE = 2339;
+  const [c, ctx] = makeCanvas(1654, 2 * PAGE), rtl = RTL.includes(document.documentElement.lang), M = 118, at = x => rtl ? c.width - x : x; // two A4 pages at 200 dpi, one below the other
   ctx.fillStyle = '#1b1b1b'; ctx.direction = rtl ? 'rtl' : 'ltr'; ctx.textAlign = 'start'; ctx.textBaseline = 'middle';
-  const write = (text, x, y, px, weight = 400) => { ctx.font = `${weight} ${px}px system-ui, "Segoe UI", Roboto, sans-serif`; ctx.fillText(text, at(x), y, c.width - x - M / 2); };
+  const font = (px, weight = 400) => { ctx.font = `${weight} ${px}px system-ui, "Segoe UI", Roboto, sans-serif`; }, write = (text, x, y, px, weight) => { font(px, weight); ctx.fillText(text, at(x), y, c.width - x - M / 2); };
   write(t('planTitle'), M, 150, 56, 700);
   write([measure(size[0] / mm / 10, size[1] / mm / 10, 'cm'), t('stoneInfo', { n: num.format(plan.of.length) }), iso(`${num.format(sheets.length)} × A4`)].join('   '), M, 225, 32);
   const rows = Math.ceil(plan.colours.length / 3), line = Math.min(72, 1150 / rows), k = Math.min((c.width - 2 * M) / g.W, (1880 - rows * line) / g.H), [w, h] = [g.W * k, g.H * k], [look, paint] = makeCanvas(w, h);
@@ -977,11 +995,44 @@ async function writePlan({ g, stones: m }, now) {
     ctx.fillStyle = '#1b1b1b'; write(num.format(i + 1), x, y, 30, 700);
     write(shade ? t(shade > 0 ? 'colourLight' : 'colourDark', { c: colour }) : colour, x + 122, y - box * 0.24, 24); write(iso(`${num.format(count)} ×`), x + 122, y + box * 0.34, 24, 700);
   });
-  return buildPdf(await toJpeg(c, 0.92), c.width, c.height, [...onePage(210 * mm, 297 * mm), ...sheets]);
+  const art = stoneArt(m, now.dye, plan), wide = (c.width - 2 * M - 60) / 2, tall = wide * 0.75; let y = PAGE + 240;
+  write(`${t('craft')}: ${t(CRAFTS[craft].name)}`, M, PAGE + 150, 56, 700);
+  const para = (text, px, x = M, width = c.width - 2 * M) => { y = writeLines(ctx, text.replaceAll('**', ''), at(x), y, width, px * 1.45); };
+  font(30); para(`${t('craftLevel')}: ${levelOf(craft)}, ${timeOf(craft, plan.of.length)}`, 30); y += 14; para(`${t('craftNeed')}: ${t(`need_${craft}`)}`, 30); y += 30;
+  for (const row of [0, 2]) {
+    const top = y; let low = 0;
+    for (const i of [row, row + 1]) {
+      const x = M + (i - row) * (wide + 60); ctx.drawImage(stepPicture(craft, i, art), rtl ? at(x) - wide : x, top, wide, tall);
+      ctx.fillStyle = '#1b1b1b'; font(28); y = top + tall + 36; para(`${num.format(i + 1)}. ${t(stepsOf(craft)[i])}`, 28, x, wide); low = Math.max(low, y);
+    }
+    y = low + 30;
+  }
+  font(30); para(t(`tip_${craft}`), 30); y += 14; font(24); para(t('craftRough'), 24);
+  const [w4, h4] = [210 * mm, 297 * mm], half = low => ({ w: w4, h: h4, draw: `q ${w4.toFixed(3)} 0 0 ${(2 * h4).toFixed(3)} 0 ${low.toFixed(3)} cm /I Do Q` });
+  return buildPdf(await toJpeg(c, 0.92), c.width, c.height, [half(-h4), half(0), ...sheets]);
 }
 
-async function save() {
-  const j = job, { g } = j, kind = $('kind').value, video = kind === 'fly' || kind === 'zoom';
+/** The second way on from a finished mosaic: how to build it by hand, with pictures of this very one. */
+function openCraft() {
+  const { g, stones: m } = job, craft = craftOf(m?.style), dye = look().dye; let art, facts, pieces;
+  if (m) {
+    const { plan, size, cm } = planFor(job, dye), n = fewerStones(m.style, g.cols, cm[0]), wide = cm[0] / g.cols * STYLES[m.style].size;
+    art = stoneArt(m, dye, plan); pieces = plan.of.length;
+    facts = [measure(...cm, 'cm'), t('stoneInfo', { n: num.format(pieces) }), t('craftColours', { n: num.format(plan.colours.length) }), iso(`${num.format(a4Sheets(...size).length)} × A4`)];
+    $('craftSmall').hidden = !n; if (n) $('craftSmall').textContent = t('craftSmall', { a: measure(wide, wide, 'cm'), n: num.format(n) });
+  } else {
+    const [c, ctx] = makeCanvas($('preview').width, $('preview').height); for (const layer of ['preview', 'textLayer']) ctx.drawImage($(layer), 0, 0, c.width, c.height);
+    const size = [g.W, g.H].map(v => v / g.dpi * 72); art = photoArt(c); pieces = a4Sheets(...size).length;
+    facts = [measure(...size.map(v => v / 72 * 2.54), 'cm'), iso(`${num.format(pieces)} × A4`)]; $('craftSmall').hidden = true;
+  }
+  $('craftTitle').textContent = `${t('craft')}: ${t(CRAFTS[craft].name)}`; $('craftStatus').textContent = '';
+  $('craftFacts').replaceChildren(facts.join('   '), document.createElement('br'), `${t('craftLevel')}: `, dots(craft), `${levelOf(craft)}, ${timeOf(craft, pieces)}`);
+  $('craftHow').replaceChildren(...howTo(craft, art)); $('craftHint').textContent = `${t(m ? 'planHint' : 'sheetsHint')} ${t('craftRough')}`; $('craftSave').textContent = t(m ? 'kindPlan' : 'kindSheets');
+  $('craftBox').showModal(); $('craftBox').scrollTop = 0;
+}
+
+async function save(kind = $('kind').value) {
+  const j = job, { g } = j, video = kind === 'fly' || kind === 'zoom';
   const now = look(), over = structuredClone(boxes().filter(b => !b.inside)); let [name, ending] = KINDS[kind];
   if (video) { const [, file] = videoType(); name = file.toUpperCase(); ending = `.${file}`; }
   now.clear &&= CLEAR.includes(kind);
@@ -1058,6 +1109,7 @@ async function restoreSession(state) {
     const v = state.settings[settingKey(el)];
     if (typeof v === 'boolean') el.checked = v; else if (v !== undefined) el.value = v;
   }
+  if (!$('kind').value) $('kind').value = 'jpeg'; // older sessions had the building plan there
   if (state.settings.mosaicStone) $('mosaic').value = 'stone'; // older sessions had two buttons for it
   otherCols = word() ? $('cols').defaultValue : 15;
   pins = state.pins; seed = state.seed; texts = state.texts ?? []; picked = null; showTexts(); // older sessions have no texts
@@ -1106,12 +1158,12 @@ async function askAboutLastSession() {
 // ---------- wiring ----------
 
 let status = [];
-const say = (...message) => { status = message; $('status').textContent = message.length ? t(...message) : ''; };
+const say = (...message) => { status = message; $('status').textContent = $('craftStatus').textContent = message.length ? t(...message) : ''; };
 const buttons = () => {
   const next = !main && !word() ? 'main' : !stone() && !photos.length ? 'photos' : 'save', ready = next === 'save' && !(word() && blankWord(wordNow()));
   document.body.dataset.next = next; // gold marks the next step
   $('busy').hidden = !!job || !ready; // matching runs until there is a job
-  $('save').disabled = !job || saving; $('shuffle').disabled = !ready;
+  $('save').disabled = $('craft').disabled = $('craftSave').disabled = !job || saving; $('shuffle').disabled = !ready;
   $('focusMark').disabled = !main; $('swap').hidden = !ready || stone(); if ($('swap').hidden && swapping) setSwapping(false);
   for (const id of ['bright', 'colour', 'through', 'tilt', 'focusThrough']) $(id).disabled = !job; // they only act on a finished mosaic
 };
@@ -1135,7 +1187,10 @@ $('libFiles').onchange = e => { addPhotos(e.target.files); e.target.value = ''; 
 $('clear').onclick = () => { if (confirm(t('clearAsk'))) { photos = []; dupes = []; badPhotos = []; showWarning(); showLibrary(); } };
 $('warnClose').onclick = () => { badMain = []; badPhotos = []; showWarning(); };
 $('shuffle').onclick = () => { seed++; update(); };
-$('save').onclick = save;
+$('save').onclick = () => save();
+$('craft').onclick = openCraft;
+$('craftSave').onclick = () => save(job.stones ? 'plan' : 'sheets');
+$('craftBox').onclick = e => { if (e.target === $('craftBox')) $('craftBox').close(); }; // click on the backdrop
 $('guideOpen').onclick = () => openGuide($('mosaic').value);
 $('guide').onclick = e => { if (e.target === $('guide')) $('guide').close(); }; // click on the backdrop
 const toggleZoom = $('zoom').onclick = () => {
@@ -1215,7 +1270,7 @@ for (const b of document.querySelectorAll('#modes button')) b.onclick = () => ch
 /** The landing pages (landing.mjs) link to the app with #name, which skips the start screen. 58 beads are two usual pegboards. */
 const LINKS = {
   photo: { mode: 'photo', set: {} }, heart: { mode: 'word', set: { shapeOf: 'heart' } },
-  beads: { mode: 'stone', set: { style: 'beads', stones: 58, kind: 'plan' } }, stitch: { mode: 'stone', set: { style: 'stitch', kind: 'plan' } },
+  beads: { mode: 'stone', set: { style: 'beads', stones: 58 } }, stitch: { mode: 'stone', set: { style: 'stitch' } },
 };
 $('modeChange').onclick = () => { showStart(true); document.querySelector(`#modes [value=${$('mosaic').value}]`).focus(); };
 
@@ -1227,6 +1282,7 @@ function relabel() { // texts only, the mosaic stays as it is
   for (const el of document.querySelectorAll('[data-aria]')) el.ariaLabel = t(el.dataset.aria);
   for (const o of $('aspect').options) { const [key, ratio] = o.dataset.shape.split(' '); o.textContent = ratio ? `${t(key)} ${iso(ratio)}` : t(key); }
   $('zoom').textContent = t($('stage').classList.contains('zoomed') ? 'zoomOut' : 'zoomIn');
+  for (const el of document.querySelectorAll('[data-level]')) el.textContent = levelOf(el.dataset.level);
   fillFormats(); showMainLabel(); renderLibrary(); showWarning(); layout(); say(...status);
   if (shown && !stone()) describe(shown);
   if (job?.stones ?? demo) $('stoneInfo').textContent = stoneText(job ?? demo);

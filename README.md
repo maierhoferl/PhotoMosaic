@@ -59,7 +59,9 @@ Set the number of stones per row, the width of the joints and how strongly the c
 
 ### Build it yourself
 
-Save a stone mosaic as a building plan: a PDF with the picture, a list of colours with the number of pieces, and A4 sheets with a colour number on every stone. Bricks and beads are printed in real size, cross-stitch enlarged, all others in the size you chose. The colours are typical ones, not matched to a manufacturer's range. Text laid over the mosaic is not part of the plan.
+Once a mosaic is done, save it, or click "Build it yourself". A window shows the steps with your own picture, the size, the number of pieces, what you need, how hard it is and roughly how long it takes. There are six crafts: a photo poster from A4 sheets, fuse beads, toy bricks, square tiles, cross-stitch and free-form stones of paper or tile.
+
+For stones you save a building plan there: a PDF with the picture, a list of colours with the number of pieces, the steps, and A4 sheets with a colour number on every stone. Bricks and beads are printed in real size, cross-stitch enlarged, all others in the size you chose. The colours are typical ones, not matched to a manufacturer's range. Text laid over the mosaic is not part of the plan.
 
 ## Words and shapes
 
@@ -103,7 +105,7 @@ Type a name, a number or a short word, or pick a heart, star, circle or your own
 | PDF, one page | Printing in original size |
 | PDF, A4 sheets | A poster from your own printer, with cutting marks |
 | HTML, one file | Zooming and sharing, even offline |
-| PDF, building plan | Building a stone mosaic yourself |
+| PDF, building plan (under "Build it yourself") | Building a stone mosaic yourself |
 | Video, about 8 seconds | Tiles fly in, or the view zooms out from one tile. MP4 or WebM, depending on the browser |
 
 The HTML file contains reduced copies of all photos used, so anyone who receives it can view and save them.
