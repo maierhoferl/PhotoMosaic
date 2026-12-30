@@ -408,6 +408,18 @@ assert.equal(Buffer.from(c.pngDpiChunk(300)).toString('hex'), '00000009704859730
   for (const style of Object.keys(STYLES)) for (const c of coloursOf(style)) assert(names[nameOf(c)[0]], `${style} ${c}`);
 }
 
+// crafts: every style leads to one, all texts exist, times grow with the pieces, advice on size only for stones cut by hand
+{
+  const { CRAFTS, craftOf, fewerStones, hoursOf, stepsOf } = await import('./craft.js'), { STYLES } = await import('./stones.js'), en = (await import('./lang/en.js')).default;
+  assert.deepEqual([undefined, 'beads', 'pool', 'klimt', 'glass'].map(craftOf), ['photo', 'beads', 'pool', 'stones', 'stones']);
+  for (const [craft, { name, level }] of Object.entries(CRAFTS)) for (const key of [name, `need_${craft}`, `tip_${craft}`, ...stepsOf(craft)]) assert(en[key] && level < 4, key);
+  for (const l of Object.keys((await import('./i18n.js')).LANGS)) assert.equal((await import(`./lang/${l}.js`)).default.craftLevels.split(',').length, 4, l);
+  for (const craft of Object.keys(CRAFTS)) for (const n of [1, 500, 30000]) { const [a, b] = hoursOf(craft, n); assert(a >= 1 && b > a); }
+  assert.deepEqual(hoursOf('stitch', 4800), [32, 48]);
+  assert.equal(fewerStones('roman', 80, 40), 40); assert.equal(fewerStones('roman', 40, 40), 0); assert.equal(fewerStones('beads', 200, 40), 0); assert.equal(fewerStones('pool', 20, 10), 0);
+  for (const style of Object.keys(STYLES)) for (const width of [10, 40, 118]) { const n = fewerStones(style, 200, width); assert(n === 0 || n >= 20 && n < 200); }
+}
+
 // hexagons: every point belongs to exactly one, kept photos find theirs again, copies keep their distance
 {
   const cols = 9, rows = 8, blocks = c.hexBlocks(cols, rows), W = 900, H = 700, g = { cols, rows, blocks, hex: true };

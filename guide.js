@@ -1,11 +1,12 @@
 // Moving pictures for the guide. They run the real mosaic code on the eye from the empty sheet and on drawn stand-in photos.
 // The guide shows one kind of mosaic at a time, the same three as the start screen: photo, stone, word (data-kind).
-import { SUB, FEAT, boxMeans, layoutBlocks, splitBlocks, shrinkMeans, blockFeatures, matchTiles, meanRGB, pinnedBlocks, coverCrop, cellRect, paintPhoto, trace, wordBlocks } from './core.js?v=23f5cfa1';
-import { eyeColor } from './eye.js?v=23f5cfa1';
-import { layStones, paintStones } from './stones.js?v=23f5cfa1';
-import { fitPhotos } from './fit.js?v=23f5cfa1';
-import { drawTexts, drawWord, finishWord } from './text.js?v=23f5cfa1';
-import { t, iso, num, pct } from './i18n.js?v=23f5cfa1';
+import { SUB, FEAT, boxMeans, layoutBlocks, splitBlocks, shrinkMeans, blockFeatures, matchTiles, meanRGB, pinnedBlocks, coverCrop, cellRect, paintPhoto, trace, wordBlocks } from './core.js?v=a9b28b20';
+import { eyeColor } from './eye.js?v=a9b28b20';
+import { layStones, paintStones } from './stones.js?v=a9b28b20';
+import { CRAFTS, dots, el, howTo, levelOf, photoArt, stepPicture, stoneArt } from './craft.js?v=a9b28b20';
+import { fitPhotos } from './fit.js?v=a9b28b20';
+import { drawTexts, drawWord, finishWord } from './text.js?v=a9b28b20';
+import { t, iso, num, pct } from './i18n.js?v=a9b28b20';
 
 const guide = document.getElementById('guide'), film = document.getElementById('film');
 const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -312,14 +313,6 @@ const DEMOS = {
       ctx.drawImage(S, c * S.width / 4, r * S.height / 2, S.width / 4, S.height / 2, -w / 2, -h / 2, w, h); ctx.restore();
     }
   } },
-  plan: { ms: 2600, step(ctx, p, W, H) { // numbered fields get their pieces, next to the list of colours
-    const colours = [DARK, GOLD, '#c91a09', '#1c929c'], rows = ['0110110', '1221221', '1222221', '1322231', '0132310', '0013100'], s = W * 0.088, x0 = W * 0.05, y0 = (H - 6 * s) / 2;
-    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
-    const field = (x, y, n, on) => { ctx.fillStyle = on ? colours[n] : '#fff'; ctx.fillRect(x, y, s, s); ctx.strokeStyle = '#888'; ctx.lineWidth = 1.5; ctx.strokeRect(x, y, s, s);
-      if (on) { ctx.fillStyle = '#ffffff38'; ctx.beginPath(); ctx.arc(x + s / 2, y + s / 2, s * 0.3, 0, 7); ctx.fill(); } else label(ctx, String(n + 1), x + s / 2, y + s / 2, s * 0.46, '#1b1b1b'); };
-    rows.forEach((row, y) => [...row].forEach((n, x) => field(x0 + x * s, y0 + y * s, +n, y * 7 + x < p * 25)));
-    colours.forEach((c, n) => { const y = y0 + n * s * 1.6; field(W * 0.73, y, n, false); ctx.fillStyle = c; ctx.fillRect(W * 0.73 + s, y, s * 0.5, s); label(ctx, `× ${rows.join('').split(String(n)).length - 1}`, W * 0.73 + s * 2.3, y + s / 2, s * 0.42, '#1b1b1b'); });
-  } },
   html: { ms: 2200, step(ctx, p, W, H) { // the pointer picks a tile, and its photo opens
     const { at: [x, y, w, h], photo } = oneTile(), q = ease(clamp(p * 3)), open = ease(clamp(p * 3 - 1.7)), s = H * 0.62;
     ctx.drawImage(finished(), 0, 0, W, H); ctx.fillStyle = `rgb(15 24 64 / ${0.6 * open})`; ctx.fillRect(0, 0, W, H);
@@ -452,6 +445,16 @@ const seen = new IntersectionObserver(entries => {
   for (const e of entries) if (e.isIntersecting) { seen.unobserve(e.target); DEMOS[e.target.dataset.demo].begin(); }
 }, { root: guide, threshold: 0.7 });
 
+/** All crafts, one row each with the finished piece. Opening a row shows the steps. */
+const CRAFT_STONES = { beads: ['beads', 40], bricks: ['bricks', 36], pool: ['pool', 28], stitch: ['stitch', 48], stones: ['roman', 28] };
+function craftRow(craft) {
+  const [style, count] = CRAFT_STONES[craft] ?? [], art = style ? stoneArt(stones({ style, count }), 0.85) : photoArt(painted(mosaic({ cols: 24 }), 900, 675));
+  const level = el('span', '', dots(craft), el('span')), row = el('details', '', el('summary', '', stepPicture(craft, 3, art), el('span', '', el('b', CRAFTS[craft].name), level)));
+  level.lastChild.dataset.level = craft; level.lastChild.textContent = levelOf(craft);
+  row.addEventListener('toggle', () => { if (row.children.length < 2) row.append(...howTo(craft, art)); });
+  return row;
+}
+
 let turn;
 /** Shows the guide for one kind of mosaic: photo, stone or word. */
 function select(name) {
@@ -460,14 +463,16 @@ function select(name) {
   for (const b of film.querySelectorAll('#guideKinds button')) b.ariaPressed = b.value === name;
   scene(0, !still.matches);
   const todo = [...guide.querySelectorAll('[data-style], [data-demo]')].filter(el => !el.closest('[data-for]')?.matches(`:not([data-for~=${name}])`));
+  const box = document.getElementById('guideCrafts'), crafts = Object.keys(CRAFTS);
   clearTimeout(turn); next();
   function next() { // one picture at a time, laying stones takes a moment
-    const el = todo.shift(); if (!el) return;
-    if (el.dataset.style) { if (!el.dataset.done) paintStones(el.getContext('2d'), stones({ style: el.dataset.style, count: 28 }), 0.85); el.dataset.done = 1; }
+    const at = todo.shift();
+    if (!at) { if (box.children.length === crafts.length) return; box.append(craftRow(crafts[box.children.length])); }
+    else if (at.dataset.style) { if (!at.dataset.done) paintStones(at.getContext('2d'), stones({ style: at.dataset.style, count: 28 }), 0.85); at.dataset.done = 1; }
     else {
-      const demo = DEMOS[el.dataset.demo];
-      if (!demo.built) build(el);
-      demo.rest(); seen.observe(el); // moves once when it scrolls into view
+      const demo = DEMOS[at.dataset.demo];
+      if (!demo.built) build(at);
+      demo.rest(); seen.observe(at); // moves once when it scrolls into view
     }
     turn = setTimeout(next, 20);
   }

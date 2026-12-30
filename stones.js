@@ -1,6 +1,6 @@
 // Mosaics of coloured stones instead of photos. layStones() turns a picture into polygons, one layout per style, and runs in the
 // worker; paintStones() draws them at any size, so preview and export agree. All lengths are in pixels of the picture given.
-import { areaWeights, luma, rng } from './core.js?v=23f5cfa1';
+import { areaWeights, luma, rng } from './core.js?v=a9b28b20';
 
 const hex = s => s.match(/\w\w/g).map(v => parseInt(v, 16)), palette = s => s.split(' ').map(hex);
 
